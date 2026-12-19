@@ -1,0 +1,1896 @@
+{
+ "version": 1,
+ "challenges": [
+  {
+   "id": "scavenger",
+   "name": "Complete the Japan Scavenger Hunt",
+   "text": "Without your phone, find eight of: a konbini, a torii gate, a Totoro, plastic food, a photo booth, anything high-vis, a koi, a manhole cover, bamboo. One hour. If you fail, retry at a new station.",
+   "reward": 2,
+   "where": {
+    "kind": "any"
+   },
+   "attempt": 60,
+   "p": 0.6,
+   "retry": "new_station",
+   "reward_note": "cut"
+  },
+  {
+   "id": "bullseye",
+   "name": "Shoot a Bullseye Arrow",
+   "text": "From at least 20 feet, hit the three innermost rings of a target. You may not buy or make a bow, arrow or target.",
+   "reward": 2,
+   "where": {
+    "kind": "urban",
+    "min_u": 8,
+    "access": 25
+   },
+   "attempt": 20,
+   "p": 0.35,
+   "retry": "wait 10"
+  },
+  {
+   "id": "suikawari",
+   "name": "Play Suikawari at the Beach",
+   "text": "At any beach, a blindfolded partner spins for 20 seconds, then has 40 seconds to hit a watermelon 30 feet away. You may say three words. If you fail, wait 10 minutes.",
+   "reward": 2,
+   "where": {
+    "kind": "coastal",
+    "access": 20
+   },
+   "attempt": 15,
+   "p": 0.3,
+   "retry": "wait 10",
+   "reward_note": "cut",
+   "water": true
+  },
+  {
+   "id": "batting",
+   "name": "Survive the Batting Cage",
+   "text": "Hit at least three of five pitches at a batting cage. If you fail, wait 10 minutes. No practice.",
+   "reward": 2,
+   "where": {
+    "kind": "urban",
+    "min_u": 6,
+    "access": 15
+   },
+   "attempt": 10,
+   "p": 0.4,
+   "retry": "wait 10"
+  },
+  {
+   "id": "monkey",
+   "name": "Show the Audience One Monkey",
+   "text": "Photograph any monkey not in captivity.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Jigokudani Monkey Park",
+      "Nagano",
+      75,
+      2560,
+      20
+     ],
+     [
+      "Iwatayama Monkey Park, Arashiyama",
+      "Saga-Arashiyama",
+      35,
+      3112,
+      26
+     ],
+     [
+      "Takasakiyama",
+      "Beppu",
+      25,
+      266,
+      44
+     ],
+     [
+      "Irohazaka, Nikkō",
+      "Nikkō",
+      50,
+      2743,
+      9
+     ]
+    ],
+    "also": {
+     "kind": "rural",
+     "max_u": 3,
+     "access": 0,
+     "p": 0.12,
+     "attempt": 60,
+     "exclude": [
+      1,
+      47
+     ]
+    }
+   },
+   "attempt": 30,
+   "p": 0.9,
+   "retry": "wait 0"
+  },
+  {
+   "id": "bird",
+   "name": "Find Your Prefectural Bird",
+   "text": "Find and photograph your prefecture's official bird and verify it with a birdwatching app.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 10
+   },
+   "attempt": 45,
+   "p": 0.45,
+   "retry": "wait 15"
+  },
+  {
+   "id": "water",
+   "name": "Flip One of Japan's 100 Remarkable Waters",
+   "text": "At one of the 100 Remarkable Waters, fill a bottle with the water and land a bottle flip. If you fail, wait 5 minutes.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 40
+   },
+   "attempt": 3,
+   "p": 0.2,
+   "retry": "wait 5",
+   "water": true
+  },
+  {
+   "id": "riddle",
+   "name": "Answer a Riddle Under a Big Bridge",
+   "text": "Answer Tristan's riddle while standing under a bridge longer than 400 m. If you fail, your team can't try this again.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 20
+   },
+   "attempt": 5,
+   "p": 0.5,
+   "retry": "once",
+   "water": true
+  },
+  {
+   "id": "boat",
+   "name": "Arrive in a Prefecture by Boat",
+   "text": "Arrive in the prefecture on a captained boat ride of at least one hour. Completed by riding a ferry into the prefecture while this is on the board.",
+   "reward": 3,
+   "where": {
+    "kind": "ferry"
+   },
+   "attempt": 0,
+   "p": 1.0,
+   "retry": "once",
+   "reward_note": "title cut; reading",
+   "water": true
+  },
+  {
+   "id": "fish",
+   "name": "Catch a Fish",
+   "text": "Pull any live, wild fish out of salt water for at least one second.",
+   "reward": 5,
+   "where": {
+    "kind": "coastal",
+    "access": 15
+   },
+   "attempt": 30,
+   "p": 0.15,
+   "retry": "wait 0",
+   "water": true
+  },
+  {
+   "id": "clam",
+   "name": "Dig Up a Clam",
+   "text": "It's clam season. Go to a beach and dig up a clam.",
+   "reward": 4,
+   "where": {
+    "kind": "coastal",
+    "access": 20,
+    "exclude": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     15,
+     16,
+     17,
+     18,
+     31,
+     32
+    ]
+   },
+   "attempt": 30,
+   "p": 0.3,
+   "retry": "wait 0",
+   "water": true
+  },
+  {
+   "id": "cats",
+   "name": "Catvenger Hunt Part Deux",
+   "text": "Before leaving the prefecture, find four of five different cats: meowing, licking itself, touching you, all one colour, being pet by a stranger.",
+   "reward": 1,
+   "where": {
+    "kind": "urban",
+    "min_u": 4,
+    "access": 0
+   },
+   "attempt": 45,
+   "p": 0.35,
+   "retry": "wait 0"
+  },
+  {
+   "id": "rice",
+   "name": "Taste Rice at a Rice Field",
+   "text": "At a field of rice terraces, a blindfolded teammate must say how many grains they were fed. If wrong, wait 10 minutes.",
+   "reward": 3,
+   "where": {
+    "kind": "rural",
+    "max_u": 4,
+    "access": 40,
+    "exclude": [
+     1,
+     13,
+     27,
+     47
+    ]
+   },
+   "attempt": 5,
+   "p": 0.25,
+   "retry": "wait 10"
+  },
+  {
+   "id": "strawberry",
+   "name": "Taste Test Strawberries",
+   "text": "At a strawberry farm, pick three strawberries and predict your blindfolded partner's taste ranking. If wrong, wait 30 minutes.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 30
+   },
+   "attempt": 15,
+   "p": 0.17,
+   "retry": "wait 30"
+  },
+  {
+   "id": "ropeway",
+   "name": "Spot Your Partner from a Ropeway",
+   "text": "One player stands somewhere visible from a ropeway; with no collusion, the other rides it and spots them.",
+   "reward": 2,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Mt Hakodate Ropeway",
+      "Hakodate",
+      20,
+      657,
+      1
+     ],
+     [
+      "Mt Moiwa Ropeway",
+      "Sapporo",
+      30,
+      3196,
+      1
+     ],
+     [
+      "Kurodake Ropeway",
+      "Kamikawa",
+      35,
+      1523,
+      1
+     ],
+     [
+      "Zaō Ropeway",
+      "Yamagata",
+      40,
+      4252,
+      6
+     ],
+     [
+      "Mt Takao",
+      "Takao@13",
+      20,
+      3695,
+      13
+     ],
+     [
+      "Hakone Ropeway",
+      "Odawara",
+      70,
+      2934,
+      14
+     ],
+     [
+      "Nokogiriyama Ropeway",
+      "Hamakanaya",
+      10,
+      674,
+      12
+     ],
+     [
+      "Kachi Kachi Ropeway",
+      "Ōtsuki",
+      60,
+      4569,
+      19
+     ],
+     [
+      "Komagatake Ropeway",
+      "Komagane",
+      55,
+      1927,
+      20
+     ],
+     [
+      "Kinkazan Ropeway",
+      "Gifu",
+      20,
+      586,
+      21
+     ],
+     [
+      "Nihondaira Ropeway",
+      "Shimizu@22",
+      40,
+      3324,
+      22
+     ],
+     [
+      "Biwako Valley",
+      "Shiga",
+      20,
+      3294,
+      25
+     ],
+     [
+      "Amanohashidate",
+      "Amanohashidate",
+      10,
+      103,
+      26
+     ],
+     [
+      "Mt Rokkō",
+      "Rokkōmichi",
+      30,
+      3093,
+      28
+     ],
+     [
+      "Miyajima Ropeway",
+      "Miyajimaguchi",
+      40,
+      2425,
+      34
+     ],
+     [
+      "Matsuyama Castle Ropeway",
+      "Matsuyama",
+      15,
+      2235,
+      38
+     ],
+     [
+      "Bizan Ropeway",
+      "Tokushima",
+      10,
+      3877,
+      36
+     ],
+     [
+      "Hinoyama Ropeway",
+      "Shimonoseki",
+      20,
+      3367,
+      35
+     ],
+     [
+      "Sarakurayama",
+      "Yahata",
+      15,
+      4235,
+      40
+     ],
+     [
+      "Mt Inasa Ropeway",
+      "Nagasaki",
+      20,
+      2568,
+      42
+     ],
+     [
+      "Beppu Ropeway",
+      "Beppu",
+      20,
+      266,
+      44
+     ],
+     [
+      "Tanigawadake Ropeway",
+      "Minakami",
+      30,
+      2308,
+      10
+     ],
+     [
+      "Yahiko Ropeway",
+      "Yahiko",
+      15,
+      4236,
+      15
+     ],
+     [
+      "Hakkōda Ropeway",
+      "Aomori",
+      70,
+      129,
+      2
+     ],
+     [
+      "Akechidaira Ropeway",
+      "Nikkō",
+      45,
+      2743,
+      9
+     ]
+    ]
+   },
+   "attempt": 45,
+   "p": 0.5,
+   "retry": "wait 15",
+   "reward_note": "cut"
+  },
+  {
+   "id": "garden",
+   "name": "Find the Secret Spot at One of Japan's Great Gardens",
+   "text": "Just outside Kenroku-en, Kōraku-en or Kairaku-en, reveal Amy's secret location and find it within 10 minutes without your phone. For every minute over, wait 5 more minutes at the garden.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Kenroku-en",
+      "Kanazawa",
+      15,
+      1567,
+      17
+     ],
+     [
+      "Kōraku-en",
+      "Okayama",
+      15,
+      2966,
+      33
+     ],
+     [
+      "Kairaku-en",
+      "Mito",
+      15,
+      2409,
+      8
+     ]
+    ]
+   },
+   "attempt": 10,
+   "p": 1.0,
+   "retry": "garden",
+   "reward_note": "cut"
+  },
+  {
+   "id": "gassho",
+   "name": "Build a House of Cards at a Gasshō-zukuri House",
+   "text": "At a gasshō-zukuri farmhouse, build a two-storey house of cards. If it falls, wait 30 minutes.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Shirakawa-gō",
+      "Takayama",
+      55,
+      3717,
+      21
+     ],
+     [
+      "Hida Folk Village",
+      "Takayama",
+      15,
+      3717,
+      21
+     ],
+     [
+      "Gokayama",
+      "Jōhana",
+      50,
+      1379,
+      16
+     ],
+     [
+      "Miyama",
+      "Sonobe",
+      60,
+      3576,
+      26
+     ],
+     [
+      "Nihon Minka-en",
+      "Noborito",
+      20,
+      2865,
+      14
+     ],
+     [
+      "Nihon Minka Shūraku Museum",
+      "Shin-Ōsaka",
+      30,
+      3455,
+      27
+     ]
+    ]
+   },
+   "attempt": 15,
+   "p": 0.35,
+   "retry": "wait 30"
+  },
+  {
+   "id": "sound",
+   "name": "Record an Iconic Sound",
+   "text": "Record one of the 100 Soundscapes of Japan.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 30
+   },
+   "attempt": 10,
+   "p": 0.95,
+   "retry": "wait 0"
+  },
+  {
+   "id": "sushi",
+   "name": "Taste Test Conveyor Belt Sushi",
+   "text": "Order three pieces at different prices; your partner ranks them by price blind. If wrong, try again at a different restaurant.",
+   "reward": 2,
+   "where": {
+    "kind": "urban",
+    "min_u": 5,
+    "access": 10
+   },
+   "attempt": 30,
+   "p": 0.17,
+   "retry": "new_place 15"
+  },
+  {
+   "id": "deer",
+   "name": "Find a Sika Deer",
+   "text": "Find any deer in the wild (managed areas are fine, zoos are not).",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Nara Park",
+      "Nara",
+      20,
+      2675,
+      29
+     ],
+     [
+      "Miyajima",
+      "Miyajimaguchi",
+      25,
+      2425,
+      34
+     ],
+     [
+      "Nikkō",
+      "Nikkō",
+      40,
+      2743,
+      9
+     ],
+     [
+      "Kinkasan",
+      "Ishinomaki",
+      100,
+      1213,
+      4
+     ],
+     [
+      "Wakkanai Park",
+      "Wakkanai",
+      15,
+      4196,
+      1
+     ]
+    ],
+    "also": {
+     "kind": "rural",
+     "max_u": 4,
+     "access": 0,
+     "p": 0.5,
+     "attempt": 45,
+     "prefs": [
+      1
+     ],
+     "east_of": 142.3
+    },
+    "also2": {
+     "kind": "rural",
+     "max_u": 3,
+     "access": 20,
+     "p": 0.2,
+     "attempt": 45,
+     "exclude": [
+      1,
+      8,
+      11,
+      12,
+      13,
+      14,
+      23,
+      27,
+      47
+     ]
+    }
+   },
+   "attempt": 15,
+   "p": 0.95,
+   "retry": "wait 0"
+  },
+  {
+   "id": "bamboo",
+   "name": "Bamboozle in Bamboo",
+   "text": "In a bamboo forest dense enough to hide a teammate, take a photo; the audience must fail to find them.",
+   "reward": 2,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Arashiyama Bamboo Grove",
+      "Saga-Arashiyama",
+      10,
+      3112,
+      26
+     ],
+     [
+      "Hōkoku-ji",
+      "Kamakura",
+      20,
+      1462,
+      14
+     ],
+     [
+      "Rakusai Bamboo Park",
+      "Mukōmachi",
+      20,
+      2506,
+      26
+     ]
+    ],
+    "also": {
+     "kind": "rural",
+     "max_u": 4,
+     "access": 20,
+     "p": 0.4,
+     "attempt": 30,
+     "prefs": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+     ]
+    }
+   },
+   "attempt": 30,
+   "p": 0.5,
+   "retry": "wait 15"
+  },
+  {
+   "id": "meisho",
+   "name": "Mind Meld at a Tokubetsu Meishō",
+   "text": "At a Special Place of Scenic Beauty, both players list the five most beautiful things they see; three must match. If not, wait 30 minutes.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Hama-rikyū",
+      "Shimbashi",
+      15,
+      3323,
+      13
+     ],
+     [
+      "Koishikawa Kōrakuen",
+      "Iidabashi",
+      10,
+      1096,
+      13
+     ],
+     [
+      "Rikugien",
+      "Komagome",
+      10,
+      1931,
+      13
+     ],
+     [
+      "Kenroku-en",
+      "Kanazawa",
+      15,
+      1567,
+      17
+     ],
+     [
+      "Kōraku-en",
+      "Okayama",
+      15,
+      2966,
+      33
+     ],
+     [
+      "Ritsurin Garden",
+      "Ritsurin",
+      12,
+      3089,
+      37
+     ],
+     [
+      "Amanohashidate",
+      "Amanohashidate",
+      10,
+      103,
+      26
+     ],
+     [
+      "Tenryū-ji",
+      "Saga-Arashiyama",
+      10,
+      3112,
+      26
+     ],
+     [
+      "Kinkaku-ji",
+      "Kyōto",
+      35,
+      2101,
+      26
+     ],
+     [
+      "Matsushima",
+      "Matsushima-Kaigan",
+      5,
+      2233,
+      4
+     ],
+     [
+      "Itsukushima",
+      "Miyajimaguchi",
+      20,
+      2425,
+      34
+     ],
+     [
+      "Mōtsū-ji",
+      "Hiraizumi",
+      10,
+      926,
+      3
+     ],
+     [
+      "Ichijōdani",
+      "Ichijōdani",
+      10,
+      1064,
+      18
+     ],
+     [
+      "Oirase Gorge",
+      "Hachinohe",
+      100,
+      636,
+      2
+     ],
+     [
+      "Kamikōchi",
+      "Matsumoto",
+      100,
+      2226,
+      20
+     ],
+     [
+      "Kurobe Gorge",
+      "Kurobe-Unazukionsen",
+      110,
+      2040,
+      16
+     ],
+     [
+      "Mt Fuji (Fuji-Yoshida)",
+      "Ōtsuki",
+      110,
+      4569,
+      19
+     ]
+    ]
+   },
+   "attempt": 15,
+   "p": 0.3,
+   "retry": "wait 30"
+  },
+  {
+   "id": "shinkansen",
+   "name": "Photograph a Moving Shinkansen",
+   "text": "With the camera perpendicular to the track, photograph a moving shinkansen with its nose in frame, filling at least a quarter of the height. One photo per train.",
+   "reward": 2,
+   "where": {
+    "kind": "sk",
+    "access": 5
+   },
+   "attempt": 0,
+   "p": 0.35,
+   "retry": "per_train"
+  },
+  {
+   "id": "smell",
+   "name": "Smell an Amazing Smell",
+   "text": "At one of the 100 Sites of Good Fragrance, both players write three adjectives and must match one. If not, wait 30 minutes.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 30
+   },
+   "attempt": 10,
+   "p": 0.45,
+   "retry": "wait 30"
+  },
+  {
+   "id": "unesco",
+   "name": "Evaluate a UNESCO Site",
+   "text": "After 20 minutes at a World Heritage Site, guess all of the selection criteria it qualifies under. If wrong, study 20 more minutes.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Himeji Castle",
+      "Himeji",
+      15,
+      905,
+      28
+     ],
+     [
+      "Hiroshima Peace Memorial",
+      "Hiroshima",
+      15,
+      947,
+      34
+     ],
+     [
+      "Itsukushima Shrine",
+      "Miyajimaguchi",
+      20,
+      2425,
+      34
+     ],
+     [
+      "Historic Kyoto",
+      "Kyōto",
+      15,
+      2101,
+      26
+     ],
+     [
+      "Historic Nara",
+      "Nara",
+      15,
+      2675,
+      29
+     ],
+     [
+      "Hōryū-ji",
+      "Hōryūji",
+      20,
+      1050,
+      29
+     ],
+     [
+      "Nikkō Shrines",
+      "Nikkō",
+      20,
+      2743,
+      9
+     ],
+     [
+      "Shirakawa-gō",
+      "Takayama",
+      55,
+      3717,
+      21
+     ],
+     [
+      "Gokayama",
+      "Jōhana",
+      50,
+      1379,
+      16
+     ],
+     [
+      "Iwami Ginzan",
+      "Ōdashi",
+      30,
+      4454,
+      32
+     ],
+     [
+      "Hiraizumi",
+      "Hiraizumi",
+      10,
+      926,
+      3
+     ],
+     [
+      "Fujisan Hongū Sengen Taisha",
+      "Fujinomiya",
+      10,
+      487,
+      22
+     ],
+     [
+      "Tomioka Silk Mill",
+      "Takasaki",
+      45,
+      3702,
+      10
+     ],
+     [
+      "Shōko Shūseikan",
+      "Kagoshima",
+      15,
+      1419,
+      46
+     ],
+     [
+      "Hagi",
+      "Higashi-Hagi",
+      15,
+      797,
+      35
+     ],
+     [
+      "Glover Garden",
+      "Nagasaki",
+      20,
+      2568,
+      42
+     ],
+     [
+      "Miike Coal Mine",
+      "Ōmuta",
+      15,
+      4527,
+      40
+     ],
+     [
+      "Misumi West Port",
+      "Misumi",
+      10,
+      2402,
+      43
+     ],
+     [
+      "Kumano Hayatama Taisha",
+      "Shingū",
+      15,
+      3479,
+      30
+     ],
+     [
+      "Kumano Nachi Taisha",
+      "Kii-Katsuura",
+      30,
+      1725,
+      30
+     ],
+     [
+      "Shiretoko",
+      "Shiretoko-Shari",
+      60,
+      3528,
+      1
+     ],
+     [
+      "Shirakami-Sanchi",
+      "Jūniko",
+      10,
+      1390,
+      2
+     ],
+     [
+      "Sannai-Maruyama",
+      "Shin-Aomori",
+      20,
+      3391,
+      2
+     ],
+     [
+      "Ōyu Stone Circles",
+      "Kazunohanawa",
+      15,
+      1697,
+      5
+     ],
+     [
+      "Mozu Kofun",
+      "Mozu",
+      5,
+      2492,
+      27
+     ],
+     [
+      "Ōura Church",
+      "Nagasaki",
+      20,
+      2568,
+      42
+     ],
+     [
+      "National Museum of Western Art",
+      "Ueno",
+      3,
+      4073,
+      13
+     ]
+    ]
+   },
+   "attempt": 20,
+   "p": 0.3,
+   "retry": "wait 20",
+   "reward_note": "cut"
+  },
+  {
+   "id": "castle",
+   "name": "Draw One of Japan's 12 Original Castles",
+   "text": "Draw an original castle and post a poll; its name must be the most common answer. If not, wait 30 minutes.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Hirosaki Castle",
+      "Hirosaki",
+      20,
+      946,
+      2
+     ],
+     [
+      "Matsumoto Castle",
+      "Matsumoto",
+      15,
+      2226,
+      20
+     ],
+     [
+      "Maruoka Castle",
+      "Maruoka",
+      30,
+      2199,
+      18
+     ],
+     [
+      "Inuyama Castle",
+      "Unuma",
+      25,
+      4118,
+      21
+     ],
+     [
+      "Hikone Castle",
+      "Hikone",
+      15,
+      902,
+      25
+     ],
+     [
+      "Himeji Castle",
+      "Himeji",
+      15,
+      905,
+      28
+     ],
+     [
+      "Matsue Castle",
+      "Matsue",
+      20,
+      2214,
+      32
+     ],
+     [
+      "Bitchū Matsuyama Castle",
+      "Bitchū-Takahashi",
+      50,
+      290,
+      33
+     ],
+     [
+      "Marugame Castle",
+      "Marugame",
+      10,
+      2197,
+      37
+     ],
+     [
+      "Matsuyama Castle",
+      "Matsuyama",
+      20,
+      2235,
+      38
+     ],
+     [
+      "Uwajima Castle",
+      "Uwajima",
+      15,
+      4159,
+      38
+     ],
+     [
+      "Kōchi Castle",
+      "Kōchi@39",
+      15,
+      2112,
+      39
+     ]
+    ]
+   },
+   "attempt": 30,
+   "p": 0.4,
+   "retry": "wait 30",
+   "reward_note": "cut"
+  },
+  {
+   "id": "konbini",
+   "name": "Buy the Same Items at a Konbini",
+   "text": "You and your partner go to two separate konbini and buy identical items. No repeats. You may try every 10 minutes.",
+   "reward": 1,
+   "where": {
+    "kind": "urban",
+    "min_u": 2,
+    "access": 0
+   },
+   "attempt": 10,
+   "p": 0.12,
+   "retry": "wait 0"
+  },
+  {
+   "id": "ghibli",
+   "name": "Evoke Cinema at a Ghibli Site",
+   "text": "At a place confirmed to have inspired a Studio Ghibli film, take a photo and poll which film it is; the right one must win.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Dōgo Onsen",
+      "Matsuyama",
+      20,
+      2235,
+      38
+     ],
+     [
+      "Tomonoura",
+      "Fukuyama",
+      30,
+      528,
+      34
+     ],
+     [
+      "Edo-Tokyo Open Air Architectural Museum",
+      "Musashi-Koganei",
+      15,
+      2517,
+      13
+     ],
+     [
+      "Shirakami-Sanchi",
+      "Jūniko",
+      10,
+      1390,
+      2
+     ]
+    ]
+   },
+   "attempt": 20,
+   "p": 0.5,
+   "retry": "wait 30",
+   "sites_note": "approx"
+  },
+  {
+   "id": "tom",
+   "name": "Stand Where Tom Stood",
+   "text": "Recreate, word for word, the introduction of a Tom Scott video where it was filmed. If you fail, wait 45 minutes.",
+   "reward": 4,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Shibuya Crossing",
+      "Shibuya",
+      5,
+      3290,
+      13
+     ],
+     [
+      "Akihabara",
+      "Akihabara",
+      5,
+      86,
+      13
+     ],
+     [
+      "Dōtonbori",
+      "JR Namba",
+      15,
+      1354,
+      27
+     ],
+     [
+      "Fushimi Inari",
+      "Inari",
+      5,
+      1158,
+      26
+     ],
+     [
+      "Hiroshima Peace Park",
+      "Hiroshima",
+      15,
+      947,
+      34
+     ],
+     [
+      "Sapporo TV Tower",
+      "Sapporo",
+      10,
+      3196,
+      1
+     ]
+    ]
+   },
+   "attempt": 15,
+   "p": 0.5,
+   "retry": "wait 45",
+   "sites_note": "approx"
+  },
+  {
+   "id": "baseball",
+   "name": "Have an Amazing Time at a Baseball Game",
+   "text": "Get into an NPB game and spend at least half an hour having an amazing time; you must see some of the game.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Tokyo Dome",
+      "Suidōbashi",
+      5,
+      3599,
+      13
+     ],
+     [
+      "Jingū Stadium",
+      "Sendagaya",
+      12,
+      3255,
+      13
+     ],
+     [
+      "Yokohama Stadium",
+      "Kannai",
+      5,
+      1582,
+      14
+     ],
+     [
+      "ZOZO Marine Stadium",
+      "Kaihimmakuhari",
+      15,
+      1434,
+      12
+     ],
+     [
+      "Rakuten Mobile Park",
+      "Miyaginohara",
+      5,
+      2422,
+      4
+     ],
+     [
+      "Es Con Field",
+      "Kita-Hiroshima",
+      20,
+      1796,
+      1
+     ],
+     [
+      "Vantelin Dome",
+      "Ōzone",
+      15,
+      4579,
+      23
+     ],
+     [
+      "Kōshien",
+      "Kōshienguchi",
+      20,
+      2143,
+      28
+     ],
+     [
+      "Kyocera Dome",
+      "Taishō",
+      10,
+      3662,
+      27
+     ],
+     [
+      "Mazda Stadium",
+      "Hiroshima",
+      10,
+      947,
+      34
+     ],
+     [
+      "PayPay Dome",
+      "Hakata",
+      25,
+      655,
+      40
+     ]
+    ]
+   },
+   "attempt": 30,
+   "p": 0.95,
+   "retry": "game",
+   "reward_note": "cut"
+  },
+  {
+   "id": "abandoned",
+   "name": "Go to an Abandoned Station",
+   "text": "Get off a train where nobody else gets off, then get on a train where nobody else gets on, at the same station.",
+   "reward": 2,
+   "where": {
+    "kind": "rural",
+    "max_u": 4,
+    "access": 0
+   },
+   "attempt": 0,
+   "p": 0.6,
+   "retry": "new_station"
+  },
+  {
+   "id": "stone",
+   "name": "Skip a Stone",
+   "text": "Skip a stone at least three times. One official attempt every five minutes.",
+   "reward": 1,
+   "where": {
+    "kind": "any",
+    "access": 10
+   },
+   "attempt": 1,
+   "p": 0.2,
+   "retry": "wait 4",
+   "water": true
+  },
+  {
+   "id": "hideseek",
+   "name": "Recreate a Scene at a Hide and Seek Hiding Spot",
+   "text": "At a hiding spot from Hide + Seek: Japan, recreate any 45-second segment word for word. If you fail, wait 45 minutes.",
+   "reward": 3,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Shinjuku",
+      "Shinjuku",
+      10,
+      3483,
+      13
+     ],
+     [
+      "Ikebukuro",
+      "Ikebukuro",
+      10,
+      1111,
+      13
+     ],
+     [
+      "Kamakura",
+      "Kamakura",
+      15,
+      1462,
+      14
+     ],
+     [
+      "Yokohama",
+      "Yokohama",
+      15,
+      4332,
+      14
+     ],
+     [
+      "Tokyo Station",
+      "Tokyo",
+      10,
+      3880,
+      13
+     ],
+     [
+      "Ōmiya",
+      "Ōmiya@11",
+      10,
+      4522,
+      11
+     ]
+    ]
+   },
+   "attempt": 15,
+   "p": 0.5,
+   "retry": "wait 45",
+   "sites_note": "approx"
+  },
+  {
+   "id": "sunset",
+   "name": "See the Sunset at One of the 100 Most Beautiful Sunset Spots",
+   "text": "Be there at the moment of sunset. If both teams are at the same spot, both get the reward.",
+   "reward": 6,
+   "where": {
+    "kind": "coastal",
+    "access": 30
+   },
+   "attempt": 0,
+   "p": 0.9,
+   "retry": "sunset"
+  },
+  {
+   "id": "island",
+   "name": "Get on Island Time",
+   "text": "Get legally intoxicated on any island apart from Japan's main four.",
+   "reward": 2,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Sakurajima",
+      "Kagoshima-Chūō",
+      45,
+      1420,
+      46
+     ],
+     [
+      "Miyajima",
+      "Miyajimaguchi",
+      15,
+      2425,
+      34
+     ],
+     [
+      "Nokonoshima",
+      "Meinohama",
+      40,
+      2245,
+      40
+     ],
+     [
+      "Enoshima",
+      "Fujisawa",
+      35,
+      491,
+      14
+     ],
+     [
+      "Fukuurajima",
+      "Matsushima-Kaigan",
+      10,
+      2233,
+      4
+     ],
+     [
+      "Awaji Island",
+      "Maiko",
+      35,
+      2169,
+      28
+     ],
+     [
+      "Shōdoshima",
+      "Takamatsu@37",
+      70,
+      3687,
+      37
+     ],
+     [
+      "Naoshima",
+      "Uno",
+      25,
+      4113,
+      33
+     ],
+     [
+      "Etajima",
+      "Kure",
+      25,
+      2028,
+      34
+     ],
+     [
+      "Ōmishima",
+      "Imabari",
+      60,
+      1124,
+      38
+     ],
+     [
+      "Sado",
+      "Niigata",
+      90,
+      2724,
+      15
+     ],
+     [
+      "Rishiri",
+      "Wakkanai",
+      110,
+      4196,
+      1
+     ],
+     [
+      "Amakusa",
+      "Misumi",
+      30,
+      2402,
+      43
+     ],
+     [
+      "Tsunoshima",
+      "Kottoi",
+      20,
+      1968,
+      35
+     ],
+     [
+      "Suō-Ōshima",
+      "Ōbatake",
+      20,
+      4446,
+      35
+     ]
+    ]
+   },
+   "attempt": 60,
+   "p": 0.95,
+   "retry": "wait 0"
+  },
+  {
+   "id": "market",
+   "name": "Predict Your Partner's Taste at a Market",
+   "text": "At a market with over 1,000 Google reviews, buy three foods and predict your partner's blind ranking. If wrong, wait 30 minutes and swap roles.",
+   "reward": 2,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Nijō Market",
+      "Sapporo",
+      15,
+      3196,
+      1
+     ],
+     [
+      "Hakodate Morning Market",
+      "Hakodate",
+      3,
+      657,
+      1
+     ],
+     [
+      "Aomori Gyosai Center",
+      "Aomori",
+      5,
+      129,
+      2
+     ],
+     [
+      "Akita Shimin Ichiba",
+      "Akita",
+      5,
+      91,
+      5
+     ],
+     [
+      "Sendai Asaichi",
+      "Sendai@4",
+      5,
+      3257,
+      4
+     ],
+     [
+      "Ameyoko",
+      "Ueno",
+      3,
+      4073,
+      13
+     ],
+     [
+      "Tsukiji Outer Market",
+      "Shimbashi",
+      20,
+      3323,
+      13
+     ],
+     [
+      "Ōmichō",
+      "Kanazawa",
+      15,
+      1567,
+      17
+     ],
+     [
+      "Takayama Morning Market",
+      "Takayama",
+      10,
+      3717,
+      21
+     ],
+     [
+      "Nishiki Market",
+      "Kyōto",
+      20,
+      2101,
+      26
+     ],
+     [
+      "Kuromon Market",
+      "JR Namba",
+      15,
+      1354,
+      27
+     ],
+     [
+      "Karato Market",
+      "Shimonoseki",
+      15,
+      3367,
+      35
+     ],
+     [
+      "Hirome Market",
+      "Kōchi@39",
+      15,
+      2112,
+      39
+     ],
+     [
+      "Yanagibashi Market",
+      "Hakata",
+      15,
+      655,
+      40
+     ],
+     [
+      "Tanga Market",
+      "Kokura@40",
+      10,
+      1924,
+      40
+     ],
+     [
+      "Katsuura Morning Market",
+      "Katsuura",
+      10,
+      1652,
+      12
+     ]
+    ],
+    "also": {
+     "kind": "urban",
+     "min_u": 25,
+     "access": 20,
+     "p": 0.17,
+     "attempt": 30
+    }
+   },
+   "attempt": 30,
+   "p": 0.17,
+   "retry": "wait 30"
+  },
+  {
+   "id": "dam",
+   "name": "Collect a Dam Trading Card",
+   "text": "Visit a dam and collect its dam card. The dam card is playable: block the other team from a water challenge as it enters the board.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 60,
+    "exclude": [
+     13,
+     47
+    ]
+   },
+   "attempt": 10,
+   "p": 0.95,
+   "retry": "wait 0",
+   "gives": "dam"
+  },
+  {
+   "id": "eatcard",
+   "name": "Eat One of Your Cards",
+   "text": "Eat any card in your hand. It cannot be played from your stomach.",
+   "reward": 0,
+   "where": {
+    "kind": "any",
+    "access": 0
+   },
+   "attempt": 5,
+   "p": 1.0,
+   "retry": "once_here",
+   "needs_card": true
+  },
+  {
+   "id": "filming",
+   "name": "Find Someone Else Filming",
+   "text": "Find anyone using a camera on a stationary tripod.",
+   "reward": 2,
+   "where": {
+    "kind": "urban",
+    "min_u": 8,
+    "access": 10
+   },
+   "attempt": 30,
+   "p": 0.35,
+   "retry": "wait 0"
+  },
+  {
+   "id": "mystery",
+   "name": "Find Amy's Mystery Item",
+   "text": "Read Amy's clue, place yourself anywhere, then reveal the item: you have one minute to find it.",
+   "reward": 3,
+   "where": {
+    "kind": "any",
+    "access": 0
+   },
+   "attempt": 5,
+   "p": 0.5,
+   "retry": "once"
+  },
+  {
+   "id": "views",
+   "name": "See Three Viewers at the Three Views",
+   "text": "At one of the Three Views of Japan, set up a shot where exactly three people enter in 60 seconds. Unlimited attempts.",
+   "reward": 4,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Matsushima",
+      "Matsushima-Kaigan",
+      5,
+      2233,
+      4
+     ],
+     [
+      "Amanohashidate",
+      "Amanohashidate",
+      10,
+      103,
+      26
+     ],
+     [
+      "Miyajima",
+      "Miyajimaguchi",
+      20,
+      2425,
+      34
+     ]
+    ]
+   },
+   "attempt": 2,
+   "p": 0.15,
+   "retry": "wait 0"
+  },
+  {
+   "id": "dish",
+   "name": "Eat Your Prefecture's Signature Dish",
+   "text": "Within an hour of getting off a train, find and eat your prefecture's signature dish without phone navigation. If you fail, retry from a different station.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 0
+   },
+   "attempt": 60,
+   "p": 0.65,
+   "retry": "new_station"
+  },
+  {
+   "id": "kenzobutsu",
+   "name": "Go to a Dentōteki Kenzōbutsu-gun",
+   "text": "At a preserved district of traditional buildings, explore for 15 minutes, then guess which of three designations it holds.",
+   "reward": 2,
+   "where": {
+    "kind": "any",
+    "access": 30,
+    "exclude": [
+     13,
+     14,
+     47
+    ]
+   },
+   "attempt": 15,
+   "p": 0.33,
+   "retry": "new_place 60"
+  },
+  {
+   "id": "alone",
+   "name": "Be Alone at a Restaurant",
+   "text": "Order, be served and eat a whole menu item at a sit-down restaurant with no other customers the entire time.",
+   "reward": 1,
+   "where": {
+    "kind": "any",
+    "access": 10
+   },
+   "attempt": 45,
+   "p": 0.5,
+   "retry": "new_place 10"
+  },
+  {
+   "id": "foodhunt",
+   "name": "Complete the Japan Food Hunt",
+   "text": "Without your phone, one player eats six of: sushi, mochi, Coolish, Pocari Sweat, yakitori, takoyaki, taiyaki, matcha, within an hour, buying from different stores.",
+   "reward": 1,
+   "where": {
+    "kind": "any",
+    "access": 0
+   },
+   "attempt": 60,
+   "p": 0.55,
+   "retry": "new_station"
+  }
+ ]
+}

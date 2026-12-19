@@ -1,0 +1,1041 @@
+{
+ "any": {
+  "challenges": [
+   {
+    "attempt": 24,
+    "id": "a_omikuji",
+    "name": "Draw a Great Blessing",
+    "p": 0.15,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "At a shrine or temple near the station, draw omikuji fortunes until one says 大吉, great blessing. One draw per shrine or temple: if it disappoints, walk on to the next.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 40,
+    "id": "a_stamps",
+    "name": "Fill a Page with Station Stamps",
+    "p": 0.25,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Collect five different eki stamps (the rubber stamps at stations, tourist offices and some shops) on one page. Pads dry out and stamps hide: keep looking.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 32,
+    "id": "a_dialect",
+    "name": "Learn a Word of the Local Dialect",
+    "p": 0.2,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Get someone local to teach you a word or phrase of this region's dialect, then use it correctly with another local who understands it.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 16,
+    "id": "a_mascot",
+    "name": "Find the Local Mascot Twice",
+    "p": 0.1,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Find this town's or prefecture's mascot character on a sign, poster or package, then find it again on something of a different kind.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 80,
+    "id": "a_vending",
+    "name": "Buy Something Strange from a Vending Machine",
+    "p": 0.5,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Find a vending machine selling something other than drinks, cigarettes or ice cream, and buy from it.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 120,
+    "id": "a_bus",
+    "name": "Ride a Local Bus to the End of the Line",
+    "p": 0.75,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Board a local bus near the station, ride it to its last stop and come back. It counts only if the timetable lets you do it in one go.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 96,
+    "id": "a_fox",
+    "name": "Pay Respects to the Fox Guardians",
+    "p": 0.6,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Find an Inari shrine guarded by fox statues and leave an offering of inari-zushi or fried tofu. Many small shrines are tucked away: keep looking.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 64,
+    "id": "a_shop",
+    "name": "Buy from a Shop Older Than a Century",
+    "p": 0.4,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "text": "Find a shop or restaurant that has been in business for at least 100 years (a sign, a plaque or the owner's word) and buy something there.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   }
+  ]
+ },
+ "cap_minutes": 180,
+ "extra": {
+  "j_bin": {
+   "attempt": 5,
+   "id": "j_bin",
+   "name": "Throw Into a Bin from 10 Metres",
+   "p": 0.06,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Throw a ball of paper into a bin from 10 metres away (then pick it up).",
+   "where": {
+    "access": 5,
+    "kind": "any"
+   }
+  },
+  "j_bottle": {
+   "attempt": 5,
+   "id": "j_bottle",
+   "name": "Land a Bottle Flip",
+   "p": 0.1,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Flip a half-full plastic bottle so that it lands upright.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "j_bowling": {
+   "attempt": 10,
+   "id": "j_bowling",
+   "name": "Bowl a Strike",
+   "p": 0.12,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Find a bowling alley and bowl a strike.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "j_coins": {
+   "attempt": 2,
+   "id": "j_coins",
+   "name": "Flip Heads Five Times in a Row",
+   "p": 0.03,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "One coin, five flips, all heads.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "j_crowd": {
+   "attempt": 20,
+   "id": "j_crowd",
+   "name": "Get Five Strangers in One Photo",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Get five strangers to pose together with you in one photo.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "j_darts": {
+   "attempt": 15,
+   "id": "j_darts",
+   "name": "Hit the Bullseye at Darts",
+   "p": 0.2,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Find a darts bar or game centre and hit the bullseye.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "j_duet": {
+   "attempt": 20,
+   "id": "j_duet",
+   "name": "Get a Stranger to Sing With You",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Get a stranger to sing at least one line of a song with you, on camera.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "j_gestures": {
+   "attempt": 45,
+   "id": "j_gestures",
+   "name": "Order a Meal Using Only Gestures",
+   "p": 0.6,
+   "retry": "wait 15",
+   "reward": 1,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Order a full meal at a restaurant without speaking or writing, and get what you meant.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "j_handstand": {
+   "attempt": 5,
+   "id": "j_handstand",
+   "name": "Hold a Handstand for 10 Seconds",
+   "p": 0.08,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Any surface, any support for the first second only.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "j_juggle": {
+   "attempt": 10,
+   "id": "j_juggle",
+   "name": "Juggle for 30 Seconds",
+   "p": 0.1,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Juggle three objects for 30 seconds without a drop.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "j_quiz": {
+   "attempt": 10,
+   "id": "j_quiz",
+   "name": "Pass a Quiz About This Prefecture",
+   "p": 0.35,
+   "retry": "once",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "The other team writes five questions about this prefecture; get four right. One try.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "j_rally": {
+   "attempt": 10,
+   "id": "j_rally",
+   "name": "Keep a Ping-Pong Rally Going for 30 Shots",
+   "p": 0.15,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Find a table (game centres and onsen inns have them) and rally 30 shots without a miss.",
+   "where": {
+    "access": 20,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "j_spicy": {
+   "attempt": 30,
+   "id": "j_spicy",
+   "name": "Finish the Spiciest Dish on the Menu",
+   "p": 0.5,
+   "retry": "new_place 15",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Order the spiciest dish a restaurant offers and finish it without drinking anything until the plate is empty.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "j_summit": {
+   "attempt": 90,
+   "id": "j_summit",
+   "name": "Hike to a Summit",
+   "p": 0.85,
+   "retry": "wait 0",
+   "reward": 4,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Hike to the top of a named hill or mountain from the nearest trailhead.",
+   "where": {
+    "access": 30,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "j_top": {
+   "attempt": 20,
+   "id": "j_top",
+   "name": "Reach the Top Floor of the Tallest Building in Sight",
+   "p": 0.7,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "adapted from a kind of challenge in earlier Jet Lag seasons, written from memory; not checked against the episodes",
+   "text": "Pick the tallest building you can see from the station and get to its highest floor open to the public.",
+   "where": {
+    "access": 20,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "x_bell": {
+   "attempt": 30,
+   "id": "x_bell",
+   "name": "Hear a Temple Bell",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Be at a temple when its big bell is struck (by a monk, or by you where visitors may).",
+   "where": {
+    "access": 15,
+    "kind": "any"
+   }
+  },
+  "x_bonsai": {
+   "attempt": 25,
+   "id": "x_bonsai",
+   "name": "Find a Bonsai Older Than You",
+   "p": 0.3,
+   "retry": "new_place 15",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a bonsai whose owner or label says it is older than the youngest player.",
+   "where": {
+    "access": 20,
+    "kind": "any"
+   }
+  },
+  "x_bridge": {
+   "attempt": 15,
+   "id": "x_bridge",
+   "name": "Cross a Suspension Bridge",
+   "p": 0.5,
+   "retry": "new_place 30",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Walk across a pedestrian suspension bridge over a gorge or river.",
+   "where": {
+    "access": 45,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "x_cape": {
+   "attempt": 15,
+   "id": "x_cape",
+   "name": "Stand at the Tip of a Cape",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Reach a cape or headland and stand at its seaward end.",
+   "where": {
+    "access": 50,
+    "kind": "coastal"
+   }
+  },
+  "x_craft": {
+   "attempt": 60,
+   "id": "x_craft",
+   "name": "Make Something at a Craft Workshop",
+   "p": 0.6,
+   "retry": "new_place 30",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Join a hands-on workshop of a local craft (pottery, washi, indigo, glass) and leave with what you made.",
+   "where": {
+    "access": 30,
+    "kind": "any"
+   }
+  },
+  "x_crane": {
+   "attempt": 15,
+   "id": "x_crane",
+   "name": "Win a Prize from a Crane Game",
+   "p": 0.15,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Win anything from a UFO catcher at a game centre. Budget is your own problem.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "x_crane_fold": {
+   "attempt": 20,
+   "id": "x_crane_fold",
+   "name": "Fold a Crane a Local Approves Of",
+   "p": 0.35,
+   "retry": "wait 10",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Fold an origami crane and get a local to say it is good. Paper from any source.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "x_ekiben": {
+   "attempt": 45,
+   "id": "x_ekiben",
+   "name": "Eat an Ekiben on a Moving Train",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Buy an ekiben at this station and finish it on a train before it reaches the next stop. Popular boxes sell out.",
+   "where": {
+    "access": 0,
+    "kind": "sk"
+   }
+  },
+  "x_ferris": {
+   "attempt": 20,
+   "id": "x_ferris",
+   "name": "Ride a Ferris Wheel",
+   "p": 0.6,
+   "retry": "wait 10",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Ride a full turn of a Ferris wheel. Many sit on top of shopping centres.",
+   "where": {
+    "access": 20,
+    "kind": "urban",
+    "min_u": 15
+   }
+  },
+  "x_goshuin": {
+   "attempt": 20,
+   "id": "x_goshuin",
+   "name": "Get a Goshuin",
+   "p": 0.45,
+   "retry": "wait 20",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Have a shrine or temple write its seal into a goshuin book for you. Offices keep short hours and some only stamp on certain days.",
+   "where": {
+    "access": 20,
+    "kind": "any"
+   }
+  },
+  "x_jizo": {
+   "attempt": 20,
+   "id": "x_jizo",
+   "name": "Find Six Jizō in a Row",
+   "p": 0.3,
+   "retry": "new_place 20",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a row of six Jizō statues (roku Jizō), often at a temple gate or a crossroads, and bow to each.",
+   "where": {
+    "access": 20,
+    "kind": "any"
+   }
+  },
+  "x_karaoke": {
+   "attempt": 20,
+   "id": "x_karaoke",
+   "name": "Score 90 at Karaoke",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Book a karaoke room and score at least 90 on the machine's scoring. Any song.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "x_kitkat": {
+   "attempt": 20,
+   "id": "x_kitkat",
+   "name": "Find a Regional Kit Kat",
+   "p": 0.35,
+   "retry": "new_place 10",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Buy a Kit Kat flavour sold only in this region. Station souvenir shops are a good bet; convenience stores rarely are.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "x_koi": {
+   "attempt": 15,
+   "id": "x_koi",
+   "name": "Feed the Koi",
+   "p": 0.4,
+   "retry": "wait 15",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a pond with koi at a shrine, temple or garden and feed them with food sold there.",
+   "water": true,
+   "where": {
+    "access": 25,
+    "kind": "any"
+   }
+  },
+  "x_lighthouse": {
+   "attempt": 20,
+   "id": "x_lighthouse",
+   "name": "Touch a Lighthouse",
+   "p": 0.8,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Walk, bus or taxi to a lighthouse and touch its wall.",
+   "where": {
+    "access": 40,
+    "kind": "coastal"
+   }
+  },
+  "x_livery": {
+   "attempt": 30,
+   "id": "x_livery",
+   "name": "Spot a Train in Special Livery",
+   "p": 0.2,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Photograph a train wrapped in a special livery (an anime, a mascot, an anniversary) at this station.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "x_lookout": {
+   "attempt": 40,
+   "id": "x_lookout",
+   "name": "Climb to the Highest Point in Town",
+   "p": 0.7,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Reach the highest point you can get to on foot or by public lift within the town, and photograph the station from there.",
+   "where": {
+    "access": 30,
+    "kind": "any"
+   }
+  },
+  "x_manhole": {
+   "attempt": 15,
+   "id": "x_manhole",
+   "name": "Photograph a Decorated Manhole Cover",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a manhole cover with this town's own picture cast into it and photograph it, feet in frame.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "x_matcha": {
+   "attempt": 25,
+   "id": "x_matcha",
+   "name": "Drink Matcha Whisked in Front of You",
+   "p": 0.4,
+   "retry": "new_place 20",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a tea house where the matcha is whisked at your table, and drink it in the proper three and a half sips.",
+   "where": {
+    "access": 20,
+    "kind": "any"
+   }
+  },
+  "x_onigiri": {
+   "attempt": 20,
+   "id": "x_onigiri",
+   "name": "Guess Three Onigiri Fillings",
+   "p": 0.3,
+   "retry": "wait 10",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "One player buys three onigiri with the labels hidden; the other names all three fillings by taste.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "x_recommend": {
+   "attempt": 40,
+   "id": "x_recommend",
+   "name": "Eat a Stranger's Recommendation",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Ask someone local where to eat, go there and order what they told you to.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "x_rivers": {
+   "attempt": 30,
+   "id": "x_rivers",
+   "name": "Cross Three Rivers on Foot",
+   "p": 0.7,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Walk across three different named rivers or streams. Signs on the bridges count as proof.",
+   "where": {
+    "access": 15,
+    "kind": "any"
+   }
+  },
+  "x_sake": {
+   "attempt": 30,
+   "id": "x_sake",
+   "name": "Visit a Sake Brewery",
+   "p": 0.45,
+   "retry": "new_place 30",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a sake brewery that takes visitors today and taste from it (the driver of the team drinks water).",
+   "where": {
+    "access": 35,
+    "kind": "any"
+   }
+  },
+  "x_sento": {
+   "attempt": 30,
+   "id": "x_sento",
+   "name": "Soak in a Public Bath",
+   "p": 0.5,
+   "retry": "wait 15",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a sentō or onsen open to the public right now and soak for 15 minutes. It must have a noren curtain over the entrance.",
+   "water": true,
+   "where": {
+    "access": 25,
+    "kind": "any"
+   }
+  },
+  "x_shells": {
+   "attempt": 30,
+   "id": "x_shells",
+   "name": "Collect Five Different Shells",
+   "p": 0.45,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find five kinds of shell on one beach and lay them out for a photo; put them back.",
+   "water": true,
+   "where": {
+    "access": 20,
+    "kind": "coastal"
+   }
+  },
+  "x_tanuki": {
+   "attempt": 20,
+   "id": "x_tanuki",
+   "name": "Find a Tanuki Wearing a Hat",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Find a tanuki statue wearing a straw hat and give it a pat.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "x_torii": {
+   "attempt": 40,
+   "id": "x_torii",
+   "name": "Walk Through 100 Torii",
+   "p": 0.5,
+   "retry": "new_place 30",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Walk a path of at least 100 torii gates, counting them out loud. Lose count and you start again at the next shrine.",
+   "where": {
+    "access": 30,
+    "kind": "any"
+   }
+  },
+  "x_tunnel": {
+   "attempt": 20,
+   "id": "x_tunnel",
+   "name": "Walk Through an Old Tunnel",
+   "p": 0.4,
+   "retry": "new_place 20",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Walk the full length of a disused railway or road tunnel open to walkers.",
+   "where": {
+    "access": 40,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "x_vending7": {
+   "attempt": 20,
+   "id": "x_vending7",
+   "name": "Find Seven Colours of Vending Machine",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Photograph vending machines painted in seven different main colours.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "x_waterfall": {
+   "attempt": 15,
+   "id": "x_waterfall",
+   "name": "Stand in the Spray of a Waterfall",
+   "p": 0.5,
+   "retry": "new_place 30",
+   "reward": 3,
+   "source": "made up for this game (18 Nov 2026)",
+   "text": "Reach a waterfall and stand close enough to get wet.",
+   "water": true,
+   "where": {
+    "access": 40,
+    "kind": "rural",
+    "max_u": 4
+   }
+  }
+ },
+ "tune": {
+  "_sha": "824d76334b2920f7",
+  "deer": {
+   "attempt": 15,
+   "p": 0.95,
+   "where": {
+    "also": {
+     "access": 0,
+     "attempt": 45,
+     "east_of": 142.3,
+     "kind": "rural",
+     "max_u": 4,
+     "p": 0.898,
+     "prefs": [
+      1
+     ]
+    },
+    "also2": {
+     "access": 20,
+     "attempt": 45,
+     "exclude": [
+      1,
+      8,
+      11,
+      12,
+      13,
+      14,
+      23,
+      27,
+      47
+     ],
+     "kind": "rural",
+     "max_u": 3,
+     "p": 0.359
+    },
+    "kind": "sites",
+    "sites": [
+     [
+      "Nara Park",
+      "Nara",
+      20,
+      2675,
+      29
+     ],
+     [
+      "Miyajima",
+      "Miyajimaguchi",
+      25,
+      2425,
+      34
+     ],
+     [
+      "Nikkō",
+      "Nikkō",
+      40,
+      2743,
+      9
+     ],
+     [
+      "Kinkasan",
+      "Ishinomaki",
+      100,
+      1213,
+      4
+     ],
+     [
+      "Wakkanai Park",
+      "Wakkanai",
+      15,
+      4196,
+      1
+     ]
+    ]
+   }
+  },
+  "fish": {
+   "attempt": 30,
+   "p": 0.222
+  },
+  "kenzobutsu": {
+   "attempt": 15,
+   "p": 0.442
+  },
+  "market": {
+   "attempt": 30,
+   "p": 0.39,
+   "where": {
+    "also": {
+     "access": 20,
+     "attempt": 30,
+     "kind": "urban",
+     "min_u": 25,
+     "p": 0.39
+    },
+    "kind": "sites",
+    "sites": [
+     [
+      "Nijō Market",
+      "Sapporo",
+      15,
+      3196,
+      1
+     ],
+     [
+      "Hakodate Morning Market",
+      "Hakodate",
+      3,
+      657,
+      1
+     ],
+     [
+      "Aomori Gyosai Center",
+      "Aomori",
+      5,
+      129,
+      2
+     ],
+     [
+      "Akita Shimin Ichiba",
+      "Akita",
+      5,
+      91,
+      5
+     ],
+     [
+      "Sendai Asaichi",
+      "Sendai@4",
+      5,
+      3257,
+      4
+     ],
+     [
+      "Ameyoko",
+      "Ueno",
+      3,
+      4073,
+      13
+     ],
+     [
+      "Tsukiji Outer Market",
+      "Shimbashi",
+      20,
+      3323,
+      13
+     ],
+     [
+      "Ōmichō",
+      "Kanazawa",
+      15,
+      1567,
+      17
+     ],
+     [
+      "Takayama Morning Market",
+      "Takayama",
+      10,
+      3717,
+      21
+     ],
+     [
+      "Nishiki Market",
+      "Kyōto",
+      20,
+      2101,
+      26
+     ],
+     [
+      "Kuromon Market",
+      "JR Namba",
+      15,
+      1354,
+      27
+     ],
+     [
+      "Karato Market",
+      "Shimonoseki",
+      15,
+      3367,
+      35
+     ],
+     [
+      "Hirome Market",
+      "Kōchi@39",
+      15,
+      2112,
+      39
+     ],
+     [
+      "Yanagibashi Market",
+      "Hakata",
+      15,
+      655,
+      40
+     ],
+     [
+      "Tanga Market",
+      "Kokura@40",
+      10,
+      1924,
+      40
+     ],
+     [
+      "Katsuura Morning Market",
+      "Katsuura",
+      10,
+      1652,
+      12
+     ]
+    ]
+   }
+  },
+  "monkey": {
+   "attempt": 30,
+   "p": 0.95,
+   "where": {
+    "also": {
+     "access": 0,
+     "attempt": 60,
+     "exclude": [
+      1,
+      47
+     ],
+     "kind": "rural",
+     "max_u": 3,
+     "p": 0.369
+    },
+    "kind": "sites",
+    "sites": [
+     [
+      "Jigokudani Monkey Park",
+      "Nagano",
+      75,
+      2560,
+      20
+     ],
+     [
+      "Iwatayama Monkey Park, Arashiyama",
+      "Saga-Arashiyama",
+      35,
+      3112,
+      26
+     ],
+     [
+      "Takasakiyama",
+      "Beppu",
+      25,
+      266,
+      44
+     ],
+     [
+      "Irohazaka, Nikkō",
+      "Nikkō",
+      50,
+      2743,
+      9
+     ]
+    ]
+   }
+  },
+  "strawberry": {
+   "attempt": 15,
+   "p": 0.337
+  },
+  "sushi": {
+   "attempt": 30,
+   "p": 0.277
+  }
+ },
+ "version": 1
+}

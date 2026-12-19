@@ -1,0 +1,2767 @@
+{
+ "any": {
+  "challenges": [
+   {
+    "attempt": 40,
+    "id": "a_sent",
+    "name": "Go Where a Local Sends You",
+    "p": 0.25,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Ask a local where a visitor should go nearby, go there and photograph it. If it is shut or too far, ask someone else.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 48,
+    "id": "a_kanji3",
+    "name": "Find the Station's Kanji Three Times",
+    "p": 0.3,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Find three signs away from the station that use a kanji from the station's name.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 48,
+    "id": "a_trade",
+    "name": "Trade Up Three Times",
+    "p": 0.3,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Start with a 10-yen coin and swap it with strangers three times, each time for something better.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 40,
+    "id": "a_taxi",
+    "name": "Get a Story from a Taxi Driver",
+    "p": 0.25,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Take a short taxi ride and get the driver to tell you something about the town you did not know.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 64,
+    "id": "a_konbini3",
+    "name": "Visit the Big Three Konbini on One Walk",
+    "p": 0.4,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Walk to a 7-Eleven, a Lawson and a FamilyMart and back, without riding anything.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 80,
+    "id": "a_oldest",
+    "name": "Find the Oldest Building You Can Walk To",
+    "p": 0.5,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Find a building at least a hundred years old within walking distance and learn when it was built.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 56,
+    "id": "a_phone",
+    "name": "Make a Call from a Green Payphone",
+    "p": 0.35,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Find a working green public phone and call your partner from it.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   },
+   {
+    "attempt": 24,
+    "id": "a_dogclothes",
+    "name": "Photograph a Dog Wearing Clothes",
+    "p": 0.15,
+    "retry": "wait 0",
+    "reward": 0,
+    "slot": "any",
+    "source": "made up for this game (18 Dec 2026)",
+    "text": "Ask first.",
+    "where": {
+     "access": 10,
+     "kind": "any"
+    }
+   }
+  ]
+ },
+ "cards": [
+  "sk15#1",
+  "sk15#2",
+  "sk15#3",
+  "sk15#4",
+  "sk90#1",
+  "sk90#2",
+  "sk90#3",
+  "sk_chubu#1",
+  "sk_chubu#2",
+  "sk_kyushu#1",
+  "sk_kyushu#2",
+  "sk_o#1",
+  "sk_o#2",
+  "sk30#6",
+  "sk30#7",
+  "sk45#5",
+  "sk45#6",
+  "sk60#4",
+  "sk_land#3",
+  "un_tohoku#1",
+  "un_tohoku#2",
+  "un_kyushu#1",
+  "un_kyushu#2",
+  "un_kansai#1",
+  "un_kansai#2",
+  "un_chubu#1",
+  "un_chubu#2",
+  "un_west#1",
+  "un_west#2",
+  "un_a#1",
+  "un_opp#11",
+  "un_opp#12",
+  "un_opp#13",
+  "un_opp#14",
+  "un_any#3",
+  "reverse#5",
+  "reverse#6",
+  "reverse#7",
+  "reshuffle#4",
+  "double#1",
+  "double#2",
+  "lucky#1",
+  "lucky#2",
+  "lucky#3",
+  "butter#1",
+  "butter#2",
+  "late#1",
+  "late#2",
+  "lostticket#1",
+  "lostticket#2",
+  "pickpocket#3",
+  "forgetful#3",
+  "forbidden#3",
+  "german#3",
+  "funnel#2",
+  "toxic#2",
+  "mirror#2",
+  "apprentice#2",
+  "divine#2",
+  "burglar#2"
+ ],
+ "extra": {
+  "g_akachochin": {
+   "attempt": 20,
+   "id": "g_akachochin",
+   "name": "Find a Red-Lantern Bar Open in Daylight",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find an izakaya with a red lantern outside that is already open.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "g_azalea": {
+   "attempt": 15,
+   "id": "g_azalea",
+   "name": "Photograph Azaleas in Bloom",
+   "p": 0.5,
+   "retry": "new_place 20",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Late May is azalea time in many places: photograph a bush in full flower.",
+   "where": {
+    "access": 20,
+    "kind": "any"
+   }
+  },
+  "g_benches": {
+   "attempt": 10,
+   "id": "g_benches",
+   "name": "Sit on Ten Different Benches",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Sit on ten different public benches within sight of each other in turn, timed under ten minutes.",
+   "where": {
+    "access": 5,
+    "kind": "any"
+   }
+  },
+  "g_bike": {
+   "attempt": 40,
+   "id": "g_bike",
+   "name": "Ride a Rental Bike to the Next Station and Back",
+   "p": 0.8,
+   "retry": "wait 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Rent a bicycle and ride it to the next station along the line and back.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "g_boats": {
+   "attempt": 30,
+   "id": "g_boats",
+   "name": "Count Ten Fishing Boats Coming In",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At a fishing port, see ten boats come in or go out.",
+   "water": true,
+   "where": {
+    "access": 25,
+    "kind": "coastal"
+   }
+  },
+  "g_busker": {
+   "attempt": 30,
+   "id": "g_busker",
+   "name": "Hear Live Street Music",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find someone playing music live in the street and listen to a whole song.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 15
+   }
+  },
+  "g_cliffwalk": {
+   "attempt": 30,
+   "id": "g_cliffwalk",
+   "name": "Walk Along a Sea Cliff",
+   "p": 0.7,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a path along the top of a sea cliff and walk ten minutes of it.",
+   "where": {
+    "access": 40,
+    "kind": "coastal"
+   }
+  },
+  "g_cosplay": {
+   "attempt": 30,
+   "id": "g_cosplay",
+   "name": "Spot Someone in Cosplay",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find someone dressed as a character, and ask who it is.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 25
+   }
+  },
+  "g_crossing": {
+   "attempt": 20,
+   "id": "g_crossing",
+   "name": "Watch a Level Crossing Close Three Times",
+   "p": 0.5,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Stand by a level crossing until its barriers come down three times.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "g_curry": {
+   "attempt": 20,
+   "id": "g_curry",
+   "name": "Eat Curry at a Station Stand",
+   "p": 0.8,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Eat Japanese curry rice at a stand in or by the station.",
+   "where": {
+    "access": 5,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_daruma": {
+   "attempt": 20,
+   "id": "g_daruma",
+   "name": "Paint the First Eye of a Daruma",
+   "p": 0.5,
+   "retry": "new_place 20",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Buy a daruma doll, make a wish and paint in its first eye.",
+   "where": {
+    "access": 20,
+    "kind": "any"
+   }
+  },
+  "g_eki_soba": {
+   "attempt": 30,
+   "id": "g_eki_soba",
+   "name": "Eat at the Station Above the Tracks",
+   "p": 0.7,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Eat anything with a view of the platforms from above.",
+   "where": {
+    "access": 5,
+    "kind": "urban",
+    "min_u": 15
+   }
+  },
+  "g_ema": {
+   "attempt": 20,
+   "id": "g_ema",
+   "name": "Hang an Ema",
+   "p": 0.85,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At a shrine near the station, buy an ema (wooden wish plaque), write a wish and hang it.",
+   "where": {
+    "access": 15,
+    "kind": "any"
+   }
+  },
+  "g_engrish": {
+   "attempt": 20,
+   "id": "g_engrish",
+   "name": "Find an English Sign with a Mistake",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find an English sign with a spelling or grammar mistake. Your partner must agree it is one.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_ferryride": {
+   "attempt": 40,
+   "id": "g_ferryride",
+   "name": "Ride a Short Ferry and Back",
+   "p": 0.5,
+   "retry": "wait 15",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Ride any boat across water and come back.",
+   "water": true,
+   "where": {
+    "access": 15,
+    "kind": "coastal"
+   }
+  },
+  "g_freight": {
+   "attempt": 30,
+   "id": "g_freight",
+   "name": "Photograph a Freight Train",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Photograph a freight train passing through.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_frogs": {
+   "attempt": 15,
+   "id": "g_frogs",
+   "name": "Hear Frogs in a Rice Paddy",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Late May is planting time: stand by a flooded rice field until you hear frogs.",
+   "where": {
+    "access": 15,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "g_gacha": {
+   "attempt": 3,
+   "id": "g_gacha",
+   "name": "Get the Capsule You Wanted",
+   "p": 0.17,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Choose one item on a capsule-toy machine before you turn the handle. Get it.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "g_greencar": {
+   "attempt": 20,
+   "id": "g_greencar",
+   "name": "Spot a Green Car",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Photograph the four-leaf Green Car (first class) mark on a passing train.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "g_haiku": {
+   "attempt": 15,
+   "id": "g_haiku",
+   "name": "Get a Stranger to Approve Your Haiku",
+   "p": 0.35,
+   "retry": "wait 5",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Write a haiku about this station and read it to a passer-by. They must say they like it.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_hanko": {
+   "attempt": 40,
+   "id": "g_hanko",
+   "name": "Get a Name Stamp Made",
+   "p": 0.6,
+   "retry": "new_place 15",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Have a hanko (name seal) carved or made with your name.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "g_heron": {
+   "attempt": 20,
+   "id": "g_heron",
+   "name": "Spot a Heron in a Rice Field",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Photograph a heron or egret standing in a rice field.",
+   "where": {
+    "access": 10,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "g_hotsnack": {
+   "attempt": 10,
+   "id": "g_hotsnack",
+   "name": "Eat a Konbini Hot Snack You Can't Name",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "From the counter hot case of a konbini, buy and eat something neither of you can name.",
+   "where": {
+    "access": 5,
+    "kind": "any"
+   }
+  },
+  "g_hyakkin": {
+   "attempt": 15,
+   "id": "g_hyakkin",
+   "name": "Stump Your Partner at a 100-Yen Shop",
+   "p": 0.5,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Buy something at a 100-yen shop that your partner cannot name the use of.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_kakigori": {
+   "attempt": 15,
+   "id": "g_kakigori",
+   "name": "Eat a Kakigōri",
+   "p": 0.55,
+   "retry": "new_place 15",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find shaved ice with syrup and finish it before it melts.",
+   "where": {
+    "access": 15,
+    "kind": "any"
+   }
+  },
+  "g_kanji": {
+   "attempt": 10,
+   "id": "g_kanji",
+   "name": "Write the Prefecture's Name for a Local",
+   "p": 0.3,
+   "retry": "wait 5",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Write this prefecture's name in kanji from memory, well enough that a local can read it.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_kappa": {
+   "attempt": 20,
+   "id": "g_kappa",
+   "name": "Find a Kappa",
+   "p": 0.2,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a statue, sign or carving of a kappa, the river spirit.",
+   "where": {
+    "access": 15,
+    "kind": "rural",
+    "max_u": 4
+   }
+  },
+  "g_kendama": {
+   "attempt": 5,
+   "id": "g_kendama",
+   "name": "Land a Kendama Trick",
+   "p": 0.08,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Buy a kendama and land the ball in the big cup three times in a row.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_kimono": {
+   "attempt": 40,
+   "id": "g_kimono",
+   "name": "Wear a Kimono for a Photo",
+   "p": 0.4,
+   "retry": "new_place 20",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Rent a kimono or yukata and take a photo in it.",
+   "where": {
+    "access": 20,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_kissaten": {
+   "attempt": 30,
+   "id": "g_kissaten",
+   "name": "Drink Coffee in a Kissaten Older Than Your Parents",
+   "p": 0.4,
+   "retry": "new_place 15",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find an old-style coffee house (kissaten) open since before you both were born and order coffee.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_koinobori": {
+   "attempt": 30,
+   "id": "g_koinobori",
+   "name": "Spot a Carp Streamer",
+   "p": 0.2,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Children's Day is over, but some koinobori stay up: find one flying.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_lookouttower": {
+   "attempt": 20,
+   "id": "g_lookouttower",
+   "name": "Find a Fire Lookout Tower",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a hinomi-yagura, the tall steel ladder towers with a bell on top.",
+   "where": {
+    "access": 15,
+    "kind": "rural",
+    "max_u": 4
+   }
+  },
+  "g_mahjong": {
+   "attempt": 30,
+   "id": "g_mahjong",
+   "name": "Win a Hand of Mahjong",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At a mahjong parlour that takes newcomers, win one hand.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "g_manekineko": {
+   "attempt": 20,
+   "id": "g_manekineko",
+   "name": "Find a Big Maneki-neko",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a beckoning cat statue taller than your knee.",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "g_meishi": {
+   "attempt": 20,
+   "id": "g_meishi",
+   "name": "Get a Business Card from a Stranger",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Exchange business cards (meishi) with a stranger, properly, with both hands.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 15
+   }
+  },
+  "g_melody": {
+   "attempt": 15,
+   "id": "g_melody",
+   "name": "Hum the Departure Melody",
+   "p": 0.5,
+   "retry": "wait 5",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Learn this station's departure melody well enough that your partner recognises your humming.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_mountain": {
+   "attempt": 10,
+   "id": "g_mountain",
+   "name": "Name the Mountain You Can See",
+   "p": 0.6,
+   "retry": "once",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Name the highest mountain you can see from the platform. One guess; a local or a map settles it.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_mujin": {
+   "attempt": 20,
+   "id": "g_mujin",
+   "name": "Buy from an Unmanned Vegetable Stand",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a roadside stand where farmers leave vegetables and an honesty box, and pay for something.",
+   "where": {
+    "access": 15,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "g_oldcoin": {
+   "attempt": 10,
+   "id": "g_oldcoin",
+   "name": "Find a Coin Older Than You",
+   "p": 0.25,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Get change until one coin was minted before you were born.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_onsenegg": {
+   "attempt": 15,
+   "id": "g_onsenegg",
+   "name": "Eat an Onsen Egg",
+   "p": 0.4,
+   "retry": "new_place 15",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find and eat an onsen tamago, an egg slow-cooked in hot-spring water or in that style.",
+   "where": {
+    "access": 25,
+    "kind": "any"
+   }
+  },
+  "g_pachinko": {
+   "attempt": 20,
+   "id": "g_pachinko",
+   "name": "Win Balls at Pachinko",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At a pachinko parlour, end with more balls than you bought.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "g_plate": {
+   "attempt": 10,
+   "id": "g_plate",
+   "name": "Find a Number Plate That Adds Up to 20",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a car whose four-digit number plate adds up to exactly 20.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_postcard": {
+   "attempt": 20,
+   "id": "g_postcard",
+   "name": "Send a Local Postcard",
+   "p": 0.6,
+   "retry": "new_place 15",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Buy a postcard of this place, write it and post it.",
+   "where": {
+    "access": 15,
+    "kind": "any"
+   }
+  },
+  "g_poster": {
+   "attempt": 20,
+   "id": "g_poster",
+   "name": "Recreate a Tourist Poster",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a tourist poster in or near the station and recreate it in a photo. Your partner judges.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_purikura": {
+   "attempt": 15,
+   "id": "g_purikura",
+   "name": "Take Purikura Photos",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Take a set of photo-booth purikura stickers together, decorated.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "g_robot": {
+   "attempt": 20,
+   "id": "g_robot",
+   "name": "Be Served by a Robot",
+   "p": 0.35,
+   "retry": "new_place 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Eat somewhere your food is brought to the table by a robot.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "g_rps": {
+   "attempt": 8,
+   "id": "g_rps",
+   "name": "Win Rock-Paper-Scissors Three Times in a Row",
+   "p": 0.15,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Against one stranger, win three rounds of janken in a row. Lose one and find someone new.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_sandnames": {
+   "attempt": 10,
+   "id": "g_sandnames",
+   "name": "Write Your Names Before a Wave Takes Them",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "On a beach, write both your names in the sand and photograph them before a wave reaches them.",
+   "water": true,
+   "where": {
+    "access": 25,
+    "kind": "coastal"
+   }
+  },
+  "g_scarecrow": {
+   "attempt": 20,
+   "id": "g_scarecrow",
+   "name": "Find a Scarecrow",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a kakashi (scarecrow) standing in a field.",
+   "where": {
+    "access": 20,
+    "kind": "rural",
+    "max_u": 3
+   }
+  },
+  "g_schooltrip": {
+   "attempt": 30,
+   "id": "g_schooltrip",
+   "name": "Spot a School Trip in Matching Uniforms",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "May is school-trip season: find a group of students in matching uniforms with a guide flag.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "g_seaweed": {
+   "attempt": 15,
+   "id": "g_seaweed",
+   "name": "Eat Something Made with Local Seaweed",
+   "p": 0.5,
+   "retry": "new_place 15",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find and eat a dish or snack made with seaweed from this coast.",
+   "where": {
+    "access": 15,
+    "kind": "coastal"
+   }
+  },
+  "g_shakyo": {
+   "attempt": 45,
+   "id": "g_shakyo",
+   "name": "Copy a Sutra",
+   "p": 0.6,
+   "retry": "new_place 20",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At a temple that offers shakyō, copy a sutra by brush.",
+   "where": {
+    "access": 25,
+    "kind": "any"
+   }
+  },
+  "g_shiba": {
+   "attempt": 20,
+   "id": "g_shiba",
+   "name": "Pet a Shiba Inu",
+   "p": 0.2,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Ask the owner first.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_shogi": {
+   "attempt": 40,
+   "id": "g_shogi",
+   "name": "Beat a Stranger at Shogi",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a shogi club, park or café and win one game against a stranger.",
+   "where": {
+    "access": 20,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "g_signs": {
+   "attempt": 15,
+   "id": "g_signs",
+   "name": "Find a Sign in Three Languages Besides Japanese",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find one sign that says the same thing in at least three other languages.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "g_skbento": {
+   "attempt": 15,
+   "id": "g_skbento",
+   "name": "Buy a Bento Box Shaped Like a Shinkansen",
+   "p": 0.3,
+   "retry": "new_place 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a children's bento sold in a box shaped like a train.",
+   "where": {
+    "access": 10,
+    "kind": "sk"
+   }
+  },
+  "g_skfront": {
+   "attempt": 20,
+   "id": "g_skfront",
+   "name": "Photograph a Shinkansen Nose to Nose",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Photograph two Shinkansen trains side by side at the platform.",
+   "where": {
+    "access": 0,
+    "kind": "sk"
+   }
+  },
+  "g_snow": {
+   "attempt": 30,
+   "id": "g_snow",
+   "name": "Touch Snow in Late May",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 4,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find snow still lying in late May and touch it. Only the north and the high mountains have any.",
+   "where": {
+    "access": 60,
+    "kind": "rural",
+    "max_u": 2,
+    "prefs": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     15,
+     16,
+     20
+    ]
+   }
+  },
+  "g_softserve": {
+   "attempt": 10,
+   "id": "g_softserve",
+   "name": "Eat a Local Soft-Serve Flavour",
+   "p": 0.45,
+   "retry": "new_place 10",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a soft-serve ice cream in a flavour made from something local (not vanilla, chocolate or matcha).",
+   "where": {
+    "access": 10,
+    "kind": "any"
+   }
+  },
+  "g_steps": {
+   "attempt": 90,
+   "id": "g_steps",
+   "name": "Walk 10,000 Steps Without Leaving Town",
+   "p": 0.95,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Walk 10,000 steps starting and ending at the station.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_tachigui": {
+   "attempt": 15,
+   "id": "g_tachigui",
+   "name": "Eat Udon or Soba Standing Up",
+   "p": 0.6,
+   "retry": "new_place 5",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Eat a bowl at a standing noodle counter (tachigui).",
+   "where": {
+    "access": 5,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_taiko": {
+   "attempt": 10,
+   "id": "g_taiko",
+   "name": "Full Combo on a Taiko Drum Game",
+   "p": 0.15,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At an arcade, finish a song on the drum game without missing a note.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 10
+   }
+  },
+  "g_thumb": {
+   "attempt": 10,
+   "id": "g_thumb",
+   "name": "Win a Thumb-Wrestling Match",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Beat a stranger at thumb wrestling.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_toilet": {
+   "attempt": 15,
+   "id": "g_toilet",
+   "name": "Find a Toilet with Ten Buttons",
+   "p": 0.35,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a toilet whose control panel has at least ten buttons.",
+   "where": {
+    "access": 5,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_trains5": {
+   "attempt": 30,
+   "id": "g_trains5",
+   "name": "Photograph Five Kinds of Train",
+   "p": 0.4,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "From one station, photograph five different kinds of train.",
+   "where": {
+    "access": 0,
+    "kind": "urban",
+    "min_u": 15
+   }
+  },
+  "g_vendingcount": {
+   "attempt": 25,
+   "id": "g_vendingcount",
+   "name": "Count 20 Vending Machines",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Walk away from the station until you have passed 20 vending machines, then come back.",
+   "where": {
+    "access": 0,
+    "kind": "any"
+   }
+  },
+  "g_wagashi": {
+   "attempt": 15,
+   "id": "g_wagashi",
+   "name": "Buy a Wagashi Shaped Like Something Local",
+   "p": 0.5,
+   "retry": "new_place 10",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Find a traditional sweet shaped or named after something from this place.",
+   "where": {
+    "access": 15,
+    "kind": "urban",
+    "min_u": 5
+   }
+  },
+  "g_yakitori": {
+   "attempt": 40,
+   "id": "g_yakitori",
+   "name": "Order Five Different Yakitori",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 1,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "At a yakitori place, order and eat five different kinds of skewer.",
+   "where": {
+    "access": 10,
+    "kind": "urban",
+    "min_u": 8
+   }
+  },
+  "g_zazen": {
+   "attempt": 30,
+   "id": "g_zazen",
+   "name": "Sit Zazen Without Being Corrected",
+   "p": 0.45,
+   "retry": "new_place 30",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026)",
+   "text": "Join a zazen sitting at a temple and get through it without the priest correcting your posture.",
+   "where": {
+    "access": 30,
+    "kind": "any"
+   }
+  },
+  "n_ashiyu": {
+   "attempt": 15,
+   "id": "n_ashiyu",
+   "name": "Soak Your Feet in an Onsen Town's Foot Bath",
+   "p": 0.7,
+   "retry": "wait 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Find a free ashiyu (public foot bath) in one of these hot-spring towns and soak your feet for ten minutes. Some close for cleaning or are full: then walk to the next.",
+   "water": true,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Beppu",
+      "Beppu",
+      10,
+      266,
+      44
+     ],
+     [
+      "Yufuin",
+      "Yufuin",
+      10,
+      4393,
+      44
+     ],
+     [
+      "Ibusuki",
+      "Ibusuki",
+      15,
+      1058,
+      46
+     ],
+     [
+      "Kinosaki Onsen",
+      "Kinosaki Onsen",
+      5,
+      1760,
+      28
+     ],
+     [
+      "Gero",
+      "Gero",
+      5,
+      585,
+      21
+     ],
+     [
+      "Atami",
+      "Atami",
+      5,
+      204,
+      22
+     ],
+     [
+      "Dōgo Onsen",
+      "Matsuyama",
+      25,
+      2235,
+      38
+     ],
+     [
+      "Kusatsu",
+      "Naganohara-Kusatsuguchi",
+      40,
+      2561,
+      10
+     ],
+     [
+      "Noboribetsu",
+      "Noboribetsu",
+      20,
+      2864,
+      1
+     ],
+     [
+      "Naruko",
+      "Naruko-Onsen",
+      5,
+      2683,
+      4
+     ],
+     [
+      "Wakura",
+      "Wakura-Onsen",
+      15,
+      4197,
+      17
+     ],
+     [
+      "Tamatsukuri",
+      "Tamatsukuri-Onsen",
+      20,
+      3764,
+      32
+     ],
+     [
+      "Takeo",
+      "Takeo-Onsen",
+      10,
+      3728,
+      41
+     ],
+     [
+      "Ureshino",
+      "Ureshino-Onsen",
+      15,
+      4132,
+      41
+     ],
+     [
+      "Kaminoyama",
+      "Kaminoyama-Onsen",
+      5,
+      1536,
+      6
+     ],
+     [
+      "Ōwani",
+      "Ōwani-onsen",
+      5,
+      4575,
+      2
+     ],
+     [
+      "Asamushi",
+      "Asamushi-Onsen",
+      5,
+      180,
+      2
+     ],
+     [
+      "Shirahama",
+      "Shirahama",
+      20,
+      3514,
+      30
+     ],
+     [
+      "Kawayu",
+      "Kawayu-Onsen",
+      15,
+      1692,
+      1
+     ],
+     [
+      "Iwaki-Yumoto",
+      "Yumoto",
+      10,
+      4402,
+      7
+     ],
+     [
+      "Kintaichi",
+      "Kintaichi-Onsen",
+      10,
+      1764,
+      3
+     ],
+     [
+      "Ikaho",
+      "Shibukawa",
+      30,
+      3286,
+      10
+     ]
+    ]
+   }
+  },
+  "n_canal": {
+   "attempt": 40,
+   "id": "n_canal",
+   "name": "Take a Boat Along a Canal",
+   "p": 0.6,
+   "retry": "wait 15",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Ride a sightseeing boat along the canals of one of these towns. Boats run to a timetable and fill up.",
+   "water": true,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Otaru Canal",
+      "Otaru",
+      15,
+      3028,
+      1
+     ],
+     [
+      "Kurashiki Bikan",
+      "Kurashiki",
+      10,
+      2024,
+      33
+     ],
+     [
+      "Yanagawa",
+      "Nishitetsu Yanagawa",
+      10,
+      4619,
+      40
+     ],
+     [
+      "Ōmi-Hachiman",
+      "Ōmi-Hachiman",
+      25,
+      4512,
+      25
+     ],
+     [
+      "Horikawa, Matsue",
+      "Matsue",
+      15,
+      2214,
+      32
+     ],
+     [
+      "Sawara",
+      "Sawara",
+      10,
+      3237,
+      12
+     ]
+    ]
+   }
+  },
+  "n_daibutsu": {
+   "attempt": 15,
+   "id": "n_daibutsu",
+   "name": "Bow to a Giant Buddha or Kannon",
+   "p": 0.8,
+   "retry": "wait 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Visit one of these giant Buddha or Kannon statues and take a photo with all of it in frame, both of you in front. Crowds, scaffolding and bad light can mean waiting for a better moment.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Kamakura Daibutsu",
+      "Kamakura",
+      25,
+      1462,
+      14
+     ],
+     [
+      "Tōdai-ji Daibutsu",
+      "Nara",
+      25,
+      2675,
+      29
+     ],
+     [
+      "Ushiku Daibutsu",
+      "Ushiku",
+      40,
+      4139,
+      8
+     ],
+     [
+      "Takaoka Daibutsu",
+      "Takaoka",
+      15,
+      3696,
+      16
+     ],
+     [
+      "Gifu Daibutsu",
+      "Gifu",
+      25,
+      586,
+      21
+     ],
+     [
+      "Hyōgo Daibutsu",
+      "Hyōgo",
+      15,
+      1030,
+      28
+     ],
+     [
+      "Nihon-ji Daibutsu",
+      "Hamakanaya",
+      30,
+      674,
+      12
+     ],
+     [
+      "Shōwa Daibutsu",
+      "Aomori",
+      35,
+      129,
+      2
+     ],
+     [
+      "Ōfuna Kannon",
+      "Ōfuna",
+      5,
+      4464,
+      14
+     ],
+     [
+      "Takasaki Byakue Kannon",
+      "Takasaki",
+      30,
+      3702,
+      10
+     ],
+     [
+      "Sendai Daikannon",
+      "Sendai (Miyagi)",
+      40,
+      3257,
+      4
+     ],
+     [
+      "Kurume Jibo Kannon",
+      "Kurume",
+      15,
+      2057,
+      40
+     ]
+    ]
+   }
+  },
+  "n_dunes": {
+   "attempt": 30,
+   "id": "n_dunes",
+   "name": "Run Down a Sand Dune",
+   "p": 0.8,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Climb to the top of a sand dune and run all the way down without falling.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Tottori Sand Dunes",
+      "Tottori",
+      25,
+      3929,
+      31
+     ],
+     [
+      "Nakatajima Dunes",
+      "Hamamatsu",
+      35,
+      675,
+      22
+     ]
+    ]
+   }
+  },
+  "n_falls": {
+   "attempt": 20,
+   "id": "n_falls",
+   "name": "Stand Before One of Japan's Three Great Waterfalls",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Reach Kegon, Fukuroda or Nachi falls and record ten seconds of video with both of you in front of it.",
+   "water": true,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Kegon Falls",
+      "Nikkō",
+      50,
+      2743,
+      9
+     ],
+     [
+      "Fukuroda Falls",
+      "Fukuroda",
+      30,
+      518,
+      8
+     ],
+     [
+      "Nachi Falls",
+      "Kii-Katsuura",
+      30,
+      1725,
+      30
+     ],
+     [
+      "Nachi Falls",
+      "Nachi",
+      25,
+      2547,
+      30
+     ]
+    ]
+   }
+  },
+  "n_fuji": {
+   "attempt": 10,
+   "id": "n_fuji",
+   "name": "Photograph Mount Fuji Without a Cloud on It",
+   "p": 0.35,
+   "retry": "wait 30",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "From near one of these stations, photograph Mount Fuji with no cloud touching it. Wait for the cloud to move, or go somewhere else.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Fuji",
+      "Fuji",
+      10,
+      476,
+      22
+     ],
+     [
+      "Mishima",
+      "Mishima",
+      10,
+      2401,
+      22
+     ],
+     [
+      "Gotemba",
+      "Gotemba",
+      5,
+      612,
+      22
+     ],
+     [
+      "Fujinomiya",
+      "Fujinomiya",
+      10,
+      487,
+      22
+     ],
+     [
+      "Numazu",
+      "Numazu",
+      15,
+      2908,
+      22
+     ],
+     [
+      "Kōfu",
+      "Kōfu",
+      15,
+      2118,
+      19
+     ]
+    ]
+   }
+  },
+  "n_henro": {
+   "attempt": 15,
+   "id": "n_henro",
+   "name": "Get a Stamp at a Shikoku Pilgrimage Temple",
+   "p": 0.85,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Reach one of the 88 temples of the Shikoku pilgrimage and get its stamp at the temple office.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Ryōzen-ji (1)",
+      "Bandō",
+      10,
+      260,
+      36
+     ],
+     [
+      "Zentsū-ji (75)",
+      "Zentsūji",
+      20,
+      4438,
+      37
+     ],
+     [
+      "Ishite-ji (51)",
+      "Matsuyama",
+      30,
+      2235,
+      38
+     ],
+     [
+      "Chikurin-ji (31)",
+      "Kōchi (Kochi)",
+      40,
+      2112,
+      39
+     ],
+     [
+      "Yashima-ji (84)",
+      "Yashima",
+      25,
+      4300,
+      37
+     ],
+     [
+      "Motoyama-ji (70)",
+      "Motoyama",
+      10,
+      2488,
+      37
+     ],
+     [
+      "Sanuki Kokubun-ji (80)",
+      "Kokubu (Kagawa)",
+      10,
+      1919,
+      37
+     ],
+     [
+      "Iyo Kokubun-ji (59)",
+      "Iyo-Sakurai",
+      15,
+      1315,
+      38
+     ]
+    ]
+   }
+  },
+  "n_kokeshi": {
+   "attempt": 20,
+   "id": "n_kokeshi",
+   "name": "Watch a Kokeshi Doll Being Painted",
+   "p": 0.5,
+   "retry": "wait 15",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "In one of these Tohoku kokeshi towns, find a craftsman painting a kokeshi doll and watch one face get its features.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Naruko",
+      "Naruko-Onsen",
+      10,
+      2683,
+      4
+     ],
+     [
+      "Sakunami",
+      "Sakunami",
+      15,
+      3158,
+      4
+     ],
+     [
+      "Yajirō",
+      "Shiroishi-Zaō",
+      40,
+      3532,
+      4
+     ],
+     [
+      "Tsuchiyu",
+      "Fukushima (Fukushima)",
+      50,
+      522,
+      7
+     ]
+    ]
+   }
+  },
+  "n_kumano": {
+   "attempt": 60,
+   "id": "n_kumano",
+   "name": "Walk a Stretch of the Kumano Kodō",
+   "p": 0.95,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Walk an hour of the Kumano Kodō pilgrimage trail and back.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Takijiri-ōji",
+      "Kii-Tanabe",
+      45,
+      1734,
+      30
+     ],
+     [
+      "Daimon-zaka",
+      "Kii-Katsuura",
+      30,
+      1725,
+      30
+     ],
+     [
+      "Kumano Hayatama Taisha",
+      "Shingū",
+      30,
+      3479,
+      30
+     ],
+     [
+      "Daimon-zaka",
+      "Nachi",
+      25,
+      2547,
+      30
+     ]
+    ]
+   }
+  },
+  "n_manga": {
+   "attempt": 20,
+   "id": "n_manga",
+   "name": "Pose with a Statue on a Manga Street",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "On one of these streets of bronze manga characters, copy one statue's pose exactly. Your partner judges.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Mizuki Shigeru Road",
+      "Sakaiminato",
+      5,
+      3132,
+      31
+     ],
+     [
+      "Ishinomaki",
+      "Ishinomaki",
+      10,
+      1213,
+      4
+     ],
+     [
+      "Kameari",
+      "Kameari",
+      5,
+      1469,
+      13
+     ],
+     [
+      "Hokuei",
+      "Yura",
+      10,
+      4410,
+      31
+     ],
+     [
+      "Takarazuka",
+      "Takarazuka",
+      15,
+      3700,
+      28
+     ]
+    ]
+   }
+  },
+  "n_ninja": {
+   "attempt": 15,
+   "id": "n_ninja",
+   "name": "Hit the Target with a Shuriken",
+   "p": 0.3,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "At one of these ninja houses or villages, throw shuriken until one sticks in the target.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Iga-ryū Ninja Museum",
+      "Iga-Ueno",
+      25,
+      1089,
+      24
+     ],
+     [
+      "Kōka Ninja House",
+      "Kōnan (Shiga)",
+      25,
+      2127,
+      25
+     ],
+     [
+      "Togakushi",
+      "Nagano",
+      60,
+      2560,
+      20
+     ]
+    ]
+   }
+  },
+  "n_oldbridge": {
+   "attempt": 15,
+   "id": "n_oldbridge",
+   "name": "Cross a Famous Old Bridge",
+   "p": 0.6,
+   "retry": "wait 5",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Walk across one of these old bridges and back, and get a stranger to photograph you on it.",
+   "water": true,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Kintai-kyō",
+      "Kawanishi",
+      15,
+      1672,
+      35
+     ],
+     [
+      "Kintai-kyō",
+      "Iwakuni",
+      25,
+      1264,
+      35
+     ],
+     [
+      "Saru-hashi",
+      "Saruhashi",
+      15,
+      3201,
+      19
+     ],
+     [
+      "Shinkyō",
+      "Nikkō",
+      15,
+      2743,
+      9
+     ],
+     [
+      "Megane-bashi",
+      "Nagasaki",
+      20,
+      2568,
+      42
+     ],
+     [
+      "Togetsu-kyō",
+      "Saga-Arashiyama",
+      10,
+      3112,
+      26
+     ],
+     [
+      "Iya no Kazurabashi",
+      "Ōboke",
+      45,
+      4447,
+      36
+     ]
+    ]
+   }
+  },
+  "n_pagoda": {
+   "attempt": 15,
+   "id": "n_pagoda",
+   "name": "Frame a Five-Storey Pagoda",
+   "p": 0.6,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Photograph a five-storey pagoda framed by something else: a torii, a branch, a gate. Your partner judges the frame.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Hōryū-ji",
+      "Hōryūji",
+      20,
+      1050,
+      29
+     ],
+     [
+      "Tō-ji",
+      "Kyōto",
+      15,
+      2101,
+      26
+     ],
+     [
+      "Kōfuku-ji",
+      "Nara",
+      20,
+      2675,
+      29
+     ],
+     [
+      "Sensō-ji",
+      "Ueno",
+      25,
+      4073,
+      13
+     ],
+     [
+      "Dewa Sanzan, Haguro",
+      "Tsuruoka",
+      60,
+      4009,
+      6
+     ],
+     [
+      "Itsukushima",
+      "Miyajimaguchi",
+      30,
+      2425,
+      34
+     ],
+     [
+      "Rurikō-ji",
+      "Yamaguchi",
+      25,
+      4256,
+      35
+     ],
+     [
+      "Daigo-ji",
+      "Yamashina",
+      30,
+      4271,
+      26
+     ],
+     [
+      "Myōō-in",
+      "Fukuyama",
+      35,
+      528,
+      34
+     ],
+     [
+      "Bitchū Kokubun-ji",
+      "Sōja",
+      30,
+      3633,
+      33
+     ],
+     [
+      "Nikkō Tōshō-gū",
+      "Nikkō",
+      20,
+      2743,
+      9
+     ]
+    ]
+   }
+  },
+  "n_posttown": {
+   "attempt": 30,
+   "id": "n_posttown",
+   "name": "Walk the Main Street of an Old Post Town",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Walk the whole preserved main street of one of these Nakasendō post towns, end to end, and buy something there.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Narai-juku",
+      "Narai",
+      5,
+      2677,
+      20
+     ],
+     [
+      "Tsumago-juku",
+      "Nagiso",
+      45,
+      2592,
+      20
+     ],
+     [
+      "Magome-juku",
+      "Nakatsugawa",
+      35,
+      2642,
+      21
+     ],
+     [
+      "Fukushima-juku",
+      "Kiso-Fukushima",
+      10,
+      1779,
+      20
+     ],
+     [
+      "Kiso-Hirasawa",
+      "Kiso-Hirasawa",
+      10,
+      1780,
+      20
+     ]
+    ]
+   }
+  },
+  "n_ramen": {
+   "attempt": 40,
+   "id": "n_ramen",
+   "name": "Eat Ramen in a Ramen Town",
+   "p": 0.7,
+   "retry": "new_place 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "In one of these cities known for its own ramen, finish a bowl at a shop with a queue of locals. No queue: find another.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Sapporo",
+      "Sapporo",
+      10,
+      3196,
+      1
+     ],
+     [
+      "Asahikawa",
+      "Asahikawa",
+      10,
+      172,
+      1
+     ],
+     [
+      "Hakodate",
+      "Hakodate",
+      10,
+      657,
+      1
+     ],
+     [
+      "Kitakata",
+      "Kitakata",
+      10,
+      1848,
+      7
+     ],
+     [
+      "Hakata",
+      "Hakata",
+      10,
+      655,
+      40
+     ],
+     [
+      "Kurume",
+      "Kurume",
+      10,
+      2057,
+      40
+     ],
+     [
+      "Onomichi",
+      "Onomichi",
+      10,
+      3000,
+      34
+     ],
+     [
+      "Tokushima",
+      "Tokushima",
+      10,
+      3877,
+      36
+     ],
+     [
+      "Wakayama",
+      "Wakayama",
+      10,
+      4189,
+      30
+     ],
+     [
+      "Kumamoto",
+      "Kumamoto",
+      10,
+      2001,
+      43
+     ],
+     [
+      "Kagoshima",
+      "Kagoshima-Chūō",
+      10,
+      1420,
+      46
+     ],
+     [
+      "Sano",
+      "Sano",
+      15,
+      3183,
+      9
+     ],
+     [
+      "Takayama",
+      "Takayama",
+      10,
+      3717,
+      21
+     ],
+     [
+      "Toyama",
+      "Toyama",
+      10,
+      3932,
+      16
+     ]
+    ]
+   }
+  },
+  "n_samurai": {
+   "attempt": 30,
+   "id": "n_samurai",
+   "name": "Step Inside a Samurai House",
+   "p": 0.6,
+   "retry": "wait 10",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "In one of these old castle towns, find a samurai house open to visitors and see the armour or swords on show. Some are closed on the day, or by appointment only.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Kakunodate",
+      "Kakunodate",
+      15,
+      1458,
+      5
+     ],
+     [
+      "Hagi",
+      "Higashi-Hagi",
+      25,
+      797,
+      35
+     ],
+     [
+      "Nagamachi, Kanazawa",
+      "Kanazawa",
+      20,
+      1567,
+      17
+     ],
+     [
+      "Usuki",
+      "Usuki (Oita)",
+      15,
+      4148,
+      44
+     ],
+     [
+      "Kitsuki",
+      "Kitsuki",
+      25,
+      1862,
+      44
+     ],
+     [
+      "Matsue",
+      "Matsue",
+      20,
+      2214,
+      32
+     ],
+     [
+      "Tsuwano",
+      "Tsuwano",
+      15,
+      4017,
+      32
+     ],
+     [
+      "Aizu-Wakamatsu",
+      "Aizu-Wakamatsu",
+      25,
+      46,
+      7
+     ],
+     [
+      "Hirosaki",
+      "Hirosaki",
+      25,
+      946,
+      2
+     ],
+     [
+      "Ōzu",
+      "Iyo-Ōzu",
+      15,
+      1324,
+      38
+     ],
+     [
+      "Takahashi",
+      "Bitchū-Takahashi",
+      15,
+      290,
+      33
+     ]
+    ]
+   }
+  },
+  "n_seafood": {
+   "attempt": 40,
+   "id": "n_seafood",
+   "name": "Eat a Seafood Bowl at a Fish Market",
+   "p": 0.7,
+   "retry": "new_place 15",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "At one of these fish markets, eat a kaisen-don (seafood on rice). Stalls sell out and some close early.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Hakodate Morning Market",
+      "Hakodate",
+      5,
+      657,
+      1
+     ],
+     [
+      "Ōmichō Market",
+      "Kanazawa",
+      20,
+      1567,
+      17
+     ],
+     [
+      "Karato Market",
+      "Shimonoseki",
+      15,
+      3367,
+      35
+     ],
+     [
+      "Kuromon Market",
+      "JR Namba",
+      20,
+      1354,
+      27
+     ],
+     [
+      "Nishiki Market",
+      "Kyōto",
+      20,
+      2101,
+      26
+     ],
+     [
+      "Hasshoku Center",
+      "Mutsu-Minato",
+      5,
+      2532,
+      2
+     ],
+     [
+      "Shiogama fish market",
+      "Hon-Shiogama",
+      15,
+      993,
+      4
+     ],
+     [
+      "Washō Market",
+      "Kushiro (Hokkaido)",
+      10,
+      2076,
+      1
+     ],
+     [
+      "Nijō Market",
+      "Sapporo",
+      15,
+      3196,
+      1
+     ],
+     [
+      "Tsukiji outer market",
+      "Yūrakuchō",
+      20,
+      4431,
+      13
+     ]
+    ]
+   }
+  },
+  "n_seatorii": {
+   "attempt": 20,
+   "id": "n_seatorii",
+   "name": "See a Torii by the Water",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Reach one of these torii that stand in or beside the water, and photograph it with the water behind it.",
+   "water": true,
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Itsukushima",
+      "Miyajimaguchi",
+      25,
+      2425,
+      34
+     ],
+     [
+      "Shirahige Jinja",
+      "Ōmi-Takashima",
+      20,
+      4518,
+      25
+     ],
+     [
+      "Ōarai Isosaki",
+      "Mito",
+      45,
+      2409,
+      8
+     ],
+     [
+      "Meoto Iwa, Futami",
+      "Futaminoura",
+      15,
+      565,
+      24
+     ]
+    ]
+   }
+  },
+  "n_shrine": {
+   "attempt": 25,
+   "id": "n_shrine",
+   "name": "Pray at a Great Shrine",
+   "p": 0.95,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "At one of these great shrines, wash your hands, pray in the proper way (two bows, two claps, one bow) and buy an omamori.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Ise Jingū (Gekū)",
+      "Iseshi",
+      15,
+      1194,
+      24
+     ],
+     [
+      "Izumo Taisha",
+      "Izumoshi",
+      30,
+      1347,
+      32
+     ],
+     [
+      "Kashima Jingū",
+      "Kashima-Jingū",
+      10,
+      1622,
+      8
+     ],
+     [
+      "Atsuta Jingū",
+      "Atsuta",
+      5,
+      213,
+      23
+     ],
+     [
+      "Usa Jingū",
+      "Usa",
+      20,
+      4135,
+      44
+     ],
+     [
+      "Kirishima Jingū",
+      "Kirishima-Jingū",
+      30,
+      1771,
+      46
+     ],
+     [
+      "Konpira-san",
+      "Kotohira",
+      30,
+      1963,
+      37
+     ],
+     [
+      "Fushimi Inari",
+      "Inari",
+      5,
+      1158,
+      26
+     ],
+     [
+      "Itsukushima",
+      "Miyajimaguchi",
+      30,
+      2425,
+      34
+     ],
+     [
+      "Tsurugaoka Hachiman-gū",
+      "Kamakura",
+      15,
+      1462,
+      14
+     ],
+     [
+      "Meiji Jingū",
+      "Harajuku",
+      10,
+      696,
+      13
+     ],
+     [
+      "Ōmiwa Jinja",
+      "Miwa",
+      10,
+      2417,
+      29
+     ]
+    ]
+   }
+  },
+  "n_steps": {
+   "attempt": 60,
+   "id": "n_steps",
+   "name": "Climb a Thousand Shrine Steps",
+   "p": 0.85,
+   "retry": "wait 15",
+   "reward": 3,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Climb all the stone steps of one of these mountain temples or shrines (over 1,000 each) without stopping.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Yamadera (1,015 steps)",
+      "Yamadera",
+      5,
+      4250,
+      6
+     ],
+     [
+      "Konpira-san (1,368 steps)",
+      "Kotohira",
+      15,
+      1963,
+      37
+     ],
+     [
+      "Haguro-san (2,446 steps)",
+      "Tsuruoka",
+      60,
+      4009,
+      6
+     ]
+    ]
+   }
+  },
+  "n_tea": {
+   "attempt": 25,
+   "id": "n_tea",
+   "name": "Walk Between the Rows of a Tea Field",
+   "p": 0.9,
+   "retry": "wait 0",
+   "reward": 2,
+   "source": "made up for this game (18 Dec 2026); places and access times written from general knowledge, not checked on the ground",
+   "text": "Walk into a tea plantation in one of these tea districts and photograph the rows running to the horizon.",
+   "where": {
+    "kind": "sites",
+    "sites": [
+     [
+      "Makinohara",
+      "Kanaya",
+      15,
+      1563,
+      22
+     ],
+     [
+      "Kakegawa",
+      "Kakegawa",
+      30,
+      1450,
+      22
+     ],
+     [
+      "Uji",
+      "Uji",
+      15,
+      4088,
+      26
+     ],
+     [
+      "Wazuka",
+      "Kamo (Kyoto)",
+      35,
+      1546,
+      26
+     ],
+     [
+      "Ureshino",
+      "Ureshino-Onsen",
+      20,
+      4132,
+      41
+     ]
+    ]
+   }
+  }
+ },
+ "types": {
+  "butter": {
+   "id": "butter",
+   "kind": "curse",
+   "n": 2,
+   "name": "Curse of Butterfingers",
+   "text": "On the other team's next challenge attempt, each try has half its usual chance."
+  },
+  "double": {
+   "id": "double",
+   "in": "ends_o",
+   "kind": "util",
+   "mult": 2,
+   "n": 2,
+   "name": "2x Reward",
+   "text": "Play before a challenge in a prefecture ending in O (Hokkaido, Tokyo, Nagano, Kyoto, Hyogo, Kumamoto): draw twice the cards and keep two.",
+   "where_txt": "in a prefecture ending in O (Hokkaido, Tokyo, Nagano, Kyoto, Hyogo, Kumamoto)"
+  },
+  "late": {
+   "id": "late",
+   "kind": "curse",
+   "n": 2,
+   "name": "Curse of the Late Start",
+   "text": "The other team's next day starts an hour late (09:00, or an hour after any overrun from the night before)."
+  },
+  "lostticket": {
+   "id": "lostticket",
+   "kind": "curse",
+   "n": 2,
+   "name": "Curse of the Lost Ticket",
+   "text": "The other team loses its Shinkansen pass (a Shinkansen card it has played and not used up). If it has none, it discards a random Shinkansen card from its hand."
+  },
+  "lucky": {
+   "id": "lucky",
+   "kind": "util",
+   "mult_txt": "one and a half times",
+   "n": 3,
+   "name": "Lucky Charm",
+   "text": "Play before a challenge: on your next attempt, each try has one and a half times its usual chance (at most 95%)."
+  },
+  "sk15": {
+   "id": "sk15",
+   "kind": "sk",
+   "mins": 15,
+   "n": 4,
+   "name": "Shinkansen: 15 minutes",
+   "text": "Ride Shinkansen trains for up to 15 minutes, first departure to last arrival."
+  },
+  "sk90": {
+   "id": "sk90",
+   "kind": "sk",
+   "mins": 90,
+   "n": 3,
+   "name": "Shinkansen: 90 minutes",
+   "text": "Ride Shinkansen trains for up to 90 minutes, first departure to last arrival."
+  },
+  "sk_chubu": {
+   "frm": "region:Chubu",
+   "id": "sk_chubu",
+   "kind": "sk",
+   "n": 2,
+   "name": "Shinkansen: unlimited from a Chubu prefecture",
+   "text": "Board in a Chubu prefecture (Niigata, Toyama, Ishikawa, Fukui, Yamanashi, Nagano, Gifu, Shizuoka, Aichi) and ride Shinkansen trains as far as you like."
+  },
+  "sk_i": {
+   "frm": "ends_i",
+   "id": "sk_i",
+   "kind": "sk",
+   "n": 0,
+   "name": "Shinkansen: unlimited from a prefecture ending in I",
+   "text": "Board in a prefecture whose name ends in I (Aomori, Miyagi, Ibaraki, Tochigi, Fukui, Yamanashi, Aichi, Tottori, Yamaguchi, Kochi, Nagasaki, Miyazaki) and ride Shinkansen trains as far as you like."
+  },
+  "sk_kyushu": {
+   "frm": "region:Kyushu",
+   "id": "sk_kyushu",
+   "kind": "sk",
+   "n": 2,
+   "name": "Shinkansen: unlimited from a Kyushu prefecture",
+   "text": "Board in a Kyushu prefecture (Fukuoka, Saga, Nagasaki, Kumamoto, Oita, Miyazaki, Kagoshima) and ride Shinkansen trains as far as you like."
+  },
+  "sk_o": {
+   "frm": "ends_o",
+   "id": "sk_o",
+   "kind": "sk",
+   "n": 2,
+   "name": "Shinkansen: unlimited from a prefecture ending in O",
+   "text": "Board in a prefecture whose name ends in O (Hokkaido, Tokyo, Nagano, Kyoto, Hyogo, Kumamoto) and ride Shinkansen trains as far as you like."
+  },
+  "un_a": {
+   "cond": "ends_a",
+   "id": "un_a",
+   "kind": "unlock",
+   "n": 1,
+   "name": "Unlock: prefecture ending in A",
+   "text": "Unlock the prefecture you are in, if its name ends in A (Akita, Yamagata, Fukushima, Gunma, Saitama, Chiba, Kanagawa, Niigata, Toyama, Ishikawa, Shizuoka, Shiga, Osaka, Nara, Wakayama, Okayama, Hiroshima, Tokushima, Kagawa, Fukuoka, Saga, Oita, Kagoshima). You get no reward cards."
+  },
+  "un_chubu": {
+   "cond": "region:Chubu",
+   "id": "un_chubu",
+   "kind": "unlock",
+   "n": 2,
+   "name": "Unlock: Chubu prefecture",
+   "text": "Unlock the Chubu prefecture you are in (Niigata, Toyama, Ishikawa, Fukui, Yamanashi, Nagano, Gifu, Shizuoka, Aichi). You get no reward cards."
+  },
+  "un_kansai": {
+   "cond": "region:Kansai",
+   "id": "un_kansai",
+   "kind": "unlock",
+   "n": 2,
+   "name": "Unlock: Kansai prefecture",
+   "text": "Unlock the Kansai prefecture you are in (Mie, Shiga, Kyoto, Osaka, Hyogo, Nara, Wakayama). You get no reward cards."
+  },
+  "un_kyushu": {
+   "cond": "region:Kyushu",
+   "id": "un_kyushu",
+   "kind": "unlock",
+   "n": 2,
+   "name": "Unlock: Kyushu prefecture",
+   "text": "Unlock the Kyushu prefecture you are in (Fukuoka, Saga, Nagasaki, Kumamoto, Oita, Miyazaki, Kagoshima). You get no reward cards."
+  },
+  "un_tohoku": {
+   "cond": "region:Tohoku",
+   "id": "un_tohoku",
+   "kind": "unlock",
+   "n": 2,
+   "name": "Unlock: Tohoku prefecture",
+   "text": "Unlock the Tohoku prefecture you are in (Aomori, Iwate, Miyagi, Akita, Yamagata, Fukushima). You get no reward cards."
+  },
+  "un_west": {
+   "cond": "region:Chugoku|Shikoku",
+   "id": "un_west",
+   "kind": "unlock",
+   "n": 2,
+   "name": "Unlock: Chugoku or Shikoku prefecture",
+   "text": "Unlock the Chugoku or Shikoku prefecture you are in (Tottori, Shimane, Okayama, Hiroshima, Yamaguchi, Tokushima, Kagawa, Ehime, Kochi). You get no reward cards."
+  }
+ },
+ "version": 1
+}

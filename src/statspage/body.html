@@ -1,0 +1,75 @@
+<header class="board">
+  <div class="board-in">
+    <div><div class="brand">JAPAN<span>ORAMA</span></div><div class="sub" id="sub">Season records · Nishi-Ōyama → Wakkanai</div></div>
+    <div class="score" aria-label="Season result">
+      <div class="j"><b id="wJ">0</b><span>Jeff wins</span></div>
+      <div class="c"><b id="wC">0</b><span>Bot wins</span></div>
+      <div><b id="wT">0</b><span>Shared</span></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <div class="eyebrow">The season at a glance</div>
+    <h2>Jeff against the bot, all races together</h2>
+    <div class="vs" id="vs"></div>
+  </section>
+  <section>
+    <div class="eyebrow">Race by race</div>
+    <h2>Every race</h2>
+    <div class="panel tscroll"><table id="races"></table></div>
+    <p class="note">Finish times are game time. Km are straight lines between consecutive stops, summed, so real track distance is longer. Luck is explained under Luck below. j4 was set up but never played. In j3, j6 and j7 the race ended when Jeff won; the bot’s finish there comes from a run-out added afterwards (it played on alone from the final sealed state with the race’s own engine and seed), so the result is unchanged. From j10 on (rules 20) the bot plays on to Wakkanai after Jeff finishes, so every race has two finish times.</p>
+  </section>
+  <section>
+    <div class="eyebrow">Finish times</div>
+    <h2>How fast each side gets to Wakkanai</h2>
+    <p class="lead" id="finLead"></p>
+    <div class="panel chart">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>Finish times with a normal curve fitted to each side</h3>
+        <div class="key"><span><i style="background:var(--you)"></i>Jeff</span><span><i style="background:var(--bot)"></i>Bot</span></div></div>
+      <div id="finChart"></div>
+      <p class="small muted" style="margin:6px 0 0">Each dot is one race’s finish; the dashed line is that side’s mean.</p>
+    </div>
+    <p class="note">How this is fitted: each finish is turned into a day number (Day 9 12:42 is 9.53) and a normal curve is drawn from each side’s mean and standard deviation over every race. The chance of Jeff arriving first assumes the two finish times are independent and normal, so their difference is normal too. Both assumptions are rough. Real finishes bunch on the few Sōya/Sarobetsu arrivals into Wakkanai (12:42, 17:17, 23:48), so the true spread is lumpy, not smooth. The two sides also share a board and curse each other, so they are not independent. The season pools every bot level (Medium, Hard, Hard + Shinkansen 60), so read it as a season summary, not as a forecast for one level. The head-to-head count beside it is the actual result.</p>
+  </section>
+  <section>
+    <div class="eyebrow">Records</div>
+    <h2>Most and least</h2>
+    <div class="filters" role="group" aria-label="Show records">
+      <button type="button" id="fAll" aria-pressed="true">All</button>
+      <button type="button" id="fMost" aria-pressed="false">Most</button>
+      <button type="button" id="fLeast" aria-pressed="false">Least</button>
+    </div>
+    <div class="grid" id="records"></div>
+  </section>
+  <section>
+    <div class="eyebrow">Luck</div>
+    <h2>Who the dice liked</h2>
+    <p class="lead" id="luckLead"></p>
+    <div class="two">
+      <div class="panel"><h3>Luckiest attempts</h3><p class="note">How rare it is to do this well or better.</p><ul class="lucklist" id="lucky"></ul></div>
+      <div class="panel"><h3>Unluckiest attempts</h3><p class="note">How rare it is to do this badly or worse.</p><ul class="lucklist" id="unlucky"></ul></div>
+    </div>
+    <div class="panel chart">
+      <div class="spread" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>Luck over each race</h3>
+        <div class="key"><span><i style="background:var(--you)"></i>Jeff</span><span><i style="background:var(--bot)"></i>Bot</span></div></div>
+      <div id="luckChart"></div>
+      <div class="tscroll" style="margin-top:8px"><table id="tries"></table></div>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>Challenges that dealt the worst luck</h3><ul class="lucklist" id="cbad"></ul></div>
+      <div class="panel"><h3>Challenges that dealt the best luck</h3><ul class="lucklist" id="cgood"></ul></div>
+    </div>
+    <p class="note">How luck is scored: each attempt rolls tries until one succeeds or time runs out, at a fixed chance per try. An attempt that did better than usual scores +log₁₀(1 / chance of doing this well), so a first-try win at 10% scores +1.0 (1 in 10). One that did worse scores −log₁₀(1 / chance of doing this badly), so eight misses in a row at 37% scores −1.6 (1 in 40). Ordinary outcomes score near zero. A race's luck is the sum over its attempts. Attempts cut short (the other team took the challenge first, or the board changed) and challenges with no chance involved are left out. Read from each race's sealed audit, which records every roll.</p>
+  </section>
+  <section>
+    <div class="eyebrow">Challenges</div>
+    <h2>The most-attempted challenges</h2>
+    <div class="panel tscroll"><table id="chal"></table></div>
+  </section>
+  <section>
+    <div class="eyebrow">Curses</div>
+    <h2>Curses played</h2>
+    <div class="panel" id="curses" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+</main>

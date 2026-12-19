@@ -1,0 +1,7343 @@
+{
+  "commit": "abf843b475f67af9ec57ceddc0c891d3c1c434758b64731549a4d62b2d1d8785",
+  "created": "2026-12-01T19:52:21Z",
+  "end": 12557,
+  "level": "medium",
+  "news": [
+    {
+      "kind": "start",
+      "n": 0,
+      "t": 480,
+      "text": "The race is on. Both teams are at Nishi-Ōyama, the southernmost station in Japan. First to Wakkanai with Hokkaido unlocked wins."
+    },
+    {
+      "kind": "board",
+      "n": 1,
+      "t": 480,
+      "text": "Board: Show the Audience One Monkey, Taste Test Strawberries, Win a Prize from a Crane Game, Finish the Spiciest Dish on the Menu, Find the Local Mascot Twice."
+    },
+    {
+      "cid": "j_spicy",
+      "kind": "chal_start",
+      "n": 2,
+      "pl": "claude",
+      "t": 490,
+      "text": "Claude bot starts \"Finish the Spiciest Dish on the Menu\" at Satsuma-Kawashiri (Kagoshima)."
+    },
+    {
+      "cid": "j_spicy",
+      "kind": "chal_start",
+      "n": 3,
+      "pl": "jeff",
+      "t": 490,
+      "text": "Jeff starts \"Finish the Spiciest Dish on the Menu\" at Satsuma-Kawashiri (Kagoshima)."
+    },
+    {
+      "cid": "j_spicy",
+      "kind": "chal_ok",
+      "n": 4,
+      "pl": "claude",
+      "pref": 46,
+      "t": 550,
+      "text": "Claude bot completed \"Finish the Spiciest Dish on the Menu\" and unlocked Kagoshima."
+    },
+    {
+      "cid": "j_quiz",
+      "kind": "board_new",
+      "n": 5,
+      "t": 550,
+      "text": "New challenge on the board: \"Pass a Quiz About This Prefecture\" (2 cards)."
+    },
+    {
+      "cid": "j_spicy",
+      "kind": "chal_fail",
+      "n": 6,
+      "pl": "jeff",
+      "t": 565,
+      "text": "Jeff lost \"Finish the Spiciest Dish on the Menu\" at Satsuma-Kawashiri."
+    },
+    {
+      "cid": "j_quiz",
+      "kind": "chal_start",
+      "n": 7,
+      "pl": "jeff",
+      "t": 565,
+      "text": "Jeff starts \"Pass a Quiz About This Prefecture\" at Satsuma-Kawashiri (Kagoshima)."
+    },
+    {
+      "cid": "j_quiz",
+      "kind": "chal_ok",
+      "n": 8,
+      "pl": "jeff",
+      "pref": 46,
+      "t": 575,
+      "text": "Jeff completed \"Pass a Quiz About This Prefecture\" and unlocked Kagoshima."
+    },
+    {
+      "cid": "j_summit",
+      "kind": "board_new",
+      "n": 9,
+      "t": 575,
+      "text": "New challenge on the board: \"Hike to a Summit\" (4 cards)."
+    },
+    {
+      "cid": "j_summit",
+      "kind": "chal_start",
+      "n": 10,
+      "pl": "claude",
+      "t": 869,
+      "text": "Claude bot starts \"Hike to a Summit\" at Isoichi (Miyazaki)."
+    },
+    {
+      "cid": "j_summit",
+      "kind": "chal_start",
+      "n": 11,
+      "pl": "jeff",
+      "t": 974,
+      "text": "Jeff starts \"Hike to a Summit\" at Miyazaki (Miyazaki)."
+    },
+    {
+      "cid": "j_summit",
+      "kind": "chal_ok",
+      "n": 12,
+      "pl": "claude",
+      "pref": 45,
+      "t": 1019,
+      "text": "Claude bot completed \"Hike to a Summit\" and unlocked Miyazaki."
+    },
+    {
+      "cid": "j_crowd",
+      "kind": "board_new",
+      "n": 13,
+      "t": 1019,
+      "text": "New challenge on the board: \"Get Five Strangers in One Photo\" (2 cards)."
+    },
+    {
+      "cid": "j_summit",
+      "kind": "chal_fail",
+      "n": 14,
+      "pl": "jeff",
+      "t": 1049,
+      "text": "Jeff lost \"Hike to a Summit\" at Miyazaki."
+    },
+    {
+      "cid": "monkey",
+      "kind": "chal_start",
+      "n": 15,
+      "pl": "jeff",
+      "t": 1049,
+      "text": "Jeff starts \"Show the Audience One Monkey\" at Miyazaki (Miyazaki)."
+    },
+    {
+      "cid": "monkey",
+      "kind": "chal_ok",
+      "n": 16,
+      "pl": "jeff",
+      "pref": 45,
+      "t": 1169,
+      "text": "Jeff completed \"Show the Audience One Monkey\" and unlocked Miyazaki."
+    },
+    {
+      "cid": "x_livery",
+      "kind": "board_new",
+      "n": 17,
+      "t": 1169,
+      "text": "New challenge on the board: \"Spot a Train in Special Livery\" (2 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 18,
+      "pl": "jeff",
+      "t": 1169,
+      "text": "Jeff played Curse of the Pickpocket."
+    },
+    {
+      "kind": "card",
+      "n": 19,
+      "pl": "jeff",
+      "t": 1169,
+      "text": "Jeff played Curse of the Forgetful."
+    },
+    {
+      "kind": "night",
+      "n": 20,
+      "t": 1200,
+      "text": "Day 1 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 21,
+      "t": 1920,
+      "text": "Morning vote. Claude bot voted Get Five Strangers in One Photo, Win a Prize from a Crane Game, Find the Local Mascot Twice; Jeff voted Get Five Strangers in One Photo, Win a Prize from a Crane Game, Taste Test Strawberries. Removed: Win a Prize from a Crane Game, Get Five Strangers in One Photo."
+    },
+    {
+      "cid": "x_recommend",
+      "kind": "board_new",
+      "n": 22,
+      "t": 1920,
+      "text": "New challenge on the board: \"Eat a Stranger's Recommendation\" (1 card)."
+    },
+    {
+      "cid": "fish",
+      "kind": "board_new",
+      "n": 23,
+      "t": 1920,
+      "text": "New challenge on the board: \"Catch a Fish\" (5 cards)."
+    },
+    {
+      "cid": "x_recommend",
+      "kind": "chal_start",
+      "n": 24,
+      "pl": "claude",
+      "t": 2062,
+      "text": "Claude bot starts \"Eat a Stranger's Recommendation\" at Saiki (Oita)."
+    },
+    {
+      "cid": "x_recommend",
+      "kind": "chal_start",
+      "n": 25,
+      "pl": "jeff",
+      "t": 2092,
+      "text": "Jeff starts \"Eat a Stranger's Recommendation\" at Usuki (Oita) (Oita)."
+    },
+    {
+      "cid": "x_recommend",
+      "kind": "chal_ok",
+      "n": 26,
+      "pl": "claude",
+      "pref": 44,
+      "t": 2122,
+      "text": "Claude bot completed \"Eat a Stranger's Recommendation\" and unlocked Oita."
+    },
+    {
+      "cid": "x_onigiri",
+      "kind": "board_new",
+      "n": 27,
+      "t": 2122,
+      "text": "New challenge on the board: \"Guess Three Onigiri Fillings\" (1 card)."
+    },
+    {
+      "cid": "x_recommend",
+      "kind": "chal_fail",
+      "n": 28,
+      "pl": "jeff",
+      "t": 2132,
+      "text": "Jeff lost \"Eat a Stranger's Recommendation\" at Usuki (Oita)."
+    },
+    {
+      "kind": "card",
+      "n": 29,
+      "pl": "jeff",
+      "t": 2132,
+      "text": "Jeff unlocked Oita with an Unlock card."
+    },
+    {
+      "cid": "fish",
+      "kind": "chal_start",
+      "n": 30,
+      "pl": "jeff",
+      "t": 2355,
+      "text": "Jeff starts \"Catch a Fish\" at Yawatahama (Ehime)."
+    },
+    {
+      "cid": "x_onigiri",
+      "kind": "chal_start",
+      "n": 31,
+      "pl": "claude",
+      "t": 2397,
+      "text": "Claude bot starts \"Guess Three Onigiri Fillings\" at Iyo-Ōzu (Ehime)."
+    },
+    {
+      "cid": "x_onigiri",
+      "kind": "chal_ok",
+      "n": 32,
+      "pl": "claude",
+      "pref": 38,
+      "t": 2467,
+      "text": "Claude bot completed \"Guess Three Onigiri Fillings\" and unlocked Ehime."
+    },
+    {
+      "cid": "x_bonsai",
+      "kind": "board_new",
+      "n": 33,
+      "t": 2467,
+      "text": "New challenge on the board: \"Find a Bonsai Older Than You\" (2 cards)."
+    },
+    {
+      "cid": "fish",
+      "kind": "chal_fail",
+      "n": 34,
+      "pl": "jeff",
+      "t": 2625,
+      "text": "Jeff failed \"Catch a Fish\" at Yawatahama."
+    },
+    {
+      "kind": "night",
+      "n": 35,
+      "t": 2640,
+      "text": "Day 2 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 36,
+      "t": 3360,
+      "text": "Morning vote. Claude bot voted Spot a Train in Special Livery, Find the Local Mascot Twice, Catch a Fish; Jeff voted Taste Test Strawberries, Catch a Fish, Find a Bonsai Older Than You. Removed: Catch a Fish."
+    },
+    {
+      "cid": "water",
+      "kind": "board_new",
+      "n": 37,
+      "t": 3360,
+      "text": "New challenge on the board: \"Flip One of Japan's 100 Remarkable Waters\" (2 cards)."
+    },
+    {
+      "cid": "water",
+      "kind": "chal_start",
+      "n": 38,
+      "pl": "jeff",
+      "t": 3429,
+      "text": "Jeff starts \"Flip One of Japan's 100 Remarkable Waters\" at Matsuyama (Ehime)."
+    },
+    {
+      "cid": "water",
+      "kind": "chal_start",
+      "n": 39,
+      "pl": "claude",
+      "t": 3438,
+      "text": "Claude bot starts \"Flip One of Japan's 100 Remarkable Waters\" at Kinashi (Kagawa)."
+    },
+    {
+      "cid": "water",
+      "kind": "chal_ok",
+      "n": 40,
+      "pl": "jeff",
+      "pref": 38,
+      "t": 3552,
+      "text": "Jeff completed \"Flip One of Japan's 100 Remarkable Waters\" and unlocked Ehime."
+    },
+    {
+      "cid": "j_gestures",
+      "kind": "board_new",
+      "n": 41,
+      "t": 3552,
+      "text": "New challenge on the board: \"Order a Meal Using Only Gestures\" (1 card)."
+    },
+    {
+      "cid": "water",
+      "kind": "chal_fail",
+      "n": 42,
+      "pl": "claude",
+      "t": 3592,
+      "text": "Claude bot lost \"Flip One of Japan's 100 Remarkable Waters\" at Kinashi."
+    },
+    {
+      "cid": "j_gestures",
+      "kind": "chal_start",
+      "n": 43,
+      "pl": "claude",
+      "t": 3624,
+      "text": "Claude bot starts \"Order a Meal Using Only Gestures\" at Kōzai (Kagawa)."
+    },
+    {
+      "cid": "strawberry",
+      "kind": "chal_start",
+      "n": 44,
+      "pl": "jeff",
+      "t": 3691,
+      "text": "Jeff starts \"Taste Test Strawberries\" at Utazu (Kagawa)."
+    },
+    {
+      "cid": "j_gestures",
+      "kind": "chal_ok",
+      "n": 45,
+      "pl": "claude",
+      "pref": 37,
+      "t": 3749,
+      "text": "Claude bot completed \"Order a Meal Using Only Gestures\" and unlocked Kagawa."
+    },
+    {
+      "cid": "j_juggle",
+      "kind": "board_new",
+      "n": 46,
+      "t": 3749,
+      "text": "New challenge on the board: \"Juggle for 30 Seconds\" (2 cards)."
+    },
+    {
+      "cid": "j_juggle",
+      "kind": "chal_start",
+      "n": 47,
+      "pl": "claude",
+      "t": 3829,
+      "text": "Claude bot starts \"Juggle for 30 Seconds\" at Chayamachi (Okayama)."
+    },
+    {
+      "cid": "strawberry",
+      "kind": "chal_ok",
+      "n": 48,
+      "pl": "jeff",
+      "pref": 37,
+      "t": 3856,
+      "text": "Jeff completed \"Taste Test Strawberries\" and unlocked Kagawa."
+    },
+    {
+      "cid": "sunset",
+      "kind": "board_new",
+      "n": 49,
+      "t": 3856,
+      "text": "New challenge on the board: \"See the Sunset at One of the 100 Most Beautiful Sunset Spots\" (6 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 50,
+      "pl": "jeff",
+      "t": 3856,
+      "text": "Jeff played Curse of the Pickpocket."
+    },
+    {
+      "cid": "j_juggle",
+      "kind": "chal_start",
+      "n": 51,
+      "pl": "jeff",
+      "t": 3911,
+      "text": "Jeff starts \"Juggle for 30 Seconds\" at Okayama (Okayama)."
+    },
+    {
+      "cid": "j_juggle",
+      "kind": "chal_ok",
+      "n": 52,
+      "pl": "jeff",
+      "pref": 33,
+      "t": 3921,
+      "text": "Jeff completed \"Juggle for 30 Seconds\" and unlocked Okayama."
+    },
+    {
+      "cid": "x_kitkat",
+      "kind": "board_new",
+      "n": 53,
+      "t": 3921,
+      "text": "New challenge on the board: \"Find a Regional Kit Kat\" (2 cards)."
+    },
+    {
+      "cid": "j_juggle",
+      "kind": "chal_fail",
+      "n": 54,
+      "pl": "claude",
+      "t": 3921,
+      "text": "Claude bot lost \"Juggle for 30 Seconds\" at Chayamachi."
+    },
+    {
+      "cid": "sunset",
+      "kind": "chal_start",
+      "n": 55,
+      "pl": "claude",
+      "t": 3937,
+      "text": "Claude bot starts \"See the Sunset at One of the 100 Most Beautiful Sunset Spots\" at Kojima (Okayama)."
+    },
+    {
+      "cid": "x_kitkat",
+      "kind": "chal_start",
+      "n": 56,
+      "pl": "jeff",
+      "t": 3952,
+      "text": "Jeff starts \"Find a Regional Kit Kat\" at Himeji (Hyogo)."
+    },
+    {
+      "cid": "x_kitkat",
+      "kind": "chal_ok",
+      "n": 57,
+      "pl": "jeff",
+      "pref": 28,
+      "t": 4052,
+      "text": "Jeff completed \"Find a Regional Kit Kat\" and unlocked Hyogo."
+    },
+    {
+      "cid": "x_lighthouse",
+      "kind": "board_new",
+      "n": 58,
+      "t": 4052,
+      "text": "New challenge on the board: \"Touch a Lighthouse\" (2 cards)."
+    },
+    {
+      "cid": "sunset",
+      "kind": "chal_ok",
+      "n": 59,
+      "pl": "claude",
+      "pref": 33,
+      "t": 4059,
+      "text": "Claude bot completed \"See the Sunset at One of the 100 Most Beautiful Sunset Spots\" and unlocked Okayama."
+    },
+    {
+      "cid": "foodhunt",
+      "kind": "board_new",
+      "n": 60,
+      "t": 4059,
+      "text": "New challenge on the board: \"Complete the Japan Food Hunt\" (1 card)."
+    },
+    {
+      "kind": "card",
+      "n": 61,
+      "pl": "claude",
+      "t": 4059,
+      "text": "Claude bot played Curse of the Cat Burglar."
+    },
+    {
+      "kind": "night",
+      "n": 62,
+      "t": 4080,
+      "text": "Day 3 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 63,
+      "t": 4800,
+      "text": "Morning vote. Claude bot voted Find the Local Mascot Twice, Spot a Train in Special Livery, Touch a Lighthouse; Jeff voted Touch a Lighthouse, Find a Bonsai Older Than You, Spot a Train in Special Livery. Removed: Spot a Train in Special Livery, Touch a Lighthouse."
+    },
+    {
+      "cid": "x_craft",
+      "kind": "board_new",
+      "n": 64,
+      "t": 4800,
+      "text": "New challenge on the board: \"Make Something at a Craft Workshop\" (3 cards)."
+    },
+    {
+      "cid": "kenzobutsu",
+      "kind": "board_new",
+      "n": 65,
+      "t": 4800,
+      "text": "New challenge on the board: \"Go to a Dentōteki Kenzōbutsu-gun\" (2 cards)."
+    },
+    {
+      "cid": "foodhunt",
+      "kind": "chal_start",
+      "n": 66,
+      "pl": "jeff",
+      "t": 4819,
+      "text": "Jeff starts \"Complete the Japan Food Hunt\" at Shin-Ōsaka (Osaka)."
+    },
+    {
+      "cid": "foodhunt",
+      "kind": "chal_start",
+      "n": 67,
+      "pl": "claude",
+      "t": 4852,
+      "text": "Claude bot starts \"Complete the Japan Food Hunt\" at Shin-Kōbe (Hyogo)."
+    },
+    {
+      "cid": "foodhunt",
+      "kind": "chal_fail",
+      "n": 68,
+      "pl": "jeff",
+      "t": 4879,
+      "text": "Jeff failed \"Complete the Japan Food Hunt\" at Shin-Ōsaka."
+    },
+    {
+      "cid": "x_bonsai",
+      "kind": "chal_start",
+      "n": 69,
+      "pl": "jeff",
+      "t": 4879,
+      "text": "Jeff starts \"Find a Bonsai Older Than You\" at Shin-Ōsaka (Osaka)."
+    },
+    {
+      "cid": "foodhunt",
+      "kind": "chal_ok",
+      "n": 70,
+      "pl": "claude",
+      "pref": 28,
+      "t": 4912,
+      "text": "Claude bot completed \"Complete the Japan Food Hunt\" and unlocked Hyogo."
+    },
+    {
+      "cid": "j_rally",
+      "kind": "board_new",
+      "n": 71,
+      "t": 4912,
+      "text": "New challenge on the board: \"Keep a Ping-Pong Rally Going for 30 Shots\" (2 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 72,
+      "pl": "claude",
+      "t": 4912,
+      "text": "Claude bot played Curse of German Engineering on Osaka."
+    },
+    {
+      "cid": "j_rally",
+      "kind": "chal_start",
+      "n": 73,
+      "pl": "claude",
+      "t": 4998,
+      "text": "Claude bot starts \"Keep a Ping-Pong Rally Going for 30 Shots\" at Nishikujō (Osaka)."
+    },
+    {
+      "cid": "j_rally",
+      "kind": "chal_ok",
+      "n": 74,
+      "pl": "claude",
+      "pref": 27,
+      "t": 5048,
+      "text": "Claude bot completed \"Keep a Ping-Pong Rally Going for 30 Shots\" and unlocked Osaka."
+    },
+    {
+      "cid": "ghibli",
+      "kind": "board_new",
+      "n": 75,
+      "t": 5048,
+      "text": "New challenge on the board: \"Evoke Cinema at a Ghibli Site\" (3 cards)."
+    },
+    {
+      "cid": "x_bonsai",
+      "kind": "chal_ok",
+      "n": 76,
+      "pl": "jeff",
+      "pref": 27,
+      "t": 5104,
+      "text": "Jeff completed \"Find a Bonsai Older Than You\" and unlocked Osaka."
+    },
+    {
+      "cid": "j_bowling",
+      "kind": "board_new",
+      "n": 77,
+      "t": 5104,
+      "text": "New challenge on the board: \"Bowl a Strike\" (2 cards)."
+    },
+    {
+      "cid": "j_bowling",
+      "kind": "chal_start",
+      "n": 78,
+      "pl": "claude",
+      "t": 5120,
+      "text": "Claude bot starts \"Bowl a Strike\" at Tambaguchi (Kyoto)."
+    },
+    {
+      "cid": "j_bowling",
+      "kind": "chal_ok",
+      "n": 79,
+      "pl": "claude",
+      "pref": 26,
+      "t": 5330,
+      "text": "Claude bot completed \"Bowl a Strike\" and unlocked Kyoto."
+    },
+    {
+      "cid": "boat",
+      "kind": "board_new",
+      "n": 80,
+      "t": 5330,
+      "text": "New challenge on the board: \"Arrive in a Prefecture by Boat\" (3 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 81,
+      "pl": "jeff",
+      "t": 5330,
+      "text": "Jeff unlocked Kyoto with an Unlock card."
+    },
+    {
+      "cid": "kenzobutsu",
+      "kind": "chal_start",
+      "n": 82,
+      "pl": "jeff",
+      "t": 5396,
+      "text": "Jeff starts \"Go to a Dentōteki Kenzōbutsu-gun\" at Maibara (Shiga)."
+    },
+    {
+      "cid": "kenzobutsu",
+      "kind": "chal_start",
+      "n": 83,
+      "pl": "claude",
+      "t": 5421,
+      "text": "Claude bot starts \"Go to a Dentōteki Kenzōbutsu-gun\" at Maibara (Shiga)."
+    },
+    {
+      "cid": "kenzobutsu",
+      "kind": "chal_ok",
+      "n": 84,
+      "pl": "jeff",
+      "pref": 25,
+      "t": 5471,
+      "text": "Jeff completed \"Go to a Dentōteki Kenzōbutsu-gun\" and unlocked Shiga."
+    },
+    {
+      "cid": "views",
+      "kind": "board_new",
+      "n": 85,
+      "t": 5471,
+      "text": "New challenge on the board: \"See Three Viewers at the Three Views\" (4 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 86,
+      "pl": "jeff",
+      "t": 5471,
+      "text": "Jeff played Curse of German Engineering on Shiga."
+    },
+    {
+      "cid": "kenzobutsu",
+      "kind": "chal_fail",
+      "n": 87,
+      "pl": "claude",
+      "t": 5501,
+      "text": "Claude bot lost \"Go to a Dentōteki Kenzōbutsu-gun\" at Maibara."
+    },
+    {
+      "kind": "night",
+      "n": 88,
+      "t": 5520,
+      "text": "Day 4 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 89,
+      "t": 6240,
+      "text": "Morning vote. Claude bot voted Arrive in a Prefecture by Boat, Evoke Cinema at a Ghibli Site, Find the Local Mascot Twice; Jeff voted Evoke Cinema at a Ghibli Site, Arrive in a Prefecture by Boat, See Three Viewers at the Three Views. Removed: Evoke Cinema at a Ghibli Site, Arrive in a Prefecture by Boat."
+    },
+    {
+      "cid": "j_bottle",
+      "kind": "board_new",
+      "n": 90,
+      "t": 6240,
+      "text": "New challenge on the board: \"Land a Bottle Flip\" (1 card)."
+    },
+    {
+      "cid": "unesco",
+      "kind": "board_new",
+      "n": 91,
+      "t": 6240,
+      "text": "New challenge on the board: \"Evaluate a UNESCO Site\" (3 cards)."
+    },
+    {
+      "cid": "j_bottle",
+      "kind": "chal_start",
+      "n": 92,
+      "pl": "claude",
+      "t": 6240,
+      "text": "Claude bot starts \"Land a Bottle Flip\" at Maibara (Shiga)."
+    },
+    {
+      "cid": "j_bottle",
+      "kind": "chal_start",
+      "n": 93,
+      "pl": "jeff",
+      "t": 6266,
+      "text": "Jeff starts \"Land a Bottle Flip\" at Tsuruga (Fukui)."
+    },
+    {
+      "cid": "j_bottle",
+      "kind": "chal_ok",
+      "n": 94,
+      "pl": "claude",
+      "pref": 25,
+      "t": 6310,
+      "text": "Claude bot completed \"Land a Bottle Flip\" and unlocked Shiga."
+    },
+    {
+      "cid": "shinkansen",
+      "kind": "board_new",
+      "n": 95,
+      "t": 6310,
+      "text": "New challenge on the board: \"Photograph a Moving Shinkansen\" (2 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 96,
+      "pl": "claude",
+      "t": 6310,
+      "text": "Claude bot played Curse of the Hidden Funnel on Ishikawa."
+    },
+    {
+      "kind": "curse",
+      "n": 97,
+      "t": 6310,
+      "text": "Jeff reversed Curse of the Hidden Funnel back onto Claude bot."
+    },
+    {
+      "cid": "j_bottle",
+      "kind": "chal_fail",
+      "n": 98,
+      "pl": "jeff",
+      "t": 6310,
+      "text": "Jeff lost \"Land a Bottle Flip\" at Tsuruga."
+    },
+    {
+      "cid": "shinkansen",
+      "kind": "chal_start",
+      "n": 99,
+      "pl": "jeff",
+      "t": 6310,
+      "text": "Jeff starts \"Photograph a Moving Shinkansen\" at Tsuruga (Fukui)."
+    },
+    {
+      "cid": "shinkansen",
+      "kind": "chal_ok",
+      "n": 100,
+      "pl": "jeff",
+      "pref": 18,
+      "t": 6342,
+      "text": "Jeff completed \"Photograph a Moving Shinkansen\" and unlocked Fukui."
+    },
+    {
+      "cid": "eatcard",
+      "kind": "board_new",
+      "n": 101,
+      "t": 6342,
+      "text": "New challenge on the board: \"Eat One of Your Cards\" (0 cards)."
+    },
+    {
+      "cid": "eatcard",
+      "kind": "chal_start",
+      "n": 102,
+      "pl": "claude",
+      "t": 6424,
+      "text": "Claude bot starts \"Eat One of Your Cards\" at Gifu-Hashima (Gifu)."
+    },
+    {
+      "cid": "eatcard",
+      "kind": "chal_ok",
+      "n": 103,
+      "pl": "claude",
+      "pref": 21,
+      "t": 6429,
+      "text": "Claude bot completed \"Eat One of Your Cards\" and unlocked Gifu."
+    },
+    {
+      "cid": "x_goshuin",
+      "kind": "board_new",
+      "n": 104,
+      "t": 6429,
+      "text": "New challenge on the board: \"Get a Goshuin\" (2 cards)."
+    },
+    {
+      "cid": "x_goshuin",
+      "kind": "chal_start",
+      "n": 105,
+      "pl": "jeff",
+      "t": 6479,
+      "text": "Jeff starts \"Get a Goshuin\" at Daishōji (Ishikawa)."
+    },
+    {
+      "cid": "x_goshuin",
+      "kind": "chal_ok",
+      "n": 106,
+      "pl": "jeff",
+      "pref": 17,
+      "t": 6539,
+      "text": "Jeff completed \"Get a Goshuin\" and unlocked Ishikawa."
+    },
+    {
+      "cid": "baseball",
+      "kind": "board_new",
+      "n": 107,
+      "t": 6539,
+      "text": "New challenge on the board: \"Have an Amazing Time at a Baseball Game\" (3 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 108,
+      "pl": "jeff",
+      "t": 6612,
+      "text": "Jeff reshuffled the challenge board."
+    },
+    {
+      "cid": "j_duet",
+      "kind": "board_new",
+      "n": 109,
+      "t": 6612,
+      "text": "New challenge on the board: \"Get a Stranger to Sing With You\" (2 cards)."
+    },
+    {
+      "cid": "smell",
+      "kind": "board_new",
+      "n": 110,
+      "t": 6612,
+      "text": "New challenge on the board: \"Smell an Amazing Smell\" (2 cards)."
+    },
+    {
+      "cid": "riddle",
+      "kind": "board_new",
+      "n": 111,
+      "t": 6612,
+      "text": "New challenge on the board: \"Answer a Riddle Under a Big Bridge\" (2 cards)."
+    },
+    {
+      "cid": "x_rivers",
+      "kind": "board_new",
+      "n": 112,
+      "t": 6612,
+      "text": "New challenge on the board: \"Cross Three Rivers on Foot\" (1 card)."
+    },
+    {
+      "cid": "a_bus",
+      "kind": "board_new",
+      "n": 113,
+      "t": 6612,
+      "text": "New Anywhere challenge on the board: \"Ride a Local Bus to the End of the Line\" (no cards, any station)."
+    },
+    {
+      "cid": "j_duet",
+      "kind": "chal_start",
+      "n": 114,
+      "pl": "jeff",
+      "t": 6612,
+      "text": "Jeff starts \"Get a Stranger to Sing With You\" at Shin-Takaoka (Toyama)."
+    },
+    {
+      "cid": "j_duet",
+      "kind": "chal_ok",
+      "n": 115,
+      "pl": "jeff",
+      "pref": 16,
+      "t": 6812,
+      "text": "Jeff completed \"Get a Stranger to Sing With You\" and unlocked Toyama."
+    },
+    {
+      "cid": "meisho",
+      "kind": "board_new",
+      "n": 116,
+      "t": 6812,
+      "text": "New challenge on the board: \"Mind Meld at a Tokubetsu Meishō\" (3 cards)."
+    },
+    {
+      "cid": "x_rivers",
+      "kind": "chal_start",
+      "n": 117,
+      "pl": "claude",
+      "t": 6839,
+      "text": "Claude bot starts \"Cross Three Rivers on Foot\" at Nagano (Nagano)."
+    },
+    {
+      "cid": "x_rivers",
+      "kind": "chal_ok",
+      "n": 118,
+      "pl": "claude",
+      "pref": 20,
+      "t": 6899,
+      "text": "Claude bot completed \"Cross Three Rivers on Foot\" and unlocked Nagano."
+    },
+    {
+      "cid": "bird",
+      "kind": "board_new",
+      "n": 119,
+      "t": 6899,
+      "text": "New challenge on the board: \"Find Your Prefectural Bird\" (2 cards)."
+    },
+    {
+      "kind": "night",
+      "n": 120,
+      "t": 6960,
+      "text": "Day 5 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 121,
+      "t": 7680,
+      "text": "Morning vote. Claude bot voted Mind Meld at a Tokubetsu Meishō, Smell an Amazing Smell, Find Your Prefectural Bird; Jeff voted Ride a Local Bus to the End of the Line, Find Your Prefectural Bird, Mind Meld at a Tokubetsu Meishō. Removed: Mind Meld at a Tokubetsu Meishō, Find Your Prefectural Bird."
+    },
+    {
+      "cid": "x_cape",
+      "kind": "board_new",
+      "n": 122,
+      "t": 7680,
+      "text": "New challenge on the board: \"Stand at the Tip of a Cape\" (3 cards)."
+    },
+    {
+      "cid": "x_karaoke",
+      "kind": "board_new",
+      "n": 123,
+      "t": 7680,
+      "text": "New challenge on the board: \"Score 90 at Karaoke\" (2 cards)."
+    },
+    {
+      "cid": "riddle",
+      "kind": "chal_start",
+      "n": 124,
+      "pl": "jeff",
+      "t": 7765,
+      "text": "Jeff starts \"Answer a Riddle Under a Big Bridge\" at Niigata (Niigata)."
+    },
+    {
+      "cid": "riddle",
+      "kind": "chal_start",
+      "n": 125,
+      "pl": "claude",
+      "t": 7796,
+      "text": "Claude bot starts \"Answer a Riddle Under a Big Bridge\" at Ashidaki (Niigata)."
+    },
+    {
+      "cid": "riddle",
+      "kind": "chal_ok",
+      "n": 126,
+      "pl": "jeff",
+      "pref": 15,
+      "t": 7810,
+      "text": "Jeff completed \"Answer a Riddle Under a Big Bridge\" and unlocked Niigata."
+    },
+    {
+      "cid": "bullseye",
+      "kind": "board_new",
+      "n": 127,
+      "t": 7810,
+      "text": "New challenge on the board: \"Shoot a Bullseye Arrow\" (2 cards)."
+    },
+    {
+      "cid": "riddle",
+      "kind": "chal_fail",
+      "n": 128,
+      "pl": "claude",
+      "t": 7830,
+      "text": "Claude bot lost \"Answer a Riddle Under a Big Bridge\" at Ashidaki."
+    },
+    {
+      "cid": "smell",
+      "kind": "chal_start",
+      "n": 129,
+      "pl": "claude",
+      "t": 7830,
+      "text": "Claude bot starts \"Smell an Amazing Smell\" at Ashidaki (Niigata)."
+    },
+    {
+      "cid": "smell",
+      "kind": "chal_ok",
+      "n": 130,
+      "pl": "claude",
+      "pref": 15,
+      "t": 7900,
+      "text": "Claude bot completed \"Smell an Amazing Smell\" and unlocked Niigata."
+    },
+    {
+      "cid": "x_bell",
+      "kind": "board_new",
+      "n": 131,
+      "t": 7900,
+      "text": "New challenge on the board: \"Hear a Temple Bell\" (2 cards)."
+    },
+    {
+      "cid": "x_bell",
+      "kind": "chal_start",
+      "n": 132,
+      "pl": "jeff",
+      "t": 7963,
+      "text": "Jeff starts \"Hear a Temple Bell\" at Tsuruoka (Yamagata)."
+    },
+    {
+      "cid": "x_bell",
+      "kind": "chal_ok",
+      "n": 133,
+      "pl": "jeff",
+      "pref": 6,
+      "t": 8053,
+      "text": "Jeff completed \"Hear a Temple Bell\" and unlocked Yamagata."
+    },
+    {
+      "cid": "x_lookout",
+      "kind": "board_new",
+      "n": 134,
+      "t": 8053,
+      "text": "New challenge on the board: \"Climb to the Highest Point in Town\" (2 cards)."
+    },
+    {
+      "kind": "night",
+      "n": 135,
+      "t": 8400,
+      "text": "Day 6 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 136,
+      "t": 9120,
+      "text": "Morning vote. Claude bot voted Shoot a Bullseye Arrow, Score 90 at Karaoke, Stand at the Tip of a Cape; Jeff voted Stand at the Tip of a Cape, Score 90 at Karaoke, Shoot a Bullseye Arrow. Removed: Stand at the Tip of a Cape, Score 90 at Karaoke, Shoot a Bullseye Arrow."
+    },
+    {
+      "cid": "x_jizo",
+      "kind": "board_new",
+      "n": 137,
+      "t": 9120,
+      "text": "New challenge on the board: \"Find Six Jizō in a Row\" (2 cards)."
+    },
+    {
+      "cid": "x_ferris",
+      "kind": "board_new",
+      "n": 138,
+      "t": 9120,
+      "text": "New challenge on the board: \"Ride a Ferris Wheel\" (2 cards)."
+    },
+    {
+      "cid": "x_shells",
+      "kind": "board_new",
+      "n": 139,
+      "t": 9120,
+      "text": "New challenge on the board: \"Collect Five Different Shells\" (2 cards)."
+    },
+    {
+      "cid": "x_lookout",
+      "kind": "chal_start",
+      "n": 140,
+      "pl": "claude",
+      "t": 9120,
+      "text": "Claude bot starts \"Climb to the Highest Point in Town\" at Atsumi-Onsen (Yamagata)."
+    },
+    {
+      "cid": "x_jizo",
+      "kind": "chal_start",
+      "n": 141,
+      "pl": "jeff",
+      "t": 9120,
+      "text": "Jeff starts \"Find Six Jizō in a Row\" at Akita (Akita)."
+    },
+    {
+      "cid": "x_lookout",
+      "kind": "chal_ok",
+      "n": 142,
+      "pl": "claude",
+      "pref": 6,
+      "t": 9220,
+      "text": "Claude bot completed \"Climb to the Highest Point in Town\" and unlocked Yamagata."
+    },
+    {
+      "cid": "dish",
+      "kind": "board_new",
+      "n": 143,
+      "t": 9220,
+      "text": "New challenge on the board: \"Eat Your Prefecture's Signature Dish\" (2 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 144,
+      "pl": "claude",
+      "t": 9220,
+      "text": "Claude bot played Curse of the Apprentice."
+    },
+    {
+      "cid": "x_jizo",
+      "kind": "chal_ok",
+      "n": 145,
+      "pl": "jeff",
+      "pref": 5,
+      "t": 9340,
+      "text": "Jeff completed \"Find Six Jizō in a Row\" and unlocked Akita."
+    },
+    {
+      "kind": "curse",
+      "n": 146,
+      "t": 9340,
+      "text": "Curse of the Apprentice: Claude bot may now attempt \"Find Six Jizō in a Row\" in any prefecture."
+    },
+    {
+      "cid": "sushi",
+      "kind": "board_new",
+      "n": 147,
+      "t": 9340,
+      "text": "New challenge on the board: \"Taste Test Conveyor Belt Sushi\" (2 cards)."
+    },
+    {
+      "cid": "dish",
+      "kind": "chal_start",
+      "n": 148,
+      "pl": "claude",
+      "t": 9360,
+      "text": "Claude bot starts \"Eat Your Prefecture's Signature Dish\" at Akita (Akita)."
+    },
+    {
+      "cid": "dish",
+      "kind": "chal_ok",
+      "n": 149,
+      "pl": "claude",
+      "pref": 5,
+      "t": 9420,
+      "text": "Claude bot completed \"Eat Your Prefecture's Signature Dish\" and unlocked Akita."
+    },
+    {
+      "cid": "mystery",
+      "kind": "board_new",
+      "n": 150,
+      "t": 9420,
+      "text": "New challenge on the board: \"Find Amy's Mystery Item\" (3 cards)."
+    },
+    {
+      "cid": "mystery",
+      "kind": "chal_start",
+      "n": 151,
+      "pl": "jeff",
+      "t": 9568,
+      "text": "Jeff starts \"Find Amy's Mystery Item\" at Shin-Aomori (Aomori)."
+    },
+    {
+      "cid": "mystery",
+      "kind": "chal_fail",
+      "n": 152,
+      "pl": "jeff",
+      "t": 9573,
+      "text": "Jeff failed \"Find Amy's Mystery Item\" at Shin-Aomori."
+    },
+    {
+      "cid": "mystery",
+      "kind": "chal_start",
+      "n": 153,
+      "pl": "claude",
+      "t": 9581,
+      "text": "Claude bot starts \"Find Amy's Mystery Item\" at Jūniko (Aomori)."
+    },
+    {
+      "cid": "x_shells",
+      "kind": "chal_start",
+      "n": 154,
+      "pl": "jeff",
+      "t": 9582,
+      "text": "Jeff starts \"Collect Five Different Shells\" at Aomori (Aomori)."
+    },
+    {
+      "cid": "mystery",
+      "kind": "chal_fail",
+      "n": 155,
+      "pl": "claude",
+      "t": 9586,
+      "text": "Claude bot failed \"Find Amy's Mystery Item\" at Jūniko."
+    },
+    {
+      "cid": "x_shells",
+      "kind": "chal_start",
+      "n": 156,
+      "pl": "claude",
+      "t": 9586,
+      "text": "Claude bot starts \"Collect Five Different Shells\" at Jūniko (Aomori)."
+    },
+    {
+      "cid": "x_shells",
+      "kind": "chal_ok",
+      "n": 157,
+      "pl": "claude",
+      "pref": 2,
+      "t": 9656,
+      "text": "Claude bot completed \"Collect Five Different Shells\" and unlocked Aomori."
+    },
+    {
+      "cid": "scavenger",
+      "kind": "board_new",
+      "n": 158,
+      "t": 9656,
+      "text": "New challenge on the board: \"Complete the Japan Scavenger Hunt\" (2 cards)."
+    },
+    {
+      "kind": "curse",
+      "n": 159,
+      "t": 9656,
+      "text": "Claude bot played Curse of the Forbidden Quest: Jeff cannot attempt \"Complete the Japan Scavenger Hunt\"."
+    },
+    {
+      "cid": "x_shells",
+      "kind": "chal_fail",
+      "n": 160,
+      "pl": "jeff",
+      "t": 9676,
+      "text": "Jeff lost \"Collect Five Different Shells\" at Aomori."
+    },
+    {
+      "cid": "sushi",
+      "kind": "chal_start",
+      "n": 161,
+      "pl": "jeff",
+      "t": 9762,
+      "text": "Jeff starts \"Taste Test Conveyor Belt Sushi\" at Koyanagi (Aomori)."
+    },
+    {
+      "cid": "sushi",
+      "kind": "chal_fail",
+      "n": 162,
+      "pl": "jeff",
+      "t": 9812,
+      "text": "Jeff failed \"Taste Test Conveyor Belt Sushi\" at Koyanagi."
+    },
+    {
+      "kind": "night",
+      "n": 163,
+      "t": 9840,
+      "text": "Day 7 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 164,
+      "t": 10560,
+      "text": "Morning vote. Claude bot voted Taste Test Conveyor Belt Sushi, Find Amy's Mystery Item, Ride a Ferris Wheel; Jeff voted Taste Test Conveyor Belt Sushi, Find Amy's Mystery Item, Complete the Japan Scavenger Hunt. Removed: Taste Test Conveyor Belt Sushi, Find Amy's Mystery Item."
+    },
+    {
+      "cid": "suikawari",
+      "kind": "board_new",
+      "n": 165,
+      "t": 10560,
+      "text": "New challenge on the board: \"Play Suikawari at the Beach\" (2 cards)."
+    },
+    {
+      "cid": "konbini",
+      "kind": "board_new",
+      "n": 166,
+      "t": 10560,
+      "text": "New challenge on the board: \"Buy the Same Items at a Konbini\" (1 card)."
+    },
+    {
+      "kind": "card",
+      "n": 167,
+      "pl": "jeff",
+      "t": 10560,
+      "text": "Jeff unlocked Aomori with an Unlock card."
+    },
+    {
+      "cid": "konbini",
+      "kind": "chal_start",
+      "n": 168,
+      "pl": "jeff",
+      "t": 10722,
+      "text": "Jeff starts \"Buy the Same Items at a Konbini\" at Kikonai (Hokkaido)."
+    },
+    {
+      "cid": "konbini",
+      "kind": "chal_ok",
+      "n": 169,
+      "pl": "jeff",
+      "pref": 1,
+      "t": 10922,
+      "text": "Jeff completed \"Buy the Same Items at a Konbini\" and unlocked Hokkaido."
+    },
+    {
+      "cid": "dam",
+      "kind": "board_new",
+      "n": 170,
+      "t": 10922,
+      "text": "New challenge on the board: \"Collect a Dam Trading Card\" (2 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 171,
+      "pl": "jeff",
+      "t": 10922,
+      "text": "Jeff played Curse of the Magic Mirror."
+    },
+    {
+      "cid": "scavenger",
+      "kind": "chal_start",
+      "n": 172,
+      "pl": "claude",
+      "t": 11020,
+      "text": "Claude bot starts \"Complete the Japan Scavenger Hunt\" at Hakodate (Hokkaido)."
+    },
+    {
+      "cid": "scavenger",
+      "kind": "chal_ok",
+      "n": 173,
+      "pl": "claude",
+      "pref": 1,
+      "t": 11080,
+      "text": "Claude bot completed \"Complete the Japan Scavenger Hunt\" and unlocked Hokkaido."
+    },
+    {
+      "kind": "deck",
+      "n": 174,
+      "t": 11080,
+      "text": "The power-up deck was reshuffled."
+    },
+    {
+      "kind": "curse",
+      "n": 175,
+      "t": 11080,
+      "text": "Curse of the Magic Mirror: Jeff also unlocks Hokkaido."
+    },
+    {
+      "cid": "x_bridge",
+      "kind": "board_new",
+      "n": 176,
+      "t": 11080,
+      "text": "New challenge on the board: \"Cross a Suspension Bridge\" (3 cards)."
+    },
+    {
+      "kind": "night",
+      "n": 177,
+      "t": 11280,
+      "text": "Day 8 is over. Play resumes at 08:00."
+    },
+    {
+      "kind": "vote",
+      "n": 178,
+      "t": 12000,
+      "text": "Morning vote. Claude bot voted Collect a Dam Trading Card, Cross a Suspension Bridge, Play Suikawari at the Beach; Jeff voted Ride a Ferris Wheel, Play Suikawari at the Beach, Collect a Dam Trading Card. Removed: Play Suikawari at the Beach, Collect a Dam Trading Card."
+    },
+    {
+      "cid": "x_manhole",
+      "kind": "board_new",
+      "n": 179,
+      "t": 12000,
+      "text": "New challenge on the board: \"Photograph a Decorated Manhole Cover\" (1 card)."
+    },
+    {
+      "cid": "filming",
+      "kind": "board_new",
+      "n": 180,
+      "t": 12000,
+      "text": "New challenge on the board: \"Find Someone Else Filming\" (2 cards)."
+    },
+    {
+      "kind": "card",
+      "n": 181,
+      "pl": "jeff",
+      "t": 12025,
+      "text": "Jeff played Curse of the Golden Carriage."
+    },
+    {
+      "kind": "finish",
+      "n": 182,
+      "pl": "jeff",
+      "t": 12282,
+      "text": "Jeff reached Wakkanai with Hokkaido unlocked at Day 9 (Thu 28 May) 12:42 and wins the race."
+    },
+    {
+      "kind": "finish",
+      "n": 183,
+      "pl": "claude",
+      "t": 12557,
+      "text": "Claude bot reached Wakkanai with Hokkaido unlocked at Day 9 (Thu 28 May) 17:17."
+    }
+  ],
+  "race": "j11",
+  "result": {
+    "t": 12282,
+    "winner": "jeff"
+  },
+  "rules": "jn-rules-21",
+  "start": 480,
+  "status": "finished",
+  "teams": {
+    "claude": {
+      "attempts": [
+        [
+          490,
+          550,
+          "j_spicy",
+          true
+        ],
+        [
+          869,
+          1019,
+          "j_summit",
+          true
+        ],
+        [
+          2062,
+          2122,
+          "x_recommend",
+          true
+        ],
+        [
+          2397,
+          2467,
+          "x_onigiri",
+          true
+        ],
+        [
+          3438,
+          3592,
+          "water",
+          false
+        ],
+        [
+          3624,
+          3749,
+          "j_gestures",
+          true
+        ],
+        [
+          3829,
+          3921,
+          "j_juggle",
+          false
+        ],
+        [
+          3937,
+          4059,
+          "sunset",
+          true
+        ],
+        [
+          4852,
+          4912,
+          "foodhunt",
+          true
+        ],
+        [
+          4998,
+          5048,
+          "j_rally",
+          true
+        ],
+        [
+          5120,
+          5330,
+          "j_bowling",
+          true
+        ],
+        [
+          5421,
+          5501,
+          "kenzobutsu",
+          false
+        ],
+        [
+          6240,
+          6310,
+          "j_bottle",
+          true
+        ],
+        [
+          6424,
+          6429,
+          "eatcard",
+          true
+        ],
+        [
+          6839,
+          6899,
+          "x_rivers",
+          true
+        ],
+        [
+          7796,
+          7830,
+          "riddle",
+          false
+        ],
+        [
+          7830,
+          7900,
+          "smell",
+          true
+        ],
+        [
+          9120,
+          9220,
+          "x_lookout",
+          true
+        ],
+        [
+          9360,
+          9420,
+          "dish",
+          true
+        ],
+        [
+          9581,
+          9586,
+          "mystery",
+          false
+        ],
+        [
+          9586,
+          9656,
+          "x_shells",
+          true
+        ],
+        [
+          11020,
+          11080,
+          "scavenger",
+          true
+        ]
+      ],
+      "chal_n": 22,
+      "chal_ok": 17,
+      "done": {
+        "1": "scavenger",
+        "2": "x_shells",
+        "5": "dish",
+        "6": "x_lookout",
+        "15": "smell",
+        "20": "x_rivers",
+        "21": "eatcard",
+        "25": "j_bottle",
+        "26": "j_bowling",
+        "27": "j_rally",
+        "28": "foodhunt",
+        "33": "sunset",
+        "37": "j_gestures",
+        "38": "x_onigiri",
+        "44": "x_recommend",
+        "45": "j_summit",
+        "46": "j_spicy"
+      },
+      "finished": 12557,
+      "name": "Claude bot",
+      "paths": [
+        [
+          "Ibusuki Makurazaki Line",
+          "local",
+          [
+            [
+              488,
+              2828
+            ],
+            [
+              490,
+              3225
+            ]
+          ]
+        ],
+        [
+          "Ibusuki Makurazaki Line",
+          "local",
+          [
+            [
+              615,
+              3225
+            ],
+            [
+              618,
+              2828
+            ],
+            [
+              619,
+              2828
+            ],
+            [
+              623,
+              4577
+            ],
+            [
+              623,
+              4577
+            ],
+            [
+              629,
+              4258
+            ],
+            [
+              629,
+              4258
+            ],
+            [
+              634,
+              1058
+            ],
+            [
+              635,
+              1058
+            ],
+            [
+              639,
+              2715
+            ],
+            [
+              639,
+              2715
+            ],
+            [
+              644,
+              2420
+            ],
+            [
+              644,
+              2420
+            ],
+            [
+              649,
+              3223
+            ],
+            [
+              649,
+              3223
+            ],
+            [
+              654,
+              2903
+            ],
+            [
+              654,
+              2903
+            ],
+            [
+              661,
+              2161
+            ],
+            [
+              662,
+              2161
+            ],
+            [
+              668,
+              1741
+            ],
+            [
+              668,
+              1741
+            ],
+            [
+              672,
+              2628
+            ],
+            [
+              673,
+              2628
+            ],
+            [
+              678,
+              3267
+            ],
+            [
+              679,
+              3267
+            ],
+            [
+              684,
+              927
+            ],
+            [
+              685,
+              927
+            ],
+            [
+              690,
+              596
+            ],
+            [
+              690,
+              596
+            ],
+            [
+              695,
+              3141
+            ],
+            [
+              695,
+              3141
+            ],
+            [
+              699,
+              1363
+            ],
+            [
+              699,
+              1363
+            ],
+            [
+              703,
+              3782
+            ],
+            [
+              703,
+              3782
+            ],
+            [
+              708,
+              4149
+            ],
+            [
+              708,
+              4149
+            ],
+            [
+              711,
+              2329
+            ],
+            [
+              712,
+              2329
+            ],
+            [
+              714,
+              2137
+            ],
+            [
+              715,
+              2137
+            ],
+            [
+              719,
+              1420
+            ]
+          ]
+        ],
+        [
+          "Kagoshima Main Line",
+          "local",
+          [
+            [
+              751,
+              1420
+            ],
+            [
+              755,
+              1419
+            ]
+          ]
+        ],
+        [
+          "Nippō Main Line",
+          "local",
+          [
+            [
+              789,
+              1419
+            ],
+            [
+              792,
+              3258
+            ],
+            [
+              792,
+              3258
+            ],
+            [
+              798,
+              3104
+            ],
+            [
+              798,
+              3104
+            ],
+            [
+              805,
+              3297
+            ],
+            [
+              805,
+              3297
+            ],
+            [
+              808,
+              31
+            ],
+            [
+              808,
+              31
+            ],
+            [
+              811,
+              367
+            ],
+            [
+              811,
+              367
+            ],
+            [
+              815,
+              1756
+            ],
+            [
+              815,
+              1756
+            ],
+            [
+              818,
+              1445
+            ],
+            [
+              818,
+              1445
+            ],
+            [
+              825,
+              754
+            ],
+            [
+              826,
+              754
+            ],
+            [
+              829,
+              1918
+            ],
+            [
+              829,
+              1918
+            ],
+            [
+              840,
+              1771
+            ],
+            [
+              841,
+              1771
+            ],
+            [
+              847,
+              1812
+            ],
+            [
+              847,
+              1812
+            ],
+            [
+              853,
+              4554
+            ],
+            [
+              853,
+              4554
+            ],
+            [
+              858,
+              1849
+            ],
+            [
+              859,
+              1849
+            ],
+            [
+              863,
+              3699
+            ],
+            [
+              864,
+              3699
+            ],
+            [
+              869,
+              1225
+            ]
+          ]
+        ],
+        [
+          "Nippō Main Line",
+          "local",
+          [
+            [
+              1021,
+              1225
+            ],
+            [
+              1024,
+              2790
+            ]
+          ]
+        ],
+        [
+          "Nippō Main Line",
+          "local",
+          [
+            [
+              1066,
+              2790
+            ],
+            [
+              1069,
+              2428
+            ],
+            [
+              1070,
+              2428
+            ],
+            [
+              1075,
+              2304
+            ],
+            [
+              1075,
+              2304
+            ],
+            [
+              1079,
+              2457
+            ],
+            [
+              1079,
+              2457
+            ],
+            [
+              1084,
+              4265
+            ],
+            [
+              1084,
+              4265
+            ],
+            [
+              1092,
+              127
+            ],
+            [
+              1093,
+              127
+            ],
+            [
+              1101,
+              3785
+            ],
+            [
+              1102,
+              3785
+            ],
+            [
+              1106,
+              1035
+            ],
+            [
+              1107,
+              1035
+            ],
+            [
+              1112,
+              1875
+            ],
+            [
+              1113,
+              1875
+            ],
+            [
+              1116,
+              1592
+            ],
+            [
+              1116,
+              1592
+            ],
+            [
+              1120,
+              2341
+            ],
+            [
+              1120,
+              2341
+            ],
+            [
+              1124,
+              2440
+            ],
+            [
+              1124,
+              2440
+            ],
+            [
+              1128,
+              2442
+            ],
+            [
+              1128,
+              2442
+            ],
+            [
+              1132,
+              725
+            ],
+            [
+              1132,
+              725
+            ],
+            [
+              1137,
+              1038
+            ],
+            [
+              1137,
+              1038
+            ],
+            [
+              1142,
+              3110
+            ],
+            [
+              1143,
+              3110
+            ],
+            [
+              1149,
+              1037
+            ],
+            [
+              1149,
+              1037
+            ],
+            [
+              1156,
+              3691
+            ],
+            [
+              1157,
+              3691
+            ],
+            [
+              1165,
+              1670
+            ],
+            [
+              1166,
+              1670
+            ],
+            [
+              1173,
+              3993
+            ],
+            [
+              1173,
+              3993
+            ],
+            [
+              1178,
+              863
+            ],
+            [
+              1179,
+              863
+            ],
+            [
+              1184,
+              2305
+            ],
+            [
+              1184,
+              2305
+            ],
+            [
+              1191,
+              2324
+            ],
+            [
+              1191,
+              2324
+            ],
+            [
+              1196,
+              4432
+            ],
+            [
+              1196,
+              4432
+            ],
+            [
+              1199,
+              1040
+            ],
+            [
+              1200,
+              1040
+            ],
+            [
+              1207,
+              1401
+            ],
+            [
+              1207,
+              1401
+            ],
+            [
+              1212,
+              3927
+            ],
+            [
+              1212,
+              3927
+            ],
+            [
+              1216,
+              171
+            ],
+            [
+              1216,
+              171
+            ],
+            [
+              1220,
+              2346
+            ],
+            [
+              1221,
+              2346
+            ],
+            [
+              1225,
+              2861
+            ]
+          ]
+        ],
+        [
+          "Nichirin",
+          "ltd",
+          [
+            [
+              2004,
+              2861
+            ],
+            [
+              2062,
+              3125
+            ]
+          ]
+        ],
+        [
+          "Nippō Main Line",
+          "local",
+          [
+            [
+              2145,
+              3125
+            ],
+            [
+              2149,
+              1440
+            ],
+            [
+              2149,
+              1440
+            ],
+            [
+              2153,
+              1600
+            ],
+            [
+              2153,
+              1600
+            ],
+            [
+              2158,
+              245
+            ],
+            [
+              2158,
+              245
+            ],
+            [
+              2162,
+              952
+            ],
+            [
+              2162,
+              952
+            ],
+            [
+              2168,
+              3987
+            ],
+            [
+              2168,
+              3987
+            ],
+            [
+              2176,
+              4148
+            ]
+          ]
+        ],
+        [
+          "Kyūshū-Yawatahama ferry",
+          "ferry",
+          [
+            [
+              2190,
+              4148
+            ],
+            [
+              2355,
+              4319
+            ]
+          ]
+        ],
+        [
+          "Yosan Line",
+          "local",
+          [
+            [
+              2378,
+              4319
+            ],
+            [
+              2381,
+              3259
+            ],
+            [
+              2382,
+              3259
+            ],
+            [
+              2390,
+              1302
+            ],
+            [
+              2391,
+              1302
+            ],
+            [
+              2394,
+              2829
+            ],
+            [
+              2394,
+              2829
+            ],
+            [
+              2397,
+              1324
+            ]
+          ]
+        ],
+        [
+          "Uwakai",
+          "ltd",
+          [
+            [
+              2494,
+              1324
+            ],
+            [
+              2506,
+              4059
+            ],
+            [
+              2506,
+              4059
+            ],
+            [
+              2538,
+              2235
+            ]
+          ]
+        ],
+        [
+          "Ishizuchi",
+          "ltd",
+          [
+            [
+              2559,
+              2235
+            ],
+            [
+              2595,
+              1124
+            ],
+            [
+              2597,
+              1124
+            ],
+            [
+              2619,
+              1314
+            ],
+            [
+              2619,
+              1314
+            ],
+            [
+              2627,
+              2726
+            ],
+            [
+              2628,
+              2726
+            ],
+            [
+              2646,
+              1309
+            ],
+            [
+              2646,
+              1309
+            ],
+            [
+              2651,
+              1675
+            ],
+            [
+              2651,
+              1675
+            ],
+            [
+              2661,
+              1555
+            ],
+            [
+              2661,
+              1555
+            ],
+            [
+              2677,
+              3648
+            ],
+            [
+              2679,
+              3648
+            ],
+            [
+              2683,
+              2197
+            ],
+            [
+              2683,
+              2197
+            ],
+            [
+              2687,
+              4152
+            ],
+            [
+              2689,
+              4152
+            ],
+            [
+              2693,
+              3131
+            ],
+            [
+              2694,
+              3131
+            ],
+            [
+              2709,
+              3687
+            ]
+          ]
+        ],
+        [
+          "Yosan Line",
+          "local",
+          [
+            [
+              3429,
+              3687
+            ],
+            [
+              3434,
+              2149
+            ],
+            [
+              3434,
+              2149
+            ],
+            [
+              3438,
+              1755
+            ]
+          ]
+        ],
+        [
+          "Yosan Line",
+          "local",
+          [
+            [
+              3620,
+              1755
+            ],
+            [
+              3624,
+              2149
+            ]
+          ]
+        ],
+        [
+          "Yosan Line",
+          "local",
+          [
+            [
+              3760,
+              2149
+            ],
+            [
+              3765,
+              3687
+            ]
+          ]
+        ],
+        [
+          "Marine Liner",
+          "ltd",
+          [
+            [
+              3790,
+              3687
+            ],
+            [
+              3804,
+              3131
+            ],
+            [
+              3804,
+              3131
+            ],
+            [
+              3820,
+              1911
+            ],
+            [
+              3820,
+              1911
+            ],
+            [
+              3829,
+              321
+            ]
+          ]
+        ],
+        [
+          "Marine Liner",
+          "ltd",
+          [
+            [
+              3928,
+              321
+            ],
+            [
+              3937,
+              1911
+            ]
+          ]
+        ],
+        [
+          "Marine Liner",
+          "ltd",
+          [
+            [
+              4060,
+              1911
+            ],
+            [
+              4069,
+              321
+            ],
+            [
+              4069,
+              321
+            ],
+            [
+              4090,
+              299
+            ],
+            [
+              4090,
+              299
+            ],
+            [
+              4091,
+              2966
+            ]
+          ]
+        ],
+        [
+          "Nozomi",
+          "sk",
+          [
+            [
+              4820,
+              2966
+            ],
+            [
+              4852,
+              3417
+            ]
+          ]
+        ],
+        [
+          "Subway to Sannomiya",
+          "bus",
+          [
+            [
+              4914,
+              3417
+            ],
+            [
+              4923,
+              3182
+            ]
+          ]
+        ],
+        [
+          "Special Rapid",
+          "rapid",
+          [
+            [
+              4957,
+              3182
+            ],
+            [
+              4965,
+              197
+            ],
+            [
+              4965,
+              197
+            ],
+            [
+              4978,
+              4540
+            ]
+          ]
+        ],
+        [
+          "Osaka Loop Line",
+          "local",
+          [
+            [
+              4990,
+              4540
+            ],
+            [
+              4992,
+              523
+            ],
+            [
+              4992,
+              523
+            ],
+            [
+              4995,
+              2868
+            ],
+            [
+              4995,
+              2868
+            ],
+            [
+              4998,
+              2840
+            ]
+          ]
+        ],
+        [
+          "Osaka Loop Line",
+          "local",
+          [
+            [
+              5048,
+              2840
+            ],
+            [
+              5050,
+              2868
+            ],
+            [
+              5050,
+              2868
+            ],
+            [
+              5053,
+              523
+            ],
+            [
+              5053,
+              523
+            ],
+            [
+              5056,
+              4540
+            ]
+          ]
+        ],
+        [
+          "Special Rapid",
+          "rapid",
+          [
+            [
+              5071,
+              4540
+            ],
+            [
+              5075,
+              3455
+            ],
+            [
+              5076,
+              3455
+            ],
+            [
+              5087,
+              3714
+            ],
+            [
+              5088,
+              3714
+            ],
+            [
+              5100,
+              2101
+            ]
+          ]
+        ],
+        [
+          "San'in Main Line",
+          "local",
+          [
+            [
+              5115,
+              2101
+            ],
+            [
+              5118,
+              4100
+            ],
+            [
+              5118,
+              4100
+            ],
+            [
+              5120,
+              3767
+            ]
+          ]
+        ],
+        [
+          "San'in Main Line",
+          "local",
+          [
+            [
+              5373,
+              3767
+            ],
+            [
+              5375,
+              4100
+            ],
+            [
+              5376,
+              4100
+            ],
+            [
+              5378,
+              2101
+            ]
+          ]
+        ],
+        [
+          "Hikari",
+          "sk",
+          [
+            [
+              5403,
+              2101
+            ],
+            [
+              5421,
+              2167
+            ]
+          ]
+        ],
+        [
+          "Shirasagi",
+          "ltd",
+          [
+            [
+              6352,
+              2167
+            ],
+            [
+              6377,
+              4468
+            ]
+          ]
+        ],
+        [
+          "Bus to Gifu-Hashima",
+          "bus",
+          [
+            [
+              6400,
+              4468
+            ],
+            [
+              6424,
+              587
+            ]
+          ]
+        ],
+        [
+          "Bus to Ōgaki",
+          "bus",
+          [
+            [
+              6440,
+              587
+            ],
+            [
+              6464,
+              4468
+            ]
+          ]
+        ],
+        [
+          "Shin-Rapid",
+          "rapid",
+          [
+            [
+              6491,
+              4468
+            ],
+            [
+              6503,
+              586
+            ]
+          ]
+        ],
+        [
+          "Takayama Main Line",
+          "local",
+          [
+            [
+              6516,
+              586
+            ],
+            [
+              6523,
+              2558
+            ],
+            [
+              6524,
+              2558
+            ],
+            [
+              6529,
+              2600
+            ],
+            [
+              6529,
+              2600
+            ],
+            [
+              6535,
+              3573
+            ],
+            [
+              6535,
+              3573
+            ],
+            [
+              6540,
+              1411
+            ],
+            [
+              6541,
+              1411
+            ],
+            [
+              6548,
+              4118
+            ],
+            [
+              6548,
+              4118
+            ],
+            [
+              6555,
+              3130
+            ],
+            [
+              6556,
+              3130
+            ],
+            [
+              6563,
+              2386
+            ]
+          ]
+        ],
+        [
+          "Taita Line",
+          "local",
+          [
+            [
+              6602,
+              2386
+            ],
+            [
+              6606,
+              2384
+            ],
+            [
+              6606,
+              2384
+            ],
+            [
+              6610,
+              1577
+            ],
+            [
+              6610,
+              1577
+            ],
+            [
+              6615,
+              3348
+            ],
+            [
+              6615,
+              3348
+            ],
+            [
+              6618,
+              904
+            ],
+            [
+              6618,
+              904
+            ],
+            [
+              6623,
+              2701
+            ],
+            [
+              6623,
+              2701
+            ],
+            [
+              6626,
+              1910
+            ],
+            [
+              6626,
+              1910
+            ],
+            [
+              6630,
+              3665
+            ]
+          ]
+        ],
+        [
+          "Shinano",
+          "ltd",
+          [
+            [
+              6683,
+              3665
+            ],
+            [
+              6709,
+              2642
+            ],
+            [
+              6709,
+              2642
+            ],
+            [
+              6720,
+              2592
+            ],
+            [
+              6720,
+              2592
+            ],
+            [
+              6745,
+              1779
+            ],
+            [
+              6745,
+              1779
+            ],
+            [
+              6775,
+              3503
+            ],
+            [
+              6775,
+              3503
+            ],
+            [
+              6785,
+              2226
+            ],
+            [
+              6786,
+              2226
+            ],
+            [
+              6831,
+              3494
+            ],
+            [
+              6831,
+              3494
+            ],
+            [
+              6839,
+              2560
+            ]
+          ]
+        ],
+        [
+          "Iiyama Line",
+          "local",
+          [
+            [
+              6960,
+              2560
+            ],
+            [
+              6967,
+              1811
+            ],
+            [
+              6967,
+              1811
+            ],
+            [
+              6972,
+              3186
+            ],
+            [
+              6973,
+              3186
+            ],
+            [
+              6979,
+              3944
+            ],
+            [
+              6980,
+              3944
+            ],
+            [
+              6984,
+              3458
+            ],
+            [
+              6984,
+              3458
+            ],
+            [
+              6988,
+              3798
+            ],
+            [
+              6988,
+              3798
+            ],
+            [
+              6993,
+              1519
+            ],
+            [
+              6994,
+              1519
+            ],
+            [
+              6997,
+              1407
+            ],
+            [
+              6998,
+              1407
+            ],
+            [
+              7006,
+              638
+            ],
+            [
+              7006,
+              638
+            ],
+            [
+              7013,
+              1102
+            ],
+            [
+              7013,
+              1102
+            ],
+            [
+              7017,
+              1799
+            ],
+            [
+              7017,
+              1799
+            ],
+            [
+              7023,
+              3468
+            ],
+            [
+              7023,
+              3468
+            ],
+            [
+              7030,
+              3861
+            ],
+            [
+              7030,
+              3861
+            ],
+            [
+              7036,
+              1538
+            ],
+            [
+              7036,
+              1538
+            ],
+            [
+              7042,
+              1494
+            ],
+            [
+              7043,
+              1494
+            ],
+            [
+              7047,
+              2085
+            ],
+            [
+              7047,
+              2085
+            ],
+            [
+              7051,
+              2827
+            ],
+            [
+              7052,
+              2827
+            ],
+            [
+              7056,
+              3467
+            ],
+            [
+              7056,
+              3467
+            ],
+            [
+              7061,
+              937
+            ],
+            [
+              7062,
+              937
+            ],
+            [
+              7065,
+              4337
+            ],
+            [
+              7066,
+              4337
+            ],
+            [
+              7071,
+              2473
+            ],
+            [
+              7071,
+              2473
+            ],
+            [
+              7076,
+              188
+            ]
+          ]
+        ],
+        [
+          "Iiyama Line",
+          "local",
+          [
+            [
+              7976,
+              188
+            ],
+            [
+              7980,
+              425
+            ],
+            [
+              7981,
+              425
+            ],
+            [
+              7985,
+              3991
+            ],
+            [
+              7986,
+              3991
+            ],
+            [
+              7992,
+              421
+            ],
+            [
+              7993,
+              421
+            ],
+            [
+              7997,
+              426
+            ],
+            [
+              7998,
+              426
+            ],
+            [
+              8003,
+              418
+            ],
+            [
+              8003,
+              418
+            ],
+            [
+              8008,
+              389
+            ],
+            [
+              8009,
+              389
+            ],
+            [
+              8017,
+              4037
+            ],
+            [
+              8017,
+              4037
+            ],
+            [
+              8022,
+              4119
+            ],
+            [
+              8023,
+              4119
+            ],
+            [
+              8030,
+              581
+            ],
+            [
+              8030,
+              581
+            ],
+            [
+              8038,
+              414
+            ],
+            [
+              8039,
+              414
+            ],
+            [
+              8047,
+              4056
+            ],
+            [
+              8047,
+              4056
+            ],
+            [
+              8052,
+              417
+            ]
+          ]
+        ],
+        [
+          "Jōetsu Line",
+          "local",
+          [
+            [
+              8071,
+              417
+            ],
+            [
+              8079,
+              2959
+            ],
+            [
+              8079,
+              2959
+            ],
+            [
+              8088,
+              424
+            ],
+            [
+              8088,
+              424
+            ],
+            [
+              8095,
+              2437
+            ]
+          ]
+        ],
+        [
+          "Shin'etsu Main Line",
+          "local",
+          [
+            [
+              8127,
+              2437
+            ],
+            [
+              8131,
+              2564
+            ],
+            [
+              8131,
+              2564
+            ],
+            [
+              8135,
+              1813
+            ],
+            [
+              8135,
+              1813
+            ],
+            [
+              8140,
+              3019
+            ],
+            [
+              8141,
+              3019
+            ],
+            [
+              8146,
+              2412
+            ],
+            [
+              8147,
+              2412
+            ],
+            [
+              8152,
+              2923
+            ],
+            [
+              8152,
+              2923
+            ],
+            [
+              8156,
+              4039
+            ],
+            [
+              8156,
+              4039
+            ],
+            [
+              8161,
+              3180
+            ],
+            [
+              8161,
+              3180
+            ],
+            [
+              8164,
+              848
+            ],
+            [
+              8164,
+              848
+            ],
+            [
+              8169,
+              997
+            ],
+            [
+              8169,
+              997
+            ],
+            [
+              8174,
+              1545
+            ],
+            [
+              8175,
+              1545
+            ],
+            [
+              8179,
+              693
+            ],
+            [
+              8180,
+              693
+            ],
+            [
+              8184,
+              3650
+            ],
+            [
+              8184,
+              3650
+            ],
+            [
+              8189,
+              4304
+            ],
+            [
+              8190,
+              4304
+            ],
+            [
+              8194,
+              553
+            ],
+            [
+              8194,
+              553
+            ],
+            [
+              8198,
+              2731
+            ],
+            [
+              8199,
+              2731
+            ],
+            [
+              8201,
+              3220
+            ],
+            [
+              8202,
+              3220
+            ],
+            [
+              8205,
+              2945
+            ],
+            [
+              8206,
+              2945
+            ],
+            [
+              8211,
+              1470
+            ],
+            [
+              8212,
+              1470
+            ],
+            [
+              8215,
+              413
+            ],
+            [
+              8216,
+              413
+            ],
+            [
+              8220,
+              2724
+            ]
+          ]
+        ],
+        [
+          "Inaho",
+          "ltd",
+          [
+            [
+              8278,
+              2724
+            ],
+            [
+              8301,
+              3282
+            ],
+            [
+              8301,
+              3282
+            ],
+            [
+              8326,
+              2508
+            ],
+            [
+              8327,
+              2508
+            ],
+            [
+              8356,
+              572
+            ],
+            [
+              8356,
+              572
+            ],
+            [
+              8369,
+              211
+            ]
+          ]
+        ],
+        [
+          "Inaho",
+          "ltd",
+          [
+            [
+              9231,
+              211
+            ],
+            [
+              9253,
+              4009
+            ],
+            [
+              9253,
+              4009
+            ],
+            [
+              9263,
+              106
+            ],
+            [
+              9264,
+              106
+            ],
+            [
+              9272,
+              3146
+            ],
+            [
+              9274,
+              3146
+            ],
+            [
+              9305,
+              1774
+            ],
+            [
+              9305,
+              1774
+            ],
+            [
+              9313,
+              2740
+            ],
+            [
+              9313,
+              2740
+            ],
+            [
+              9325,
+              4077
+            ],
+            [
+              9325,
+              4077
+            ],
+            [
+              9360,
+              91
+            ]
+          ]
+        ],
+        [
+          "Rapid Resort Shirakami",
+          "rapid",
+          [
+            [
+              9471,
+              91
+            ],
+            [
+              9485,
+              2956
+            ],
+            [
+              9486,
+              2956
+            ],
+            [
+              9530,
+              843
+            ],
+            [
+              9531,
+              843
+            ],
+            [
+              9554,
+              635
+            ],
+            [
+              9555,
+              635
+            ],
+            [
+              9562,
+              1244
+            ],
+            [
+              9563,
+              1244
+            ],
+            [
+              9581,
+              1390
+            ]
+          ]
+        ],
+        [
+          "Gonō Line",
+          "local",
+          [
+            [
+              9738,
+              1390
+            ],
+            [
+              9742,
+              2221
+            ],
+            [
+              9742,
+              2221
+            ],
+            [
+              9746,
+              3517
+            ],
+            [
+              9747,
+              3517
+            ],
+            [
+              9751,
+              4508
+            ],
+            [
+              9751,
+              4508
+            ],
+            [
+              9764,
+              1244
+            ],
+            [
+              9765,
+              1244
+            ],
+            [
+              9769,
+              92
+            ],
+            [
+              9770,
+              92
+            ],
+            [
+              9773,
+              3743
+            ],
+            [
+              9773,
+              3743
+            ],
+            [
+              9777,
+              635
+            ],
+            [
+              9777,
+              635
+            ],
+            [
+              9784,
+              796
+            ],
+            [
+              9784,
+              796
+            ],
+            [
+              9791,
+              3235
+            ],
+            [
+              9791,
+              3235
+            ],
+            [
+              9796,
+              3904
+            ],
+            [
+              9796,
+              3904
+            ],
+            [
+              9800,
+              1818
+            ],
+            [
+              9800,
+              1818
+            ],
+            [
+              9805,
+              2496
+            ],
+            [
+              9806,
+              2496
+            ],
+            [
+              9810,
+              2890
+            ],
+            [
+              9810,
+              2890
+            ],
+            [
+              9816,
+              843
+            ]
+          ]
+        ],
+        [
+          "Ōu Main Line",
+          "local",
+          [
+            [
+              9831,
+              843
+            ],
+            [
+              9836,
+              4002
+            ],
+            [
+              9837,
+              4002
+            ],
+            [
+              9842,
+              3891
+            ],
+            [
+              9842,
+              3891
+            ],
+            [
+              9848,
+              567
+            ],
+            [
+              9849,
+              567
+            ],
+            [
+              9856,
+              2164
+            ],
+            [
+              9856,
+              2164
+            ],
+            [
+              9862,
+              3694
+            ],
+            [
+              9862,
+              3694
+            ],
+            [
+              9866,
+              2902
+            ],
+            [
+              9867,
+              2902
+            ],
+            [
+              9872,
+              745
+            ],
+            [
+              9872,
+              745
+            ],
+            [
+              9877,
+              3358
+            ],
+            [
+              9878,
+              3358
+            ],
+            [
+              9883,
+              4455
+            ],
+            [
+              9884,
+              4455
+            ],
+            [
+              9890,
+              3526
+            ],
+            [
+              9891,
+              3526
+            ],
+            [
+              9898,
+              1365
+            ],
+            [
+              9898,
+              1365
+            ],
+            [
+              9904,
+              3970
+            ],
+            [
+              9904,
+              3970
+            ],
+            [
+              9909,
+              1106
+            ],
+            [
+              9910,
+              1106
+            ],
+            [
+              9915,
+              2557
+            ],
+            [
+              9915,
+              2557
+            ],
+            [
+              9919,
+              4575
+            ],
+            [
+              9919,
+              4575
+            ],
+            [
+              9925,
+              1208
+            ],
+            [
+              9925,
+              1208
+            ],
+            [
+              9932,
+              946
+            ],
+            [
+              9932,
+              946
+            ],
+            [
+              9936,
+              2598
+            ]
+          ]
+        ],
+        [
+          "Ōu Main Line",
+          "local",
+          [
+            [
+              10707,
+              2598
+            ],
+            [
+              10711,
+              1654
+            ],
+            [
+              10712,
+              1654
+            ],
+            [
+              10716,
+              1828
+            ],
+            [
+              10716,
+              1828
+            ],
+            [
+              10722,
+              2662
+            ],
+            [
+              10722,
+              2662
+            ],
+            [
+              10728,
+              379
+            ],
+            [
+              10728,
+              379
+            ],
+            [
+              10734,
+              4001
+            ],
+            [
+              10735,
+              4001
+            ],
+            [
+              10741,
+              3969
+            ],
+            [
+              10741,
+              3969
+            ],
+            [
+              10744,
+              3391
+            ],
+            [
+              10744,
+              3391
+            ],
+            [
+              10748,
+              129
+            ]
+          ]
+        ],
+        [
+          "Seikan ferry",
+          "ferry",
+          [
+            [
+              10760,
+              129
+            ],
+            [
+              11020,
+              657
+            ]
+          ]
+        ],
+        [
+          "Hokuto",
+          "ltd",
+          [
+            [
+              11080,
+              657
+            ],
+            [
+              11099,
+              3397
+            ],
+            [
+              11099,
+              3397
+            ],
+            [
+              11127,
+              2472
+            ],
+            [
+              11127,
+              2472
+            ],
+            [
+              11148,
+              4244
+            ],
+            [
+              11148,
+              4244
+            ],
+            [
+              11168,
+              3018
+            ],
+            [
+              11168,
+              3018
+            ],
+            [
+              11194,
+              4048
+            ],
+            [
+              11194,
+              4048
+            ],
+            [
+              11206,
+              384
+            ],
+            [
+              11206,
+              384
+            ],
+            [
+              11222,
+              832
+            ],
+            [
+              11223,
+              832
+            ],
+            [
+              11235,
+              2864
+            ],
+            [
+              11235,
+              2864
+            ],
+            [
+              11262,
+              3883
+            ],
+            [
+              11262,
+              3883
+            ],
+            [
+              11280,
+              2313
+            ],
+            [
+              11280,
+              2313
+            ],
+            [
+              11303,
+              3432
+            ],
+            [
+              11303,
+              3432
+            ],
+            [
+              11312,
+              3196
+            ]
+          ]
+        ],
+        [
+          "Kamui/Lilac",
+          "ltd",
+          [
+            [
+              12060,
+              3196
+            ],
+            [
+              12085,
+              1272
+            ],
+            [
+              12085,
+              1272
+            ],
+            [
+              12096,
+              269
+            ],
+            [
+              12096,
+              269
+            ],
+            [
+              12107,
+              3611
+            ],
+            [
+              12107,
+              3611
+            ],
+            [
+              12112,
+              3740
+            ],
+            [
+              12112,
+              3740
+            ],
+            [
+              12126,
+              496
+            ],
+            [
+              12126,
+              496
+            ],
+            [
+              12145,
+              172
+            ]
+          ]
+        ],
+        [
+          "Sōya/Sarobetsu",
+          "ltd",
+          [
+            [
+              12335,
+              172
+            ],
+            [
+              12364,
+              4205
+            ],
+            [
+              12364,
+              4205
+            ],
+            [
+              12375,
+              3285
+            ],
+            [
+              12375,
+              3285
+            ],
+            [
+              12391,
+              2695
+            ],
+            [
+              12391,
+              2695
+            ],
+            [
+              12411,
+              272
+            ],
+            [
+              12411,
+              272
+            ],
+            [
+              12437,
+              3030
+            ],
+            [
+              12437,
+              3030
+            ],
+            [
+              12469,
+              3844
+            ],
+            [
+              12469,
+              3844
+            ],
+            [
+              12502,
+              1014
+            ],
+            [
+              12502,
+              1014
+            ],
+            [
+              12516,
+              3950
+            ],
+            [
+              12516,
+              3950
+            ],
+            [
+              12553,
+              2364
+            ],
+            [
+              12553,
+              2364
+            ],
+            [
+              12557,
+              4196
+            ]
+          ]
+        ]
+      ],
+      "rides": 48,
+      "sk_min": 50,
+      "trail": [
+        [
+          480,
+          2828,
+          null
+        ],
+        [
+          490,
+          3225,
+          [
+            1060,
+            0,
+            0,
+            20,
+            21
+          ]
+        ],
+        [
+          719,
+          1420,
+          [
+            1061,
+            1,
+            0,
+            14,
+            35
+          ]
+        ],
+        [
+          755,
+          1419,
+          [
+            514,
+            8,
+            0,
+            12,
+            13
+          ]
+        ],
+        [
+          869,
+          1225,
+          [
+            1153,
+            5,
+            0,
+            0,
+            15
+          ]
+        ],
+        [
+          1024,
+          2790,
+          [
+            1151,
+            5,
+            0,
+            15,
+            16
+          ]
+        ],
+        [
+          1225,
+          2861,
+          [
+            1149,
+            6,
+            0,
+            0,
+            29
+          ]
+        ],
+        [
+          2062,
+          3125,
+          [
+            157,
+            2,
+            1,
+            5,
+            6
+          ]
+        ],
+        [
+          2176,
+          4148,
+          [
+            1147,
+            7,
+            1,
+            0,
+            6
+          ]
+        ],
+        [
+          2355,
+          4319,
+          [
+            192,
+            2,
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          2397,
+          1324,
+          [
+            585,
+            4,
+            1,
+            10,
+            14
+          ]
+        ],
+        [
+          2538,
+          2235,
+          [
+            139,
+            11,
+            1,
+            3,
+            5
+          ]
+        ],
+        [
+          2709,
+          3687,
+          [
+            137,
+            13,
+            1,
+            0,
+            11
+          ]
+        ],
+        [
+          3438,
+          1755,
+          [
+            586,
+            3,
+            2,
+            0,
+            2
+          ]
+        ],
+        [
+          3624,
+          2149,
+          [
+            587,
+            3,
+            2,
+            38,
+            39
+          ]
+        ],
+        [
+          3765,
+          3687,
+          [
+            587,
+            5,
+            2,
+            39,
+            40
+          ]
+        ],
+        [
+          3829,
+          321,
+          [
+            133,
+            20,
+            2,
+            0,
+            3
+          ]
+        ],
+        [
+          3937,
+          1911,
+          [
+            132,
+            24,
+            2,
+            2,
+            3
+          ]
+        ],
+        [
+          4091,
+          2966,
+          [
+            133,
+            28,
+            2,
+            2,
+            5
+          ]
+        ],
+        [
+          4852,
+          3417,
+          [
+            3,
+            1,
+            3,
+            3,
+            4
+          ]
+        ],
+        [
+          4923,
+          3182,
+          [
+            1232,
+            39,
+            3,
+            0,
+            1
+          ]
+        ],
+        [
+          4978,
+          4540,
+          [
+            1394,
+            2,
+            3,
+            5,
+            7
+          ]
+        ],
+        [
+          4998,
+          2840,
+          [
+            779,
+            42,
+            3,
+            2,
+            5
+          ]
+        ],
+        [
+          5056,
+          4540,
+          [
+            778,
+            48,
+            3,
+            4,
+            7
+          ]
+        ],
+        [
+          5100,
+          2101,
+          [
+            171,
+            6,
+            3,
+            7,
+            10
+          ]
+        ],
+        [
+          5120,
+          3767,
+          [
+            374,
+            0,
+            3,
+            0,
+            2
+          ]
+        ],
+        [
+          5378,
+          2101,
+          [
+            385,
+            7,
+            3,
+            23,
+            25
+          ]
+        ],
+        [
+          5421,
+          2167,
+          [
+            5,
+            22,
+            3,
+            1,
+            2
+          ]
+        ],
+        [
+          6377,
+          4468,
+          [
+            101,
+            1,
+            4,
+            2,
+            3
+          ]
+        ],
+        [
+          6424,
+          587,
+          [
+            1211,
+            14,
+            4,
+            0,
+            1
+          ]
+        ],
+        [
+          6464,
+          4468,
+          [
+            1210,
+            16,
+            4,
+            0,
+            1
+          ]
+        ],
+        [
+          6503,
+          586,
+          [
+            173,
+            14,
+            4,
+            0,
+            1
+          ]
+        ],
+        [
+          6563,
+          2386,
+          [
+            575,
+            17,
+            4,
+            0,
+            7
+          ]
+        ],
+        [
+          6630,
+          3665,
+          [
+            1191,
+            11,
+            4,
+            0,
+            7
+          ]
+        ],
+        [
+          6839,
+          2560,
+          [
+            94,
+            16,
+            4,
+            2,
+            9
+          ]
+        ],
+        [
+          7076,
+          188,
+          [
+            1087,
+            6,
+            4,
+            0,
+            21
+          ]
+        ],
+        [
+          8052,
+          417,
+          [
+            1087,
+            2,
+            5,
+            21,
+            33
+          ]
+        ],
+        [
+          8095,
+          2437,
+          [
+            891,
+            3,
+            5,
+            14,
+            17
+          ]
+        ],
+        [
+          8220,
+          2724,
+          [
+            639,
+            11,
+            5,
+            21,
+            41
+          ]
+        ],
+        [
+          8369,
+          211,
+          [
+            70,
+            2,
+            5,
+            0,
+            4
+          ]
+        ],
+        [
+          9360,
+          91,
+          [
+            68,
+            0,
+            6,
+            5,
+            12
+          ]
+        ],
+        [
+          9581,
+          1390,
+          [
+            176,
+            1,
+            6,
+            0,
+            5
+          ]
+        ],
+        [
+          9816,
+          843,
+          [
+            905,
+            2,
+            6,
+            30,
+            44
+          ]
+        ],
+        [
+          9936,
+          2598,
+          [
+            544,
+            2,
+            6,
+            0,
+            18
+          ]
+        ],
+        [
+          10748,
+          129,
+          [
+            552,
+            3,
+            7,
+            1,
+            9
+          ]
+        ],
+        [
+          11020,
+          657,
+          [
+            182,
+            2,
+            7,
+            0,
+            1
+          ]
+        ],
+        [
+          11312,
+          3196,
+          [
+            52,
+            8,
+            7,
+            0,
+            12
+          ]
+        ],
+        [
+          12145,
+          172,
+          [
+            54,
+            3,
+            8,
+            0,
+            6
+          ]
+        ],
+        [
+          12557,
+          4196,
+          [
+            56,
+            1,
+            8,
+            0,
+            10
+          ]
+        ]
+      ],
+      "unlocked": [
+        46,
+        45,
+        44,
+        38,
+        37,
+        33,
+        28,
+        27,
+        26,
+        25,
+        21,
+        20,
+        15,
+        6,
+        5,
+        2,
+        1
+      ],
+      "unlocks": [
+        [
+          550,
+          46,
+          "challenge"
+        ],
+        [
+          1019,
+          45,
+          "challenge"
+        ],
+        [
+          2122,
+          44,
+          "challenge"
+        ],
+        [
+          2467,
+          38,
+          "challenge"
+        ],
+        [
+          3749,
+          37,
+          "challenge"
+        ],
+        [
+          4059,
+          33,
+          "challenge"
+        ],
+        [
+          4912,
+          28,
+          "challenge"
+        ],
+        [
+          5048,
+          27,
+          "challenge"
+        ],
+        [
+          5330,
+          26,
+          "challenge"
+        ],
+        [
+          6310,
+          25,
+          "challenge"
+        ],
+        [
+          6429,
+          21,
+          "challenge"
+        ],
+        [
+          6899,
+          20,
+          "challenge"
+        ],
+        [
+          7900,
+          15,
+          "challenge"
+        ],
+        [
+          9220,
+          6,
+          "challenge"
+        ],
+        [
+          9420,
+          5,
+          "challenge"
+        ],
+        [
+          9656,
+          2,
+          "challenge"
+        ],
+        [
+          11080,
+          1,
+          "challenge"
+        ]
+      ]
+    },
+    "jeff": {
+      "attempts": [
+        [
+          490,
+          565,
+          "j_spicy",
+          false
+        ],
+        [
+          565,
+          575,
+          "j_quiz",
+          true
+        ],
+        [
+          974,
+          1049,
+          "j_summit",
+          false
+        ],
+        [
+          1049,
+          1169,
+          "monkey",
+          true
+        ],
+        [
+          2092,
+          2132,
+          "x_recommend",
+          false
+        ],
+        [
+          2355,
+          2625,
+          "fish",
+          false
+        ],
+        [
+          3429,
+          3552,
+          "water",
+          true
+        ],
+        [
+          3691,
+          3856,
+          "strawberry",
+          true
+        ],
+        [
+          3911,
+          3921,
+          "j_juggle",
+          true
+        ],
+        [
+          3952,
+          4052,
+          "x_kitkat",
+          true
+        ],
+        [
+          4819,
+          4879,
+          "foodhunt",
+          false
+        ],
+        [
+          4879,
+          5104,
+          "x_bonsai",
+          true
+        ],
+        [
+          5396,
+          5471,
+          "kenzobutsu",
+          true
+        ],
+        [
+          6266,
+          6310,
+          "j_bottle",
+          false
+        ],
+        [
+          6310,
+          6342,
+          "shinkansen",
+          true
+        ],
+        [
+          6479,
+          6539,
+          "x_goshuin",
+          true
+        ],
+        [
+          6612,
+          6812,
+          "j_duet",
+          true
+        ],
+        [
+          7765,
+          7810,
+          "riddle",
+          true
+        ],
+        [
+          7963,
+          8053,
+          "x_bell",
+          true
+        ],
+        [
+          9120,
+          9340,
+          "x_jizo",
+          true
+        ],
+        [
+          9568,
+          9573,
+          "mystery",
+          false
+        ],
+        [
+          9582,
+          9676,
+          "x_shells",
+          false
+        ],
+        [
+          9762,
+          9812,
+          "sushi",
+          false
+        ],
+        [
+          10722,
+          10922,
+          "konbini",
+          true
+        ]
+      ],
+      "chal_n": 24,
+      "chal_ok": 15,
+      "done": {
+        "1": "konbini",
+        "5": "x_jizo",
+        "6": "x_bell",
+        "15": "riddle",
+        "16": "j_duet",
+        "17": "x_goshuin",
+        "18": "shinkansen",
+        "25": "kenzobutsu",
+        "27": "x_bonsai",
+        "28": "x_kitkat",
+        "33": "j_juggle",
+        "37": "strawberry",
+        "38": "water",
+        "45": "monkey",
+        "46": "j_quiz"
+      },
+      "finished": 12282,
+      "name": "Jeff",
+      "paths": [
+        [
+          "Ibusuki Makurazaki Line",
+          "local",
+          [
+            [
+              488,
+              2828
+            ],
+            [
+              490,
+              3225
+            ]
+          ]
+        ],
+        [
+          "Ibusuki Makurazaki Line",
+          "local",
+          [
+            [
+              615,
+              3225
+            ],
+            [
+              618,
+              2828
+            ],
+            [
+              619,
+              2828
+            ],
+            [
+              623,
+              4577
+            ],
+            [
+              623,
+              4577
+            ],
+            [
+              629,
+              4258
+            ],
+            [
+              629,
+              4258
+            ],
+            [
+              634,
+              1058
+            ],
+            [
+              635,
+              1058
+            ],
+            [
+              639,
+              2715
+            ],
+            [
+              639,
+              2715
+            ],
+            [
+              644,
+              2420
+            ],
+            [
+              644,
+              2420
+            ],
+            [
+              649,
+              3223
+            ],
+            [
+              649,
+              3223
+            ],
+            [
+              654,
+              2903
+            ],
+            [
+              654,
+              2903
+            ],
+            [
+              661,
+              2161
+            ],
+            [
+              662,
+              2161
+            ],
+            [
+              668,
+              1741
+            ],
+            [
+              668,
+              1741
+            ],
+            [
+              672,
+              2628
+            ],
+            [
+              673,
+              2628
+            ],
+            [
+              678,
+              3267
+            ],
+            [
+              679,
+              3267
+            ],
+            [
+              684,
+              927
+            ],
+            [
+              685,
+              927
+            ],
+            [
+              690,
+              596
+            ],
+            [
+              690,
+              596
+            ],
+            [
+              695,
+              3141
+            ],
+            [
+              695,
+              3141
+            ],
+            [
+              699,
+              1363
+            ],
+            [
+              699,
+              1363
+            ],
+            [
+              703,
+              3782
+            ],
+            [
+              703,
+              3782
+            ],
+            [
+              708,
+              4149
+            ],
+            [
+              708,
+              4149
+            ],
+            [
+              711,
+              2329
+            ],
+            [
+              712,
+              2329
+            ],
+            [
+              714,
+              2137
+            ],
+            [
+              715,
+              2137
+            ],
+            [
+              719,
+              1420
+            ]
+          ]
+        ],
+        [
+          "Kirishima",
+          "ltd",
+          [
+            [
+              837,
+              1420
+            ],
+            [
+              841,
+              1419
+            ],
+            [
+              842,
+              1419
+            ],
+            [
+              871,
+              754
+            ],
+            [
+              871,
+              754
+            ],
+            [
+              875,
+              1918
+            ],
+            [
+              875,
+              1918
+            ],
+            [
+              888,
+              1771
+            ],
+            [
+              888,
+              1771
+            ],
+            [
+              915,
+              2790
+            ],
+            [
+              915,
+              2790
+            ],
+            [
+              918,
+              2428
+            ],
+            [
+              919,
+              2428
+            ],
+            [
+              925,
+              2304
+            ],
+            [
+              925,
+              2304
+            ],
+            [
+              966,
+              1875
+            ],
+            [
+              966,
+              1875
+            ],
+            [
+              968,
+              2341
+            ],
+            [
+              970,
+              2341
+            ],
+            [
+              974,
+              2440
+            ]
+          ]
+        ],
+        [
+          "Nichirin",
+          "ltd",
+          [
+            [
+              1930,
+              2440
+            ],
+            [
+              1952,
+              3691
+            ],
+            [
+              1952,
+              3691
+            ],
+            [
+              1962,
+              3993
+            ],
+            [
+              1962,
+              3993
+            ],
+            [
+              1981,
+              1040
+            ],
+            [
+              1981,
+              1040
+            ],
+            [
+              1988,
+              1401
+            ],
+            [
+              1988,
+              1401
+            ],
+            [
+              2004,
+              2861
+            ],
+            [
+              2004,
+              2861
+            ],
+            [
+              2062,
+              3125
+            ],
+            [
+              2062,
+              3125
+            ],
+            [
+              2082,
+              3987
+            ],
+            [
+              2082,
+              3987
+            ],
+            [
+              2092,
+              4148
+            ]
+          ]
+        ],
+        [
+          "Kyūshū-Yawatahama ferry",
+          "ferry",
+          [
+            [
+              2190,
+              4148
+            ],
+            [
+              2355,
+              4319
+            ]
+          ]
+        ],
+        [
+          "Uwakai",
+          "ltd",
+          [
+            [
+              3371,
+              4319
+            ],
+            [
+              3384,
+              1324
+            ],
+            [
+              3385,
+              1324
+            ],
+            [
+              3397,
+              4059
+            ],
+            [
+              3397,
+              4059
+            ],
+            [
+              3429,
+              2235
+            ]
+          ]
+        ],
+        [
+          "Shiokaze",
+          "ltd",
+          [
+            [
+              3563,
+              2235
+            ],
+            [
+              3601,
+              1124
+            ],
+            [
+              3601,
+              1124
+            ],
+            [
+              3618,
+              1308
+            ],
+            [
+              3619,
+              1308
+            ],
+            [
+              3624,
+              1314
+            ],
+            [
+              3624,
+              1314
+            ],
+            [
+              3631,
+              2726
+            ],
+            [
+              3633,
+              2726
+            ],
+            [
+              3651,
+              1309
+            ],
+            [
+              3651,
+              1309
+            ],
+            [
+              3655,
+              1675
+            ],
+            [
+              3655,
+              1675
+            ],
+            [
+              3665,
+              1555
+            ],
+            [
+              3667,
+              1555
+            ],
+            [
+              3681,
+              3648
+            ],
+            [
+              3683,
+              3648
+            ],
+            [
+              3687,
+              2197
+            ],
+            [
+              3687,
+              2197
+            ],
+            [
+              3691,
+              4152
+            ]
+          ]
+        ],
+        [
+          "Shiokaze",
+          "ltd",
+          [
+            [
+              3874,
+              4152
+            ],
+            [
+              3889,
+              1911
+            ],
+            [
+              3889,
+              1911
+            ],
+            [
+              3911,
+              2966
+            ]
+          ]
+        ],
+        [
+          "Sakura",
+          "sk",
+          [
+            [
+              3945,
+              2966
+            ],
+            [
+              3952,
+              905
+            ]
+          ]
+        ],
+        [
+          "Kodama",
+          "sk",
+          [
+            [
+              4061,
+              905
+            ],
+            [
+              4075,
+              2753
+            ],
+            [
+              4075,
+              2753
+            ],
+            [
+              4085,
+              3417
+            ],
+            [
+              4085,
+              3417
+            ],
+            [
+              4099,
+              3455
+            ]
+          ]
+        ],
+        [
+          "Special Rapid",
+          "rapid",
+          [
+            [
+              5106,
+              3455
+            ],
+            [
+              5117,
+              3714
+            ],
+            [
+              5118,
+              3714
+            ],
+            [
+              5130,
+              2101
+            ]
+          ]
+        ],
+        [
+          "Special Rapid",
+          "rapid",
+          [
+            [
+              5341,
+              2101
+            ],
+            [
+              5346,
+              4271
+            ],
+            [
+              5346,
+              4271
+            ],
+            [
+              5355,
+              1219
+            ],
+            [
+              5355,
+              1219
+            ],
+            [
+              5362,
+              2069
+            ],
+            [
+              5363,
+              2069
+            ],
+            [
+              5367,
+              2479
+            ],
+            [
+              5367,
+              2479
+            ],
+            [
+              5371,
+              4306
+            ],
+            [
+              5371,
+              4306
+            ],
+            [
+              5377,
+              4512
+            ],
+            [
+              5377,
+              4512
+            ],
+            [
+              5391,
+              902
+            ],
+            [
+              5391,
+              902
+            ],
+            [
+              5396,
+              2167
+            ]
+          ]
+        ],
+        [
+          "Shirasagi",
+          "ltd",
+          [
+            [
+              5516,
+              2167
+            ],
+            [
+              5522,
+              2551
+            ],
+            [
+              5522,
+              2551
+            ],
+            [
+              5546,
+              3998
+            ]
+          ]
+        ],
+        [
+          "Hapi-Line Fukui Line",
+          "local",
+          [
+            [
+              6380,
+              3998
+            ],
+            [
+              6395,
+              2325
+            ],
+            [
+              6395,
+              2325
+            ],
+            [
+              6398,
+              1130
+            ],
+            [
+              6398,
+              1130
+            ],
+            [
+              6403,
+              4407
+            ],
+            [
+              6403,
+              4407
+            ],
+            [
+              6407,
+              2669
+            ],
+            [
+              6407,
+              2669
+            ],
+            [
+              6413,
+              4548
+            ],
+            [
+              6413,
+              4548
+            ],
+            [
+              6416,
+              3310
+            ],
+            [
+              6417,
+              3310
+            ],
+            [
+              6419,
+              3721
+            ],
+            [
+              6420,
+              3721
+            ],
+            [
+              6425,
+              3106
+            ],
+            [
+              6425,
+              3106
+            ],
+            [
+              6429,
+              1820
+            ],
+            [
+              6430,
+              1820
+            ],
+            [
+              6435,
+              4458
+            ],
+            [
+              6435,
+              4458
+            ],
+            [
+              6439,
+              428
+            ],
+            [
+              6440,
+              428
+            ],
+            [
+              6443,
+              511
+            ],
+            [
+              6444,
+              511
+            ],
+            [
+              6449,
+              2477
+            ],
+            [
+              6450,
+              2477
+            ],
+            [
+              6453,
+              707
+            ],
+            [
+              6453,
+              707
+            ],
+            [
+              6458,
+              2199
+            ],
+            [
+              6458,
+              2199
+            ],
+            [
+              6464,
+              238
+            ],
+            [
+              6465,
+              238
+            ],
+            [
+              6469,
+              1021
+            ],
+            [
+              6469,
+              1021
+            ],
+            [
+              6473,
+              4143
+            ],
+            [
+              6473,
+              4143
+            ],
+            [
+              6479,
+              380
+            ]
+          ]
+        ],
+        [
+          "IR Ishikawa Railway Line",
+          "local",
+          [
+            [
+              6549,
+              380
+            ],
+            [
+              6554,
+              1413
+            ]
+          ]
+        ],
+        [
+          "Hakutaka",
+          "sk",
+          [
+            [
+              6577,
+              1413
+            ],
+            [
+              6584,
+              1934
+            ],
+            [
+              6584,
+              1934
+            ],
+            [
+              6596,
+              1567
+            ],
+            [
+              6598,
+              1567
+            ],
+            [
+              6612,
+              3439
+            ]
+          ]
+        ],
+        [
+          "Hakutaka",
+          "sk",
+          [
+            [
+              6866,
+              3439
+            ],
+            [
+              6875,
+              3932
+            ],
+            [
+              6876,
+              3932
+            ],
+            [
+              6889,
+              2040
+            ],
+            [
+              6889,
+              2040
+            ],
+            [
+              6903,
+              1237
+            ],
+            [
+              6903,
+              1237
+            ],
+            [
+              6916,
+              1376
+            ]
+          ]
+        ],
+        [
+          "Shirayuki",
+          "ltd",
+          [
+            [
+              6926,
+              1376
+            ],
+            [
+              6940,
+              2672
+            ],
+            [
+              6942,
+              2672
+            ],
+            [
+              6954,
+              1454
+            ],
+            [
+              6954,
+              1454
+            ],
+            [
+              6968,
+              1629
+            ],
+            [
+              6969,
+              1629
+            ],
+            [
+              6993,
+              2564
+            ],
+            [
+              6994,
+              2564
+            ],
+            [
+              7003,
+              2412
+            ],
+            [
+              7003,
+              2412
+            ],
+            [
+              7012,
+              848
+            ],
+            [
+              7012,
+              848
+            ],
+            [
+              7045,
+              2724
+            ]
+          ]
+        ],
+        [
+          "Inaho",
+          "ltd",
+          [
+            [
+              7850,
+              2724
+            ],
+            [
+              7873,
+              3282
+            ],
+            [
+              7873,
+              3282
+            ],
+            [
+              7898,
+              2508
+            ],
+            [
+              7899,
+              2508
+            ],
+            [
+              7928,
+              572
+            ],
+            [
+              7928,
+              572
+            ],
+            [
+              7941,
+              211
+            ],
+            [
+              7941,
+              211
+            ],
+            [
+              7963,
+              4009
+            ]
+          ]
+        ],
+        [
+          "Uetsu Main Line",
+          "local",
+          [
+            [
+              8149,
+              4009
+            ],
+            [
+              8155,
+              492
+            ],
+            [
+              8156,
+              492
+            ],
+            [
+              8161,
+              2832
+            ],
+            [
+              8161,
+              2832
+            ],
+            [
+              8166,
+              106
+            ],
+            [
+              8166,
+              106
+            ],
+            [
+              8170,
+              1786
+            ],
+            [
+              8170,
+              1786
+            ],
+            [
+              8174,
+              3118
+            ],
+            [
+              8174,
+              3118
+            ],
+            [
+              8178,
+              847
+            ],
+            [
+              8179,
+              847
+            ],
+            [
+              8182,
+              3146
+            ],
+            [
+              8183,
+              3146
+            ],
+            [
+              8189,
+              2487
+            ],
+            [
+              8190,
+              2487
+            ],
+            [
+              8193,
+              2375
+            ],
+            [
+              8193,
+              2375
+            ],
+            [
+              8197,
+              4417
+            ],
+            [
+              8198,
+              4417
+            ],
+            [
+              8205,
+              516
+            ],
+            [
+              8205,
+              516
+            ],
+            [
+              8209,
+              2241
+            ],
+            [
+              8209,
+              2241
+            ],
+            [
+              8214,
+              1954
+            ],
+            [
+              8215,
+              1954
+            ],
+            [
+              8219,
+              1517
+            ],
+            [
+              8219,
+              1517
+            ],
+            [
+              8224,
+              1774
+            ],
+            [
+              8225,
+              1774
+            ],
+            [
+              8231,
+              1949
+            ],
+            [
+              8231,
+              1949
+            ],
+            [
+              8237,
+              2740
+            ],
+            [
+              8238,
+              2740
+            ],
+            [
+              8245,
+              2841
+            ],
+            [
+              8246,
+              2841
+            ],
+            [
+              8252,
+              4077
+            ],
+            [
+              8252,
+              4077
+            ],
+            [
+              8259,
+              4079
+            ],
+            [
+              8260,
+              4079
+            ],
+            [
+              8264,
+              3011
+            ],
+            [
+              8264,
+              3011
+            ],
+            [
+              8268,
+              4080
+            ],
+            [
+              8269,
+              4080
+            ],
+            [
+              8275,
+              1258
+            ],
+            [
+              8275,
+              1258
+            ],
+            [
+              8278,
+              2252
+            ],
+            [
+              8278,
+              2252
+            ],
+            [
+              8285,
+              3350
+            ],
+            [
+              8286,
+              3350
+            ],
+            [
+              8290,
+              1650
+            ],
+            [
+              8290,
+              1650
+            ],
+            [
+              8294,
+              152
+            ],
+            [
+              8295,
+              152
+            ],
+            [
+              8299,
+              4083
+            ],
+            [
+              8299,
+              4083
+            ],
+            [
+              8303,
+              91
+            ]
+          ]
+        ],
+        [
+          "Ōu Main Line",
+          "local",
+          [
+            [
+              9351,
+              91
+            ],
+            [
+              9355,
+              1333
+            ],
+            [
+              9355,
+              1333
+            ],
+            [
+              9360,
+              3962
+            ],
+            [
+              9360,
+              3962
+            ],
+            [
+              9363,
+              1488
+            ],
+            [
+              9364,
+              1488
+            ],
+            [
+              9368,
+              2956
+            ],
+            [
+              9369,
+              2956
+            ],
+            [
+              9376,
+              4497
+            ],
+            [
+              9376,
+              4497
+            ],
+            [
+              9380,
+              4078
+            ],
+            [
+              9380,
+              4078
+            ],
+            [
+              9383,
+              1108
+            ],
+            [
+              9383,
+              1108
+            ],
+            [
+              9388,
+              637
+            ],
+            [
+              9388,
+              637
+            ],
+            [
+              9394,
+              1904
+            ],
+            [
+              9395,
+              1904
+            ],
+            [
+              9401,
+              1400
+            ],
+            [
+              9401,
+              1400
+            ],
+            [
+              9408,
+              2478
+            ],
+            [
+              9408,
+              2478
+            ],
+            [
+              9413,
+              1803
+            ],
+            [
+              9414,
+              1803
+            ],
+            [
+              9420,
+              843
+            ]
+          ]
+        ],
+        [
+          "Ōu Main Line",
+          "local",
+          [
+            [
+              9426,
+              843
+            ],
+            [
+              9431,
+              4002
+            ],
+            [
+              9432,
+              4002
+            ],
+            [
+              9437,
+              3891
+            ],
+            [
+              9437,
+              3891
+            ],
+            [
+              9443,
+              567
+            ],
+            [
+              9444,
+              567
+            ],
+            [
+              9451,
+              2164
+            ],
+            [
+              9451,
+              2164
+            ],
+            [
+              9457,
+              3694
+            ],
+            [
+              9457,
+              3694
+            ],
+            [
+              9461,
+              2902
+            ],
+            [
+              9462,
+              2902
+            ],
+            [
+              9467,
+              745
+            ],
+            [
+              9467,
+              745
+            ],
+            [
+              9472,
+              3358
+            ],
+            [
+              9473,
+              3358
+            ],
+            [
+              9478,
+              4455
+            ],
+            [
+              9479,
+              4455
+            ],
+            [
+              9485,
+              3526
+            ],
+            [
+              9486,
+              3526
+            ],
+            [
+              9493,
+              1365
+            ],
+            [
+              9493,
+              1365
+            ],
+            [
+              9499,
+              3970
+            ],
+            [
+              9499,
+              3970
+            ],
+            [
+              9504,
+              1106
+            ],
+            [
+              9505,
+              1106
+            ],
+            [
+              9510,
+              2557
+            ],
+            [
+              9510,
+              2557
+            ],
+            [
+              9514,
+              4575
+            ],
+            [
+              9514,
+              4575
+            ],
+            [
+              9520,
+              1208
+            ],
+            [
+              9520,
+              1208
+            ],
+            [
+              9527,
+              946
+            ],
+            [
+              9527,
+              946
+            ],
+            [
+              9531,
+              2598
+            ],
+            [
+              9531,
+              2598
+            ],
+            [
+              9535,
+              1654
+            ],
+            [
+              9536,
+              1654
+            ],
+            [
+              9540,
+              1828
+            ],
+            [
+              9540,
+              1828
+            ],
+            [
+              9546,
+              2662
+            ],
+            [
+              9547,
+              2662
+            ],
+            [
+              9552,
+              379
+            ],
+            [
+              9553,
+              379
+            ],
+            [
+              9559,
+              4001
+            ],
+            [
+              9559,
+              4001
+            ],
+            [
+              9565,
+              3969
+            ],
+            [
+              9565,
+              3969
+            ],
+            [
+              9568,
+              3391
+            ]
+          ]
+        ],
+        [
+          "Ōu Main Line",
+          "local",
+          [
+            [
+              9577,
+              3391
+            ],
+            [
+              9582,
+              129
+            ]
+          ]
+        ],
+        [
+          "Aoimori Railway Line",
+          "local",
+          [
+            [
+              9752,
+              129
+            ],
+            [
+              9757,
+              4014
+            ],
+            [
+              9757,
+              4014
+            ],
+            [
+              9759,
+              786
+            ],
+            [
+              9760,
+              786
+            ],
+            [
+              9762,
+              1975
+            ]
+          ]
+        ],
+        [
+          "Aoimori Railway Line",
+          "local",
+          [
+            [
+              10569,
+              1975
+            ],
+            [
+              10571,
+              786
+            ],
+            [
+              10572,
+              786
+            ],
+            [
+              10574,
+              4014
+            ],
+            [
+              10574,
+              4014
+            ],
+            [
+              10579,
+              129
+            ]
+          ]
+        ],
+        [
+          "Ōu Main Line",
+          "local",
+          [
+            [
+              10603,
+              129
+            ],
+            [
+              10607,
+              3391
+            ]
+          ]
+        ],
+        [
+          "Hayabusa",
+          "sk",
+          [
+            [
+              10665,
+              3391
+            ],
+            [
+              10722,
+              1744
+            ]
+          ]
+        ],
+        [
+          "Hayabusa",
+          "sk",
+          [
+            [
+              10975,
+              1744
+            ],
+            [
+              10978,
+              3397
+            ]
+          ]
+        ],
+        [
+          "Hokuto",
+          "ltd",
+          [
+            [
+              11000,
+              3397
+            ],
+            [
+              11028,
+              2472
+            ],
+            [
+              11028,
+              2472
+            ],
+            [
+              11049,
+              4244
+            ],
+            [
+              11049,
+              4244
+            ],
+            [
+              11069,
+              3018
+            ],
+            [
+              11069,
+              3018
+            ],
+            [
+              11095,
+              4048
+            ],
+            [
+              11095,
+              4048
+            ],
+            [
+              11107,
+              384
+            ],
+            [
+              11107,
+              384
+            ],
+            [
+              11123,
+              832
+            ],
+            [
+              11124,
+              832
+            ],
+            [
+              11136,
+              2864
+            ],
+            [
+              11136,
+              2864
+            ],
+            [
+              11163,
+              3883
+            ],
+            [
+              11163,
+              3883
+            ],
+            [
+              11181,
+              2313
+            ],
+            [
+              11181,
+              2313
+            ],
+            [
+              11204,
+              3432
+            ],
+            [
+              11204,
+              3432
+            ],
+            [
+              11213,
+              3196
+            ]
+          ]
+        ],
+        [
+          "Kamui/Lilac",
+          "ltd",
+          [
+            [
+              11220,
+              3196
+            ],
+            [
+              11245,
+              1272
+            ],
+            [
+              11245,
+              1272
+            ],
+            [
+              11256,
+              269
+            ],
+            [
+              11256,
+              269
+            ],
+            [
+              11267,
+              3611
+            ],
+            [
+              11267,
+              3611
+            ],
+            [
+              11272,
+              3740
+            ],
+            [
+              11272,
+              3740
+            ],
+            [
+              11286,
+              496
+            ],
+            [
+              11286,
+              496
+            ],
+            [
+              11305,
+              172
+            ]
+          ]
+        ],
+        [
+          "Sōya/Sarobetsu",
+          "ltd",
+          [
+            [
+              12060,
+              172
+            ],
+            [
+              12089,
+              4205
+            ],
+            [
+              12089,
+              4205
+            ],
+            [
+              12100,
+              3285
+            ],
+            [
+              12100,
+              3285
+            ],
+            [
+              12116,
+              2695
+            ],
+            [
+              12116,
+              2695
+            ],
+            [
+              12136,
+              272
+            ],
+            [
+              12136,
+              272
+            ],
+            [
+              12162,
+              3030
+            ],
+            [
+              12162,
+              3030
+            ],
+            [
+              12194,
+              3844
+            ],
+            [
+              12194,
+              3844
+            ],
+            [
+              12227,
+              1014
+            ],
+            [
+              12227,
+              1014
+            ],
+            [
+              12241,
+              3950
+            ],
+            [
+              12241,
+              3950
+            ],
+            [
+              12278,
+              2364
+            ],
+            [
+              12278,
+              2364
+            ],
+            [
+              12282,
+              4196
+            ]
+          ]
+        ]
+      ],
+      "rides": 31,
+      "sk_min": 190,
+      "trail": [
+        [
+          480,
+          2828,
+          null
+        ],
+        [
+          490,
+          3225,
+          [
+            1060,
+            0,
+            0,
+            20,
+            21
+          ]
+        ],
+        [
+          719,
+          1420,
+          [
+            1061,
+            1,
+            0,
+            14,
+            35
+          ]
+        ],
+        [
+          974,
+          2440,
+          [
+            159,
+            5,
+            0,
+            0,
+            10
+          ]
+        ],
+        [
+          2092,
+          4148,
+          [
+            157,
+            2,
+            1,
+            0,
+            8
+          ]
+        ],
+        [
+          2355,
+          4319,
+          [
+            192,
+            2,
+            1,
+            0,
+            1
+          ]
+        ],
+        [
+          3429,
+          2235,
+          [
+            139,
+            2,
+            2,
+            2,
+            5
+          ]
+        ],
+        [
+          3691,
+          4152,
+          [
+            135,
+            6,
+            2,
+            0,
+            10
+          ]
+        ],
+        [
+          3911,
+          2966,
+          [
+            135,
+            9,
+            2,
+            10,
+            12
+          ]
+        ],
+        [
+          3952,
+          905,
+          [
+            11,
+            8,
+            2,
+            12,
+            13
+          ]
+        ],
+        [
+          4099,
+          3455,
+          [
+            13,
+            5,
+            2,
+            15,
+            18
+          ]
+        ],
+        [
+          5130,
+          2101,
+          [
+            1394,
+            4,
+            3,
+            8,
+            10
+          ]
+        ],
+        [
+          5396,
+          2167,
+          [
+            171,
+            13,
+            3,
+            10,
+            18
+          ]
+        ],
+        [
+          5546,
+          3998,
+          [
+            1377,
+            5,
+            3,
+            0,
+            2
+          ]
+        ],
+        [
+          6479,
+          380,
+          [
+            1012,
+            6,
+            4,
+            0,
+            19
+          ]
+        ],
+        [
+          6554,
+          1413,
+          [
+            753,
+            5,
+            4,
+            0,
+            1
+          ]
+        ],
+        [
+          6612,
+          3439,
+          [
+            47,
+            3,
+            4,
+            4,
+            7
+          ]
+        ],
+        [
+          6916,
+          1376,
+          [
+            1266,
+            6,
+            4,
+            1,
+            5
+          ]
+        ],
+        [
+          7045,
+          2724,
+          [
+            93,
+            1,
+            4,
+            1,
+            8
+          ]
+        ],
+        [
+          7963,
+          4009,
+          [
+            70,
+            0,
+            5,
+            0,
+            5
+          ]
+        ],
+        [
+          8303,
+          91,
+          [
+            781,
+            4,
+            5,
+            4,
+            33
+          ]
+        ],
+        [
+          9420,
+          843,
+          [
+            528,
+            2,
+            6,
+            0,
+            13
+          ]
+        ],
+        [
+          9568,
+          3391,
+          [
+            544,
+            1,
+            6,
+            0,
+            25
+          ]
+        ],
+        [
+          9582,
+          129,
+          [
+            536,
+            0,
+            6,
+            25,
+            26
+          ]
+        ],
+        [
+          9762,
+          1975,
+          [
+            976,
+            9,
+            6,
+            0,
+            3
+          ]
+        ],
+        [
+          10579,
+          129,
+          [
+            979,
+            1,
+            7,
+            8,
+            11
+          ]
+        ],
+        [
+          10607,
+          3391,
+          [
+            553,
+            2,
+            7,
+            0,
+            1
+          ]
+        ],
+        [
+          10722,
+          1744,
+          [
+            20,
+            0,
+            7,
+            6,
+            7
+          ]
+        ],
+        [
+          10978,
+          3397,
+          [
+            20,
+            3,
+            7,
+            7,
+            8
+          ]
+        ],
+        [
+          11213,
+          3196,
+          [
+            52,
+            7,
+            7,
+            1,
+            12
+          ]
+        ],
+        [
+          11305,
+          172,
+          [
+            54,
+            18,
+            7,
+            0,
+            6
+          ]
+        ],
+        [
+          12282,
+          4196,
+          [
+            56,
+            0,
+            8,
+            0,
+            10
+          ]
+        ]
+      ],
+      "unlocked": [
+        46,
+        45,
+        44,
+        38,
+        37,
+        33,
+        28,
+        27,
+        26,
+        25,
+        18,
+        17,
+        16,
+        15,
+        6,
+        5,
+        2,
+        1
+      ],
+      "unlocks": [
+        [
+          575,
+          46,
+          "challenge"
+        ],
+        [
+          1169,
+          45,
+          "challenge"
+        ],
+        [
+          2132,
+          44,
+          "card"
+        ],
+        [
+          3552,
+          38,
+          "challenge"
+        ],
+        [
+          3856,
+          37,
+          "challenge"
+        ],
+        [
+          3921,
+          33,
+          "challenge"
+        ],
+        [
+          4052,
+          28,
+          "challenge"
+        ],
+        [
+          5104,
+          27,
+          "challenge"
+        ],
+        [
+          5330,
+          26,
+          "card"
+        ],
+        [
+          5471,
+          25,
+          "challenge"
+        ],
+        [
+          6342,
+          18,
+          "challenge"
+        ],
+        [
+          6539,
+          17,
+          "challenge"
+        ],
+        [
+          6812,
+          16,
+          "challenge"
+        ],
+        [
+          7810,
+          15,
+          "challenge"
+        ],
+        [
+          8053,
+          6,
+          "challenge"
+        ],
+        [
+          9340,
+          5,
+          "challenge"
+        ],
+        [
+          10560,
+          2,
+          "card"
+        ],
+        [
+          10922,
+          1,
+          "challenge"
+        ]
+      ]
+    }
+  },
+  "v": 3
+}

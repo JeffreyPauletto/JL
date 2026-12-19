@@ -1,0 +1,24 @@
+{
+ "name": "Japanorama",
+ "short_name": "Japanorama",
+ "description": "Race the bot across Japan, offline.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#181f38",
+ "theme_color": "#181f38",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

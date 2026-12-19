@@ -1,0 +1,266 @@
+{
+ "version": 1,
+ "types": {
+  "sk30": {
+   "id": "sk30",
+   "kind": "sk",
+   "name": "Shinkansen: 30 minutes",
+   "text": "Ride Shinkansen trains for up to 30 minutes, first departure to last arrival.",
+   "n": 5,
+   "mins": 30
+  },
+  "sk45": {
+   "id": "sk45",
+   "kind": "sk",
+   "name": "Shinkansen: 45 minutes",
+   "text": "Ride Shinkansen trains for up to 45 minutes, first departure to last arrival.",
+   "n": 4,
+   "mins": 45
+  },
+  "sk60": {
+   "id": "sk60",
+   "kind": "sk",
+   "name": "Shinkansen: 60 minutes",
+   "text": "Ride Shinkansen trains for up to 60 minutes, first departure to last arrival.",
+   "n": 3,
+   "mins": 60
+  },
+  "sk_opp": {
+   "id": "sk_opp",
+   "kind": "sk",
+   "name": "Shinkansen: unlimited from an opponent prefecture",
+   "text": "Board in a prefecture your opponents have unlocked and ride Shinkansen trains as far as you like.",
+   "n": 3,
+   "frm": "opp"
+  },
+  "sk_land": {
+   "id": "sk_land",
+   "kind": "sk",
+   "name": "Shinkansen: unlimited from a landlocked prefecture",
+   "text": "Board in a landlocked prefecture (Tochigi, Gunma, Saitama, Yamanashi, Nagano, Gifu, Shiga, Nara) and ride as far as you like.",
+   "n": 2,
+   "frm": "landlocked"
+  },
+  "sk_i": {
+   "id": "sk_i",
+   "kind": "sk",
+   "name": "Shinkansen: unlimited from a prefecture ending in I",
+   "text": "Board in a prefecture whose name ends in I (Aomori, Miyagi, Yamanashi, Fukui, Tottori, Kochi, Nagasaki, Miyazaki) and ride as far as you like.",
+   "n": 2,
+   "frm": "ends_i"
+  },
+  "un_any": {
+   "id": "un_any",
+   "kind": "unlock",
+   "name": "Unlock: any prefecture",
+   "text": "Unlock the prefecture you are in. You get no reward cards.",
+   "n": 2,
+   "cond": "any"
+  },
+  "un_opp": {
+   "id": "un_opp",
+   "kind": "unlock",
+   "name": "Unlock: your opponents' prefecture",
+   "text": "Unlock the prefecture you are in, if your opponents have already unlocked it. You get no reward cards.",
+   "n": 10,
+   "cond": "opp"
+  },
+  "un_land": {
+   "id": "un_land",
+   "kind": "unlock",
+   "name": "Unlock: landlocked prefecture",
+   "text": "Unlock the landlocked prefecture you are in. You get no reward cards.",
+   "n": 2,
+   "cond": "landlocked"
+  },
+  "un_kanto": {
+   "id": "un_kanto",
+   "kind": "unlock",
+   "name": "Unlock: Kanto prefecture",
+   "text": "Unlock the Kanto prefecture you are in (Ibaraki, Tochigi, Gunma, Saitama, Chiba, Tokyo, Kanagawa). You get no reward cards.",
+   "n": 2,
+   "cond": "kanto"
+  },
+  "reverse": {
+   "id": "reverse",
+   "kind": "util",
+   "name": "Curse Reverse",
+   "text": "Play when a curse is played on you: it hits the team that played it instead.",
+   "n": 4
+  },
+  "triple": {
+   "id": "triple",
+   "kind": "util",
+   "name": "3x Reward",
+   "text": "Play before a challenge in a prefecture ending in E (Iwate, Mie, Ehime): draw three times the cards and keep three.",
+   "n": 2
+  },
+  "reshuffle": {
+   "id": "reshuffle",
+   "kind": "util",
+   "name": "Reshuffle Challenges",
+   "text": "Replace all five challenges on the board.",
+   "n": 3
+  },
+  "golden": {
+   "id": "golden",
+   "kind": "curse",
+   "name": "Curse of the Golden Carriage",
+   "text": "Choose a train leaving your station. Stay at the station until it leaves. The other team cannot board that train.",
+   "n": 1
+  },
+  "divine": {
+   "id": "divine",
+   "kind": "curse",
+   "name": "Curse of the Divine Quest",
+   "text": "Play when a new challenge enters the board: look at the next five challenges and choose one to replace it.",
+   "n": 1,
+   "response": "board"
+  },
+  "forbidden": {
+   "id": "forbidden",
+   "kind": "curse",
+   "name": "Curse of the Forbidden Quest",
+   "text": "Play when a new challenge enters the board: the other team cannot attempt it.",
+   "n": 2,
+   "response": "board"
+  },
+  "toxic": {
+   "id": "toxic",
+   "kind": "curse",
+   "name": "Curse of the Toxic Cloud",
+   "text": "Choose a prefecture the other team is not in. Every full hour they spend there, flip a coin: tails, they discard a random card.",
+   "n": 1,
+   "needs": "pref_not_theirs"
+  },
+  "pickpocket": {
+   "id": "pickpocket",
+   "kind": "curse",
+   "name": "Curse of the Pickpocket",
+   "text": "Steal a random card from the other team.",
+   "n": 2
+  },
+  "german": {
+   "id": "german",
+   "kind": "curse",
+   "name": "Curse of German Engineering",
+   "text": "Choose a prefecture (not Aomori or Hokkaido). The other team cannot take the Shinkansen in it.",
+   "n": 2,
+   "needs": "pref_german"
+  },
+  "apprentice": {
+   "id": "apprentice",
+   "kind": "curse",
+   "name": "Curse of the Apprentice",
+   "text": "The next challenge the other team completes, your team may also attempt, in any prefecture, at any time.",
+   "n": 1
+  },
+  "mirror": {
+   "id": "mirror",
+   "kind": "curse",
+   "name": "Curse of the Magic Mirror",
+   "text": "The next prefecture the other team unlocks is unlocked for you too, and you also earn its reward.",
+   "n": 1
+  },
+  "funnel": {
+   "id": "funnel",
+   "kind": "curse",
+   "name": "Curse of the Hidden Funnel",
+   "text": "Choose a prefecture the other team is not in. Rewards they earn there go to you.",
+   "n": 1,
+   "needs": "pref_not_theirs"
+  },
+  "burglar": {
+   "id": "burglar",
+   "kind": "curse",
+   "name": "Curse of the Cat Burglar",
+   "text": "Steal the card of your choice from the other team.",
+   "n": 1
+  },
+  "forgetful": {
+   "id": "forgetful",
+   "kind": "curse",
+   "name": "Curse of the Forgetful",
+   "text": "The other team discards a random card.",
+   "n": 2
+  },
+  "clingy": {
+   "id": "clingy",
+   "kind": "curse",
+   "name": "Curse of the Clingy Lover",
+   "text": "Choose a prefecture. The other team cannot leave it while you are in it.",
+   "n": 1,
+   "needs": "pref"
+  },
+  "dam": {
+   "id": "dam",
+   "kind": "util",
+   "name": "Dam Trading Card",
+   "text": "Play when a water challenge enters the board: the other team cannot attempt it.",
+   "n": 0,
+   "response": "water"
+  }
+ },
+ "cards": [
+  "sk30#1",
+  "sk30#2",
+  "sk30#3",
+  "sk30#4",
+  "sk30#5",
+  "sk45#1",
+  "sk45#2",
+  "sk45#3",
+  "sk45#4",
+  "sk60#1",
+  "sk60#2",
+  "sk60#3",
+  "sk_opp#1",
+  "sk_opp#2",
+  "sk_opp#3",
+  "sk_land#1",
+  "sk_land#2",
+  "sk_i#1",
+  "sk_i#2",
+  "un_any#1",
+  "un_any#2",
+  "un_opp#1",
+  "un_opp#2",
+  "un_opp#3",
+  "un_opp#4",
+  "un_opp#5",
+  "un_opp#6",
+  "un_opp#7",
+  "un_opp#8",
+  "un_opp#9",
+  "un_opp#10",
+  "un_land#1",
+  "un_land#2",
+  "un_kanto#1",
+  "un_kanto#2",
+  "reverse#1",
+  "reverse#2",
+  "reverse#3",
+  "reverse#4",
+  "triple#1",
+  "triple#2",
+  "reshuffle#1",
+  "reshuffle#2",
+  "reshuffle#3",
+  "golden#1",
+  "divine#1",
+  "forbidden#1",
+  "forbidden#2",
+  "toxic#1",
+  "pickpocket#1",
+  "pickpocket#2",
+  "german#1",
+  "german#2",
+  "apprentice#1",
+  "mirror#1",
+  "funnel#1",
+  "burglar#1",
+  "forgetful#1",
+  "forgetful#2",
+  "clingy#1"
+ ]
+}
