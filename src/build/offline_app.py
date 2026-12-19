@@ -21,7 +21,7 @@ PYO = '/home/claude/pyo/node_modules/pyodide'
 PYO_FILES = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json',
              'cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl', 'cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
              'openssl-1.1.1n.zip', 'pycparser-2.22-py3-none-any.whl', 'six-1.16.0-py2.py3-none-any.whl']
-APP_VERSION = '1.0'
+APP_VERSION = '1.1'
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'pyodide'))
@@ -55,6 +55,19 @@ for k, v in ph.items():
         continue
     PH[k] = [src.split('File:', 1)[1], v.get('by', ''), v.get('lic', ''), v.get('licurl', ''), v.get('kind', 'station'),
              v.get('title', ''), v.get('w', 800), v.get('h', 533)]
+# photos hosted with the app (19 Dec 2026, Jeff): the 800 px copies made for the race page; the rest load from Commons
+import glob as _g
+os.makedirs(os.path.join(OUT, 'photos'))
+pool = {os.path.basename(f): f for f in _g.glob(os.path.join(ROOT, 'work', 'j*', 'photos', 'up_*', 'st*.jpg'))}
+pool.update({f: os.path.join(ROOT, 'work', 'photos_up', f) for f in os.listdir(os.path.join(ROOT, 'work', 'photos_up')) if f.endswith('.jpg')})
+hosted = 0
+for k in PH:
+    f = pool.get('st%s.jpg' % k)
+    if f:
+        shutil.copy(f, os.path.join(OUT, 'photos', 'st%s.jpg' % k))
+        PH[k].append(1)
+        hosted += 1
+print('photos hosted %d of %d' % (hosted, len(PH)))
 json.dump(PH, open(os.path.join(OUT, 'photos.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------------------------------------------------------------- pyodide
@@ -257,20 +270,32 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   h+='</section><section><h3>Season records</h3><p class="small muted">Rebuilt here after every race you finish: j1–j24 plus every race closed out on this device or imported from your other device.</p><div><button class="btn" id="apSeason"'+(APP.ready?'':' disabled')+'>Open Season records</button></div></section>';
   h+='<section><h3>Share results</h3><p class="small muted">Export saves every race finished here (results, luck records and audit bundles) as one file. Import it on your other device to merge the seasons, or attach it in a chat with Claude to update the online Season records page.</p><div class="row" style="gap:6px"><button class="btn" id="apExport"'+(APP.ready?'':' disabled')+'>Export</button><label class="btn" style="display:inline-block">Import<input type="file" id="apImport" accept=".txt,.json,text/plain,application/json" hidden></label></div></section>';
   h+='<section><h3>This device</h3><label class="small row" style="gap:6px">Race names start with <input id="apTag" value="'+esc(APP.tag)+'" maxlength="3" style="width:4em;border:1px solid var(--line);border-radius:4px;padding:2px 6px;background:var(--panel2)"></label><p class="tiny muted">Use a different letter on each device (a for the phone, d for the desktop), so their races never share a name.</p>'+
-    '<p class="tiny muted">App '+esc(APP.version)+(APP.update?' · <b>an update is ready</b> <button class="btn sm" id="apUpdate">Update now</button>':'')+' · Station photos load when you are online and stay for later.</p></section>';
+    '<p class="tiny muted">App '+esc(APP.version)+(APP.update?' · <b>an update is ready</b> <button class="btn sm" id="apUpdate">Update now</button>':'')+'</p></section>';
+  const ph=APP.ph||{};h+='<section><h3>Station photos</h3><p class="small muted">Photos load as you see them, and each one stays on this device. To have all of them for a flight, download them now (about 165 MB, best on Wi-Fi).</p>'+
+    '<p class="small">'+(ph.total?(ph.have||0).toLocaleString()+' of '+ph.total.toLocaleString()+' on this device':'')+(ph.run?' · downloading…':'')+'</p>'+
+    (ph.err?'<p class="small err">'+esc(ph.err)+'</p>':'')+'<div class="row" style="gap:6px"><button class="btn" id="apPhotos"'+(ph.run||!ph.total||ph.have>=ph.total?' disabled':'')+'>'+(ph.have&&ph.have>=ph.total?'All photos downloaded':'Download all photos')+'</button>'+(ph.run?'<button class="btn" id="apPhotosStop">Stop</button>':'')+'</div></section>';
   el.innerHTML=h;
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
   on('apErrCopy',()=>{const t=APP.err.what+'\n'+APP.err.text+'\n(app '+APP.version+', race '+(APP.race||'-')+')';try{navigator.clipboard.writeText(t)}catch(e){}});
   on('apNew',()=>{if(running.length){APP.confirm='new';renderDrawer()}else newRace()});on('apNewYes',newRace);on('apNo',()=>{APP.confirm=null;renderDrawer()});
-  on('apSeason',openSeason);on('apExport',appExport);on('apUpdate',()=>{if(APP.update)APP.update.postMessage('skipWaiting')});
+  on('apSeason',openSeason);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(APP.update)APP.update.postMessage('skipWaiting')});
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openRace(b.dataset.open);closeDrawer()});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{APP.confirm='del:'+b.dataset.del;renderDrawer()});
   el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r})}catch(e){appErr(e,'The race could not be deleted')}
     await refreshRaces();if(r===APP.race)openRace(null)});
   const imp=$('apImport');if(imp)imp.onchange=()=>appImport(imp.files&&imp.files[0]);
   const tg=$('apTag');if(tg)tg.onchange=()=>{const v=tg.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,3);if(v){APP.tag=v;lsSet('jljn-app-tag',v)}tg.value=APP.tag}}
-function openDrawer(){$('appDrawer').hidden=false;renderDrawer()}
+function hostedPhotos(){return Object.keys(APP.photos).filter(k=>APP.photos[k].u.startsWith('photos/')).map(k=>new URL(APP.photos[k].u,location.href).href)}
+async function photoCount(){try{const c=await caches.open('jn-photos');const ks=new Set((await c.keys()).map(r=>r.url));const all=hostedPhotos();
+    APP.ph=Object.assign(APP.ph||{},{total:all.length,have:all.filter(u=>ks.has(u)).length})}catch(e){}renderDrawer()}
+async function photosAll(){const all=hostedPhotos();if(!all.length||(APP.ph&&APP.ph.run))return;let c;try{c=await caches.open('jn-photos')}catch(e){APP.ph.err='This browser does not let the app keep files.';renderDrawer();return}
+  const ks=new Set((await c.keys()).map(r=>r.url));const todo=all.filter(u=>!ks.has(u));APP.ph=Object.assign(APP.ph||{},{run:true,stop:false,err:null,have:all.length-todo.length,total:all.length});renderDrawer();
+  let i=0,fails=0,last=0;const worker=async()=>{while(i<todo.length&&!APP.ph.stop){const u=todo[i++];try{const r=await fetch(u);if(r.ok){await c.put(u,r);APP.ph.have++}else fails++}catch(e){fails++}
+      if(Date.now()-last>400){last=Date.now();renderDrawer()}}};
+  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+  APP.ph.run=false;if(fails)APP.ph.err=fails+' photo'+(fails===1?'':'s')+' did not download (offline?). Try again later.';renderDrawer()}
+function openDrawer(){$('appDrawer').hidden=false;renderDrawer();if(APP.photos&&Object.keys(APP.photos).length&&!(APP.ph&&APP.ph.run))photoCount()}
 function closeDrawer(){$('appDrawer').hidden=true}
 async function openSeason(){closeDrawer();const ov=$('appSeason');ov.hidden=false;
   if(!APP.season){appBusy('Building the Season records…');try{APP.season=await wcall('season_cached')}catch(e){appErr(e,'The Season records could not be built')}appBusy('')}
@@ -299,7 +324,7 @@ async function appInit(){
       const seen=w=>{if(w&&navigator.serviceWorker.controller){APP.update=w;renderDrawer()}};
       seen(reg.waiting);reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')seen(w)})});
       let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&APP.update){rl=true;location.reload()}})}catch(e){}}
-  fetch('photos.json').then(r=>r.json()).then(P=>{const m={};for(const k in P){const x=P[k];m[k]={u:'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(x[0])+'?width=640',
+  fetch('photos.json').then(r=>r.json()).then(P=>{const m={};for(const k in P){const x=P[k];m[k]={u:x[8]?'photos/st'+k+'.jpg':'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(x[0])+'?width=640',
       src:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(x[0]),by:x[1],lic:x[2],licurl:x[3],kind:x[4],title:x[5],w:x[6],h:x[7]}}APP.photos=m;ldbFire('c:photos')}).catch(()=>{});
   APP.worker=new Worker('worker.js');
   APP.worker.onmessage=e=>{const m=e.data;if(m.progress){APP.progress=m.progress;renderAll();renderDrawer();return}
@@ -362,7 +387,8 @@ pre = []
 for dp, dn, fn in os.walk(OUT):
     for f in fn:
         rel = os.path.relpath(os.path.join(dp, f), OUT).replace(os.sep, '/')
-        pre.append(rel)
+        if not rel.startswith('photos/'):
+            pre.append(rel)
 pre = sorted(pre) + ['./']
 h = hashlib.sha256()
 for p in sorted(pre):
@@ -379,24 +405,26 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jn-') && k !== V && k !== PHOTOS).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
-async function keep(req) {
+async function keep(req, cap) {
   const c = await caches.open(PHOTOS);
   const hit = await c.match(req);
   if (hit) return hit;
   const res = await fetch(req);
   if (res && (res.ok || res.type === 'opaque')) {
     c.put(req, res.clone());
-    c.keys().then(ks => { if (ks.length > PHOTO_MAX) ks.slice(0, ks.length - PHOTO_MAX).forEach(k => c.delete(k)); });
+    if (cap) c.keys().then(ks => { const o = ks.filter(k => !k.url.includes('/photos/st')); if (o.length > PHOTO_MAX) o.slice(0, o.length - PHOTO_MAX).forEach(k => c.delete(k)); });
   }
   return res;
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (u.origin === location.origin) {
+  if (u.origin === location.origin && u.pathname.includes('/photos/st')) {
+    e.respondWith(keep(e.request, false));
+  } else if (u.origin === location.origin) {
     e.respondWith(caches.open(V).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
   } else if (/(^|\.)wikimedia\.org$|fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
-    e.respondWith(keep(e.request));
+    e.respondWith(keep(e.request, true));
   }
 });
 """.replace('__VER__', VER).replace('__PRE__', json.dumps(['./' + p if p != './' else './' for p in pre])))
