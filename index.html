@@ -861,7 +861,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,version:'1.1 (88dde6fdfc4a)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,version:'1.2 (88dde6fdfc4a)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -925,9 +925,10 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   h+='<section><h3>Share results</h3><p class="small muted">Export saves every race finished here (results, luck records and audit bundles) as one file. Import it on your other device to merge the seasons, or attach it in a chat with Claude to update the online Season records page.</p><div class="row" style="gap:6px"><button class="btn" id="apExport"'+(APP.ready?'':' disabled')+'>Export</button><label class="btn" style="display:inline-block">Import<input type="file" id="apImport" accept=".txt,.json,text/plain,application/json" hidden></label></div></section>';
   h+='<section><h3>This device</h3><label class="small row" style="gap:6px">Race names start with <input id="apTag" value="'+esc(APP.tag)+'" maxlength="3" style="width:4em;border:1px solid var(--line);border-radius:4px;padding:2px 6px;background:var(--panel2)"></label><p class="tiny muted">Use a different letter on each device (a for the phone, d for the desktop), so their races never share a name.</p>'+
     '<p class="tiny muted">App '+esc(APP.version)+(APP.update?' · <b>an update is ready</b> <button class="btn sm" id="apUpdate">Update now</button>':'')+'</p></section>';
-  const ph=APP.ph||{};h+='<section><h3>Station photos</h3><p class="small muted">Photos load as you see them, and each one stays on this device. To have all of them for a flight, download them now (about 165 MB, best on Wi-Fi).</p>'+
+  const ph=APP.ph||{};h+='<section><h3>Station photos</h3><p class="small muted">The app downloads every station photo by itself whenever it is online (about 175 MB) and keeps them on this device for offline play.</p>'+
+    (APP.persist===true?'<p class="tiny muted">Storage on this device is protected: the browser will not clear the app’s races or photos to free space.</p>':APP.persist===false?'<p class="tiny muted">This browser has not protected the app’s storage yet; installing the app (Add to Home screen) usually does. Until then it could clear photos and races if the device runs very low on space.</p>':'')+
     '<p class="small">'+(ph.total?(ph.have||0).toLocaleString()+' of '+ph.total.toLocaleString()+' on this device':'')+(ph.run?' · downloading…':'')+'</p>'+
-    (ph.err?'<p class="small err">'+esc(ph.err)+'</p>':'')+'<div class="row" style="gap:6px"><button class="btn" id="apPhotos"'+(ph.run||!ph.total||ph.have>=ph.total?' disabled':'')+'>'+(ph.have&&ph.have>=ph.total?'All photos downloaded':'Download all photos')+'</button>'+(ph.run?'<button class="btn" id="apPhotosStop">Stop</button>':'')+'</div></section>';
+    (ph.err?'<p class="small err">'+esc(ph.err)+'</p>':'')+'<div class="row" style="gap:6px"><button class="btn" id="apPhotos"'+(ph.run||!ph.total||ph.have>=ph.total?' disabled':'')+'>'+(ph.have&&ph.have>=ph.total?'All photos on this device':'Download the rest now')+'</button>'+(ph.run?'<button class="btn" id="apPhotosStop">Stop</button>':'')+'</div></section>';
   el.innerHTML=h;
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
@@ -940,6 +941,7 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
     await refreshRaces();if(r===APP.race)openRace(null)});
   const imp=$('apImport');if(imp)imp.onchange=()=>appImport(imp.files&&imp.files[0]);
   const tg=$('apTag');if(tg)tg.onchange=()=>{const v=tg.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,3);if(v){APP.tag=v;lsSet('jljn-app-tag',v)}tg.value=APP.tag}}
+// every photo the app knows (hosted with the app, or on Commons), downloaded automatically whenever online (Jeff, 19 Dec 2026)
 function hostedPhotos(){return Object.keys(APP.photos).filter(k=>APP.photos[k].u.startsWith('photos/')).map(k=>new URL(APP.photos[k].u,location.href).href)}
 async function photoCount(){try{const c=await caches.open('jn-photos');const ks=new Set((await c.keys()).map(r=>r.url));const all=hostedPhotos();
     APP.ph=Object.assign(APP.ph||{},{total:all.length,have:all.filter(u=>ks.has(u)).length})}catch(e){}renderDrawer()}
@@ -947,8 +949,9 @@ async function photosAll(){const all=hostedPhotos();if(!all.length||(APP.ph&&APP
   const ks=new Set((await c.keys()).map(r=>r.url));const todo=all.filter(u=>!ks.has(u));APP.ph=Object.assign(APP.ph||{},{run:true,stop:false,err:null,have:all.length-todo.length,total:all.length});renderDrawer();
   let i=0,fails=0,last=0;const worker=async()=>{while(i<todo.length&&!APP.ph.stop){const u=todo[i++];try{const r=await fetch(u);if(r.ok){await c.put(u,r);APP.ph.have++}else fails++}catch(e){fails++}
       if(Date.now()-last>400){last=Date.now();renderDrawer()}}};
-  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
-  APP.ph.run=false;if(fails)APP.ph.err=fails+' photo'+(fails===1?'':'s')+' did not download (offline?). Try again later.';renderDrawer()}
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  APP.ph.run=false;APP.ph.err=fails?fails+' photo'+(fails===1?'':'s')+' did not download yet; the app tries again next time it is online.':null;renderDrawer()}
+async function photosAuto(){if(!navigator.onLine||!Object.keys(APP.photos).length)return;await photoCount();if(APP.ph&&APP.ph.have<APP.ph.total)photosAll()}
 function openDrawer(){$('appDrawer').hidden=false;renderDrawer();if(APP.photos&&Object.keys(APP.photos).length&&!(APP.ph&&APP.ph.run))photoCount()}
 function closeDrawer(){$('appDrawer').hidden=true}
 async function openSeason(){closeDrawer();const ov=$('appSeason');ov.hidden=false;
@@ -973,12 +976,13 @@ async function appInit(){
   APP.tag=lsGet('jljn-app-tag')||(/Android/i.test(navigator.userAgent)?'a':'d');
   $('appMenuBtn').onclick=openDrawer;$('appDrawer').onclick=e=>{if(e.target.id==='appDrawer')closeDrawer()};
   $('appSeasonClose').onclick=()=>{$('appSeason').hidden=true};
-  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(v=>{APP.persist=v;renderDrawer()})}catch(e){}
+  window.addEventListener('online',()=>{if(APP.photos)photosAuto()});
   if('serviceWorker' in navigator){try{const reg=await navigator.serviceWorker.register('sw.js');
       const seen=w=>{if(w&&navigator.serviceWorker.controller){APP.update=w;renderDrawer()}};
       seen(reg.waiting);reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')seen(w)})});
       let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&APP.update){rl=true;location.reload()}})}catch(e){}}
-  fetch('photos.json').then(r=>r.json()).then(P=>{const m={};for(const k in P){const x=P[k];m[k]={u:x[8]?'photos/st'+k+'.jpg':'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(x[0])+'?width=640',
+  fetch('photos.json').then(r=>r.json()).then(P=>{setTimeout(photosAuto,4000);const m={};for(const k in P){const x=P[k];m[k]={u:x[8]?'photos/st'+k+'.jpg':'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(x[0])+'?width=640',
       src:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(x[0]),by:x[1],lic:x[2],licurl:x[3],kind:x[4],title:x[5],w:x[6],h:x[7]}}APP.photos=m;ldbFire('c:photos')}).catch(()=>{});
   APP.worker=new Worker('worker.js');
   APP.worker.onmessage=e=>{const m=e.data;if(m.progress){APP.progress=m.progress;renderAll();renderDrawer();return}
