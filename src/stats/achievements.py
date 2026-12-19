@@ -3,7 +3,7 @@ records page (season_raw.json from build_stats.py, season_stats.json from comput
 
 Writes achievements.json: every achievement with its tier, rule, the races it was earned in (in season order), the race it
 was first earned in, and Jeff's best so far toward it (shown only when the page's spoiler button is pressed).
-Only Jeff earns achievements; the bot's results count only where a rule names them (a win, a margin, Hokkaido first).
+Only the player earns achievements; the bot's results count only where a rule names them (a win, a margin, Hokkaido first).
 """
 import json, re, collections, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +43,8 @@ def ctx(x):
     att = ATT[x['race']]
     tcard = [u for u in unl if u[2] == 'train card']
     dbl = [p for _, _, p in t['paths'] if sum(1 for u in tcard if p[0][0] <= u[0] <= p[-1][0]) >= 2]
-    curses = [n for n in x['news'] if re.match(r'Jeff played (the )?Curse of', n['text'])]
+    jn = t.get('name') or 'Jeff'               # the race's own name for the player (profiles)
+    curses = [n for n in x['news'] if re.match(re.escape(jn) + r' played (the )?Curse of', n['text'])]
     byday = collections.Counter(u[0] // DAY for u in unl)
     hk_in = s.get('hk_in')
     return {
@@ -227,6 +228,10 @@ out.append({'id': 'alllevels', 'name': 'Full House', 'tier': 'gold', 'group': 'D
             'earned': earned, 'first': earned[0]['race'] if earned else None,
             'best': {'race': None, 'text': '%d of 4 beaten%s' % (4 - len(left), '; not yet: ' + ', '.join(left) if left else '')}})
 races = [{'race': x['race'], 'created': (x.get('created') or '')[:10]} for x in RACES]
-json.dump({'achievements': out, 'races': races}, open('achievements.json', 'w'), ensure_ascii=False)
+try:
+    PROFILE = json.load(open('profile.json'))
+except (OSError, ValueError):
+    PROFILE = {}
+json.dump({'who': PROFILE.get('who') or 'Jeff', 'season_name': PROFILE.get('season'), 'achievements': out, 'races': races}, open('achievements.json', 'w'), ensure_ascii=False)
 for a in out:
     print('%-17s %-6s %-3d first %-4s best %s' % (a['name'], a['tier'], len(a['earned']), a['first'], a['best'] and a['best']['text']))

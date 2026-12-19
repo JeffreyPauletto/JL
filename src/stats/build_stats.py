@@ -13,7 +13,13 @@ DAY = 1440
 def hm(t): m = t % DAY; return '%02d:%02d' % (m // 60, m % 60)
 DOW = ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue']
 def fmt(t): d = t // DAY; return 'Day %d %s' % (d + 1, hm(t))
-NAME = {'jeff': 'Jeff', 'claude': 'Bot'}
+# offline app profiles (19 Dec 2026): profile.json in this folder names the player whose season this is
+try:
+    PROFILE = json.load(open('profile.json'))
+except (OSError, ValueError):
+    PROFILE = {}
+WHO = PROFILE.get('who') or 'Jeff'
+NAME = {'jeff': WHO, 'claude': 'Bot'}
 out = {'races': [], 'attempts': []}
 for r in RACES:
     res = json.load(open('db/results/%s.json' % r)); res = res.get('data', res) if 'teams' not in res else res

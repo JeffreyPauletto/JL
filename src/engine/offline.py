@@ -21,7 +21,8 @@ import oaep  # noqa: E402
 oaep.install()
 import ref  # noqa: E402
 
-STATS = os.path.join(ROOT, 'persist', 'stats')          # result records + att files (persistent)
+PERSIST = os.path.join(ROOT, 'persist')
+STATS = os.path.join(PERSIST, 'stats')                   # result records + att files of the active season (see _use)
 STATS_SRC = os.path.join(ROOT, 'stats')                  # the stats scripts shipped with the app
 PAGE_SRC = os.path.join(ROOT, 'statspage')
 
@@ -79,8 +80,15 @@ def _doc_turn(race, cmd, doc):
 
 
 def new_race(race):
+    """A new race for the active player and season; a player other than Jeff races under their own name."""
     t0 = time.time()
-    log = [_ref('new', '--race', race, '--level', 'choose'), _ref('export', '--race', race)]
+    pid, sid = _active()
+    p, _ = _find(_profiles(), pid)
+    name = p['name'] if p else 'Jeff'
+    log = [_ref('new', '--race', race, '--level', 'choose', *(['--name', name] if name != 'Jeff' else []))]
+    json.dump({'profile': pid, 'season': sid, 'name': name}, open(os.path.join(ROOT, 'races', race, 'owner.json'), 'w'),
+              ensure_ascii=False)
+    log.append(_ref('export', '--race', race))
     _prune(race)
     return {'docs': docs(race), 'log': log, 'secs': round(time.time() - t0, 2)}
 
@@ -108,8 +116,9 @@ def phase(race):
 
 
 def finish(race):
-    """Close a finished race out: audit bundle, luck record, and the race's place in the season."""
+    """Close a finished race out: audit bundle, luck record, and the race's place in its own season."""
     t0 = time.time()
+    _use(*owner(race))
     a = os.path.join(ROOT, 'races', race, 'audit')
     if not os.path.isdir(a) or not os.path.exists(os.path.join(ROOT, 'races', race, 'jljn-%s-audit.zip' % race)):
         _ref('reveal', '--race', race)
@@ -177,19 +186,49 @@ def season_html():
     """stats/make.py without subprocesses: build_stats, compute, records in STATS, then the page."""
     for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
         shutil.copy(os.path.join(STATS_SRC, s), os.path.join(STATS, s))
+    if not glob.glob(os.path.join(STATS, 'db', 'results', '*.json')):
+        return _empty_season()
     cwd = os.getcwd()
     os.chdir(STATS)
     try:
+        argv, sys.argv = sys.argv, ['stats']          # build_stats.py reads a race list from argv[1] when given
         with contextlib.redirect_stdout(io.StringIO()):
             for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
                 runpy.run_path(s, run_name='__main__')
     finally:
+        sys.argv = argv
         os.chdir(cwd)
     data = json.load(open(os.path.join(STATS, 'page_data.json')))
     P = PAGE_SRC
     html = (open(os.path.join(P, 'head.html')).read() + open(os.path.join(P, 'body.html')).read() + '<script>\nconst DATA='
             + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + ';\n' + open(os.path.join(P, 'script.js')).read()
             + '</script>\n')
+    open(os.path.join(STATS, 'season.html'), 'w').write(html)
+    ach = json.load(open(os.path.join(STATS, 'achievements.json')))
+    open(os.path.join(STATS, 'achievements.html'), 'w').write(ach_page(ach, os.path.join(P, 'achievements.html')))
+    return html
+
+
+def _empty_season():
+    """A season with no finished race yet (a new player or season): a short Season page, and the Achievements page
+    with every achievement still hidden."""
+    json.dump({'races': [], 'attempts': []}, open(os.path.join(STATS, 'season_raw.json'), 'w'))
+    json.dump({'races': []}, open(os.path.join(STATS, 'season_stats.json'), 'w'))
+    cwd = os.getcwd()
+    os.chdir(STATS)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            runpy.run_path('achievements.py', run_name='__main__')
+    finally:
+        os.chdir(cwd)
+    prof = json.load(open(os.path.join(STATS, 'profile.json')))
+    P = PAGE_SRC
+    esc = lambda t: str(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    html = open(os.path.join(P, 'head.html')).read() + ('<header class="board"><div class="board-in"><div><div class="brand">'
+            'JAPAN<span>ORAMA</span></div><div class="sub">Season records · %s · %s</div></div></div></header>'
+            '<main class="wrap"><section><div class="eyebrow">Nothing here yet</div><h2>No race finished in this season</h2>'
+            '<p class="note">Finish a race as %s and this page fills in: results race by race, records, luck, challenges '
+            'and curses.</p></section></main>\n') % (esc(prof['who']), esc(prof['season']), esc(prof['who']))
     open(os.path.join(STATS, 'season.html'), 'w').write(html)
     ach = json.load(open(os.path.join(STATS, 'achievements.json')))
     open(os.path.join(STATS, 'achievements.html'), 'w').write(ach_page(ach, os.path.join(P, 'achievements.html')))
@@ -230,9 +269,12 @@ def results():
 def races():
     """Every race on this device: id, phase, level, day, winner."""
     out = []
+    act = _active()
     for d in sorted(glob.glob(os.path.join(ROOT, 'races', '*', 'public', 'docs', 'public.json'))):
         p = json.load(open(d))
         race = p.get('race')
+        if owner(race) != act:                          # only the active player's season (profiles)
+            continue
         out.append({'race': race, 'phase': p.get('phase'), 'level': p.get('level'), 'day': p.get('day'),
                     'result': p.get('result'), 'created': os.path.getmtime(os.path.join(ROOT, 'races', race, 'public', 'commit.json'))
                     if os.path.exists(os.path.join(ROOT, 'races', race, 'public', 'commit.json')) else 0,
@@ -244,9 +286,171 @@ def races():
 BASE = os.path.join(ROOT, 'baseline')                   # j1-j24 result records + att files, shipped with the app
 
 
+# ---------------------------------------------------------------- profiles and seasons (19 Dec 2026, Jeff's request)
+# Each player has a profile, and each profile one or more seasons; every season keeps its own result records, luck
+# records, Season page and Achievements. Jeff's first season ("Season 1") is the old single season: persist/stats, with
+# j1-j24 shipped in it. Any other season lives in persist/seasons/<profile>/<season>. A race belongs to the season it
+# was started in (races/<race>/owner.json; a race without one is Jeff's Season 1). A profile's name is the player's
+# name inside its races (ref.py new --name), so news, results and replays use it.
+PROFILES_F = os.path.join(PERSIST, 'profiles.json')
+MAIN = ('jeff', 'main')
+
+
+def _default_profiles():
+    return {'active': list(MAIN), 'profiles': [{'id': 'jeff', 'name': 'Jeff', 'seasons': [{'id': 'main', 'name': 'Season 1'}]}]}
+
+
+def _profiles():
+    try:
+        d = json.load(open(PROFILES_F))
+        if d.get('profiles'):
+            return d
+    except (OSError, ValueError):
+        pass
+    return _default_profiles()
+
+
+def _save_profiles(d):
+    os.makedirs(PERSIST, exist_ok=True)
+    json.dump(d, open(PROFILES_F, 'w'), ensure_ascii=False)
+
+
+def _find(d, pid, sid=None):
+    p = next((x for x in d['profiles'] if x['id'] == pid), None)
+    if p is None or sid is None:
+        return p, None
+    return p, next((x for x in p['seasons'] if x['id'] == sid), None)
+
+
+def stats_dir(pid, sid):
+    if (pid, sid) == MAIN:
+        return os.path.join(PERSIST, 'stats')
+    return os.path.join(PERSIST, 'seasons', pid, sid)
+
+
+def _use(pid, sid):
+    """Point STATS at one season and write its profile.json (the stats scripts read the player's name from it)."""
+    global STATS
+    d = _profiles()
+    p, se = _find(d, pid, sid)
+    if p is None or se is None:
+        pid, sid = MAIN
+        p, se = _find(_default_profiles(), *MAIN)
+    STATS = stats_dir(pid, sid)
+    os.makedirs(os.path.join(STATS, 'db', 'results'), exist_ok=True)
+    prof = {'who': p['name'], 'season': se['name'], 'baseline': (pid, sid) == MAIN}
+    f = os.path.join(STATS, 'profile.json')
+    try:
+        same = json.load(open(f)) == prof
+    except (OSError, ValueError):
+        same = False
+    if not same:
+        json.dump(prof, open(f, 'w'), ensure_ascii=False)
+    return pid, sid
+
+
+def _active():
+    return tuple(_profiles()['active'])
+
+
+def owner(race):
+    try:
+        o = json.load(open(os.path.join(ROOT, 'races', race, 'owner.json')))
+        return (o['profile'], o['season'])
+    except (OSError, ValueError, KeyError):
+        return MAIN
+
+
+def _clean_name(name, what):
+    name = ' '.join(str(name or '').split())
+    if not 1 <= len(name) <= 24 or not all(c.isalnum() or c in " .'-" for c in name):
+        raise RefError('%s: 1 to 24 letters, digits, spaces, dots, hyphens or apostrophes.' % what)
+    return name
+
+
+def _slug(name, taken):
+    base = ''.join(c if c.isalnum() and c.isascii() else '-' for c in name.lower()).strip('-')
+    base = '-'.join(x for x in base.split('-') if x) or 'p'
+    sl, n = base, 1
+    while sl in taken:
+        n += 1
+        sl = '%s-%d' % (base, n)
+    return sl
+
+
+def _counts(pid, sid):
+    return len(glob.glob(os.path.join(stats_dir(pid, sid), 'db', 'results', '*.json')))
+
+
+def profiles():
+    """Every profile and season, how many finished races each season holds, and which one is active."""
+    d = _profiles()
+    for p in d['profiles']:
+        for se in p['seasons']:
+            se['races'] = _counts(p['id'], se['id'])
+    return d
+
+
+def set_active(profile, season):
+    d = _profiles()
+    p, se = _find(d, profile, season)
+    if p is None or se is None:
+        raise RefError('No such player or season.')
+    d['active'] = [profile, season]
+    _save_profiles(d)
+    _use(profile, season)
+    return profiles()
+
+
+def add_profile(name):
+    """A new player with an empty Season 1; it becomes the active one."""
+    name = _clean_name(name, 'A player name')
+    d = _profiles()
+    same = next((p['name'] for p in d['profiles'] if p['name'].lower() == name.lower()), None)
+    if same or name.lower() in ('claude bot', 'bot', 'claude'):
+        raise RefError('There is already a player called %s.' % (same or name))
+    pid = _slug(name, {p['id'] for p in d['profiles']})
+    d['profiles'].append({'id': pid, 'name': name, 'seasons': [{'id': 'main', 'name': 'Season 1'}]})
+    d['active'] = [pid, 'main']
+    _save_profiles(d)
+    _use(pid, 'main')
+    return profiles()
+
+
+def add_season(name, profile=None):
+    """A new, empty season for a player (the active one by default); it becomes the active one."""
+    name = _clean_name(name, 'A season name')
+    d = _profiles()
+    pid = profile or d['active'][0]
+    p, _ = _find(d, pid)
+    if p is None:
+        raise RefError('No such player.')
+    same = next((se['name'] for se in p['seasons'] if se['name'].lower() == name.lower()), None)
+    if same:
+        raise RefError('%s already has a season called %s.' % (p['name'], same))
+    sid = _slug(name, {se['id'] for se in p['seasons']})
+    p['seasons'].append({'id': sid, 'name': name})
+    d['active'] = [pid, sid]
+    _save_profiles(d)
+    _use(pid, sid)
+    return profiles()
+
+
+def _ensure_partition(d, pid, pname, sid, sname):
+    """An imported race's player and season, created here if this device does not have them yet."""
+    p, se = _find(d, pid, sid)
+    if p is None:
+        p = {'id': pid, 'name': _clean_name(pname or pid, 'A player name'), 'seasons': []}
+        d['profiles'].append(p)
+    if se is None:
+        se = {'id': sid, 'name': _clean_name(sname or sid, 'A season name')}
+        p['seasons'].append(se)
+
+
 def call(name, args_json):
     """worker.js -> one function, JSON in and out; a RefError comes back as {'error': text}."""
     try:
+        _use(*_active())
         return json.dumps({'ok': globals()[name](**json.loads(args_json or '{}'))}, ensure_ascii=False)
     except RefError as e:
         return json.dumps({'error': str(e)}, ensure_ascii=False)
@@ -255,7 +459,8 @@ def call(name, args_json):
 def seed_baseline():
     """Copy any shipped result record or att file this device does not have yet (first launch, or a newer app)."""
     n = 0
-    for sub, dst in (('results', os.path.join(STATS, 'db', 'results')), ('att', STATS)):
+    main = stats_dir(*MAIN)                             # j1-j24 are Jeff's Season 1
+    for sub, dst in (('results', os.path.join(main, 'db', 'results')), ('att', main)):
         os.makedirs(dst, exist_ok=True)
         for f in glob.glob(os.path.join(BASE, sub, '*.json')):
             t = os.path.join(dst, os.path.basename(f))
@@ -269,7 +474,8 @@ def next_race_id(tag):
     """Offline races are named by device: <tag><n>, e.g. a1, a2 on the phone and d1 on the desktop."""
     tag = ''.join(c for c in (tag or 'x').lower() if c.isalpha())[:3] or 'x'
     ns = [0]
-    for d in glob.glob(os.path.join(ROOT, 'races', tag + '*')) + glob.glob(os.path.join(STATS, 'db', 'results', tag + '*.json')):
+    for d in (glob.glob(os.path.join(ROOT, 'races', tag + '*')) + glob.glob(os.path.join(PERSIST, 'stats', 'db', 'results', tag + '*.json'))
+              + glob.glob(os.path.join(PERSIST, 'seasons', '*', '*', 'db', 'results', tag + '*.json'))):
         b = os.path.basename(d).split('.')[0]
         if b[len(tag):].isdigit():
             ns.append(int(b[len(tag):]))
@@ -299,6 +505,10 @@ _join, _orders, _rekey = join, orders, rekey
 
 
 def join(race, doc):            # noqa: F811
+    st = json.load(open(os.path.join(ROOT, 'races', race, 'sealed', 'state.json')))
+    if st['meta'].get('engine_sha') != ref.engine_sha() or st['meta'].get('data_sha') != ref.Data(ROOT).sha:
+        raise RefError('This race was set up before the app was updated, so it can not start. Delete it (x in Races) '
+                       'and start a new one.')
     return _join(race, doc)
 
 
@@ -332,42 +542,66 @@ def bot_orders(race, key_b64):
 
 
 def export_results(device=''):
-    """Every finished race this device has closed out (its own and imported), with what the Season page and an
-    independent check need: the result record, the luck record and the audit bundle (base64 zip)."""
+    """Every finished race on this device (its own and imported), from every player and season, with what the Season
+    page and an independent check need: the result record, the luck record and the audit bundle (base64 zip).
+    Format 2 (profiles, 19 Dec 2026) adds each race's player and season; format 1 files are all Jeff's Season 1."""
     import base64
     out = []
-    for f in sorted(glob.glob(os.path.join(STATS, 'db', 'results', '*.json'))):
-        race = os.path.basename(f)[:-5]
-        if os.path.exists(os.path.join(BASE, 'results', race + '.json')):
-            continue                                    # shipped with the app: Claude already has it
-        e = {'race': race, 'result': json.load(open(f))}
-        a = os.path.join(STATS, 'att_%s.json' % race)
-        if os.path.exists(a):
-            e['att'] = json.load(open(a))
-        z = os.path.join(ROOT, 'races', race, 'jljn-%s-audit.zip' % race)
-        if os.path.exists(z):
-            e['audit_zip'] = base64.b64encode(open(z, 'rb').read()).decode()
-        out.append(e)
-    return {'app': 'japanorama-offline', 'v': 1, 'device': device, 'exported': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-            'races': out}
+    d = _profiles()
+    for p in d['profiles']:
+        for se in p['seasons']:
+            sd = stats_dir(p['id'], se['id'])
+            for f in sorted(glob.glob(os.path.join(sd, 'db', 'results', '*.json'))):
+                race = os.path.basename(f)[:-5]
+                if (p['id'], se['id']) == MAIN and os.path.exists(os.path.join(BASE, 'results', race + '.json')):
+                    continue                            # shipped with the app: Claude already has it
+                e = {'race': race, 'profile': p['id'], 'pname': p['name'], 'season': se['id'], 'sname': se['name'],
+                     'result': json.load(open(f))}
+                a = os.path.join(sd, 'att_%s.json' % race)
+                if os.path.exists(a):
+                    e['att'] = json.load(open(a))
+                z = os.path.join(ROOT, 'races', race, 'jljn-%s-audit.zip' % race)
+                if os.path.exists(z):
+                    e['audit_zip'] = base64.b64encode(open(z, 'rb').read()).decode()
+                out.append(e)
+    return {'app': 'japanorama-offline', 'v': 2, 'device': device, 'exported': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+            'profiles': [{'id': p['id'], 'name': p['name'], 'seasons': [{'id': se['id'], 'name': se['name']} for se in p['seasons']]}
+                         for p in d['profiles']], 'races': out}
 
 
 def import_results(doc):
-    """Another device's export: add its races to this device's season (results and luck records only)."""
+    """Another device's export: add its races to this device, each to its own player and season (created here when
+    missing; a format 1 file is all Jeff's Season 1). Results and luck records only."""
     if not isinstance(doc, dict) or doc.get('app') != 'japanorama-offline':
         raise RefError('That file is not a Japanorama export.')
-    added = []
+    d = _profiles()
+    added, touched = [], set()
+    allres = glob.glob(os.path.join(PERSIST, 'stats', 'db', 'results', '*.json')) + glob.glob(
+        os.path.join(PERSIST, 'seasons', '*', '*', 'db', 'results', '*.json'))
+    have = {os.path.basename(f)[:-5] for f in allres}
     for e in doc.get('races', []):
         race = e.get('race', '')
         if not race.isalnum() or 'result' not in e or 'att' not in e:
             continue
-        p = os.path.join(STATS, 'db', 'results', race + '.json')
-        if os.path.exists(p) or os.path.isdir(os.path.join(ROOT, 'races', race)):
+        if race in have or os.path.isdir(os.path.join(ROOT, 'races', race)):
             continue
-        json.dump(e['result'], open(p, 'w'))
-        json.dump(e['att'], open(os.path.join(STATS, 'att_%s.json' % race), 'w'))
+        pid, sid = str(e.get('profile') or 'jeff'), str(e.get('season') or 'main')
+        if not all(c.isalnum() or c == '-' for c in pid + sid):
+            continue
+        _ensure_partition(d, pid, e.get('pname'), sid, e.get('sname'))
+        sd = stats_dir(pid, sid)
+        os.makedirs(os.path.join(sd, 'db', 'results'), exist_ok=True)
+        json.dump(e['result'], open(os.path.join(sd, 'db', 'results', race + '.json'), 'w'))
+        json.dump(e['att'], open(os.path.join(sd, 'att_%s.json' % race), 'w'))
         added.append(race)
-    return {'added': added, 'html': season_html() if added else None}
+        touched.add((pid, sid))
+    _save_profiles(d)
+    act = _active()
+    for part in sorted(touched - {act}):
+        _use(*part)
+        season_html()
+    _use(*act)
+    return {'added': added, 'html': season_html() if act in touched else None, 'profiles': profiles()}
 
 
 def season_cached():

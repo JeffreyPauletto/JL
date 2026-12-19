@@ -1,7 +1,7 @@
 // Japanorama offline referee: Pyodide running engine/offline.py (which calls ref.py's own commands).
 importScripts('pyodide/pyodide.js');
 let py = null, off = null, ready = null;
-const RO = new Set(['docs', 'results', 'races', 'season_cached', 'ach_cached', 'next_race_id', 'export_results', 'bot_orders', 'phase', 'verify']);
+const RO = new Set(['docs', 'results', 'races', 'season_cached', 'ach_cached', 'profiles', 'next_race_id', 'export_results', 'bot_orders', 'phase', 'verify']);
 function syncfs(populate) { return new Promise((res, rej) => py.FS.syncfs(populate, e => e ? rej(e) : res())); }
 async function init() {
   self.postMessage({ progress: 'Starting Python' });

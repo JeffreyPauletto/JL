@@ -240,6 +240,7 @@ table.rpt tr.rpu td{font-size:12px}
   display:flex;flex-direction:column;gap:16px}
 .appdrawer h3{margin:0;font-family:var(--display);font-weight:900;font-size:15px}
 .appdrawer section{display:flex;flex-direction:column;gap:8px}
+.apsel{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel2);color:inherit;margin-left:4px;max-width:12em}
 .aprace{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--panel2);min-width:0}
 .aprace.on{border-color:var(--sign);box-shadow:0 0 0 1px var(--sign) inset}
 .aprace button.open{all:unset;cursor:pointer;flex:1;min-width:0}
@@ -861,7 +862,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,version:'1.3 (144a620ae7da)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,version:'1.4 (5041f750fcc0)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -890,11 +891,43 @@ async function runTurn(kind,doc){const race=doc.race;
   appBusy('');await refreshRaces();renderAll()}
 async function closeOut(race){appBusy('Race over. Checking it and updating the Season records…');
   try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
-    const nw=r.ach_new||[];
+    const nw=r.ach_new||[];try{APP.prof=await wcall('profiles')}catch(e){}
     APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
 async function refreshRaces(){try{APP.races=await wcall('races')}catch(e){}renderDrawer()}
+// ---------------------------------------------------------------- players and seasons (19 Dec 2026, Jeff's request)
+function profCur(){const d=APP.prof;if(!d)return {p:{id:'jeff',name:'Jeff',seasons:[]},s:{id:'main',name:'Season 1'}};
+  const p=d.profiles.find(x=>x.id===d.active[0])||d.profiles[0];return {p,s:p.seasons.find(x=>x.id===d.active[1])||p.seasons[0]}}
+function profLabel(){const c=profCur();return c.p.name+(c.p.seasons.length>1||c.s.id!=='main'?' · '+c.s.name:'')}
+function markMenu(){const b=$('appMenuBtn');if(b)b.textContent=APP.prof&&APP.prof.profiles.length>1||APP.prof&&profCur().p.seasons.length>1?'Races · '+profLabel():'Races'}
+async function profSwitched(d){APP.prof=d;APP.season=null;APP.ach=null;APP.adding=null;APP.addVal='';APP.addForce=true;APP.confirm=null;
+  try{APP.results=await wcall('results');ldbFire('c:results')}catch(e){}
+  await refreshRaces();const pick=APP.races.slice().sort((a,b)=>b.created-a.created)[0];await openRace(pick?pick.race:null);markMenu();renderDrawer()}
+async function profSet(pid,sid){try{appBusy('Switching…');await profSwitched(await wcall('set_active',{profile:pid,season:sid}))}catch(e){appErr(e,'Could not switch')}appBusy('')}
+async function profAdd(kind,name){try{appBusy(kind==='player'?'Adding the player…':'Adding the season…');
+    await profSwitched(await wcall(kind==='player'?'add_profile':'add_season',{name}))}
+  catch(e){APP.addErr=String(e&&e.message||e);APP.addForce=true;renderDrawer()}appBusy('')}
+function profHtml(){const c=profCur(),d=APP.prof;if(!d)return '';
+  const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>';
+  let h='<section><h3>Player</h3><div class="row" style="gap:8px;flex-wrap:wrap">'+
+    '<label class="small">Player <select id="apProf" class="apsel">'+d.profiles.map(p=>opt(p.id,p.name,p.id===c.p.id)).join('')+'</select></label>'+
+    '<label class="small">Season <select id="apSeas" class="apsel">'+c.p.seasons.map(x=>opt(x.id,x.name+(x.races?' ('+x.races+')':''),x.id===c.s.id)).join('')+'</select></label></div>';
+  if(APP.adding){const pl=APP.adding==='player';
+    h+='<div class="note" style="margin-top:8px"><label class="small" style="display:block">'+(pl?'New player’s name (shown in their races)':'New season for '+esc(c.p.name))+'</label>'+
+      '<div class="row" style="gap:6px;margin-top:4px"><input id="apAddName" maxlength="24" autocomplete="off" value="'+esc(APP.addVal||'')+'" placeholder="'+(pl?'Name':'e.g. Season 2')+'" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:4px;padding:4px 8px;background:var(--panel2);color:inherit">'+
+      '<button class="btn sm primary" id="apAddGo">Add</button><button class="btn sm" id="apAddNo">Cancel</button></div>'+(APP.addErr?'<p class="small err">'+esc(APP.addErr)+'</p>':'')+'</div>'}
+  else h+='<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" id="apAddP"'+(APP.busy?' disabled':'')+'>New player</button><button class="btn sm" id="apAddS"'+(APP.busy?' disabled':'')+'>New season</button></div>';
+  h+='<p class="tiny muted">Each player and season keeps its own races, Season records and achievements.</p></section>';return h}
+function bindProf(){const pr=$('apProf'),se=$('apSeas');
+  if(pr)pr.onchange=()=>{const p=APP.prof.profiles.find(x=>x.id===pr.value);if(p)profSet(p.id,(p.seasons[p.seasons.length-1]||{}).id)};
+  if(se)se.onchange=()=>profSet(profCur().p.id,se.value);
+  const ap=$('apAddP'),as=$('apAddS');if(ap)ap.onclick=()=>{APP.adding='player';APP.addErr=null;renderDrawer();const i=$('apAddName');if(i)i.focus()};
+  if(as)as.onclick=()=>{APP.adding='season';APP.addErr=null;renderDrawer();const i=$('apAddName');if(i)i.focus()};
+  const go=$('apAddGo'),no=$('apAddNo'),inp=$('apAddName');
+  if(go)go.onclick=()=>{const v=(inp.value||'').trim();APP.addForce=true;if(v)profAdd(APP.adding,v);else renderDrawer()};
+  if(inp){inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}};inp.oninput=()=>{APP.addVal=inp.value}}
+  if(no)no.onclick=()=>{APP.adding=null;APP.addErr=null;APP.addVal='';APP.addForce=true;renderDrawer()}}
 async function openRace(race){APP.race=race;lsSet('jljn-app-race',race||'');
   if(race){try{APP.orders[race]=JSON.parse(lsGet('jljn-orders-'+race)||'null')}catch(e){APP.orders[race]=null}
     APP.docs=await wcall('docs',{race});
@@ -911,26 +944,28 @@ function raceLine(r){const lv=LEVELNAME[r.level]||'';
   if(r.phase==='finished'){const w=r.result&&r.result.winner;return (w==='jeff'?'You won':w==='claude'?'The bot won':'Shared win')+(lv?' · '+lv:'')}
   return 'Day '+((r.day||0)+1)+' · in progress'+(lv?' · '+lv:'')}
 function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)return;
+  const ae=document.activeElement;if(ae&&ae.id==='apAddName'&&!APP.addForce)return;APP.addForce=false;   // typing a name: no redraw (photo progress redraws often)
   const cur=APP.races.find(r=>r.race===APP.race);const running=APP.races.filter(r=>r.phase!=='finished');
   let h='<div class="spread"><h3>Japanorama offline</h3><button class="btn sm" id="apClose">Close</button></div>';
   if(APP.err)h+='<div class="note bad"><b>'+esc(APP.err.what)+'</b><div class="aperr">'+esc(APP.err.text)+'</div><div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" id="apErrCopy">Copy for Claude</button><button class="btn sm" id="apErrOk">Dismiss</button></div></div>';
   if(APP.note)h+='<div class="note">'+esc(APP.note)+' <button class="btn sm" id="apNoteOk">OK</button></div>';
   if(!APP.ready)h+='<p class="small muted">'+esc(APP.progress||'Loading the referee…')+' The first start takes a while; after that it is quick, and works offline.</p>';
-  h+='<section><h3>Races on this device</h3>';
+  h+=profHtml();
+  h+='<section><h3>Races'+(APP.prof?' · '+esc(profLabel()):'')+'</h3>';
   if(APP.confirm==='new')h+='<div class="note">You have '+running.length+' race'+(running.length===1?'':'s')+' not finished. Start another anyway?<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm primary" id="apNewYes">Start a new race</button><button class="btn sm" id="apNo">Cancel</button></div></div>';
   else h+='<div><button class="btn primary" id="apNew"'+(APP.ready&&!APP.busy?'':' disabled')+'>New race</button></div>';
   if(!APP.races.length&&APP.ready)h+='<p class="small muted">No races yet. Start one, then pick the bot on the race screen.</p>';
   h+=APP.races.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="aprace'+(r.race===APP.race?' on':'')+'"><button class="open" data-open="'+esc(r.race)+'"><span class="rid">'+esc(r.race)+'</span> <span class="small muted">'+esc(raceLine(r))+'</span></button>'+
     (r.phase!=='finished'?(APP.confirm==='del:'+r.race?'<span class="row" style="gap:4px"><button class="btn sm danger" data-delyes="'+esc(r.race)+'">Delete</button><button class="btn sm" id="apNo">Keep</button></span>':'<button class="btn sm" data-del="'+esc(r.race)+'" aria-label="Delete race '+esc(r.race)+'">×</button>'):'')+'</div>').join('');
-  h+='</section><section><h3>Season records</h3><p class="small muted">Rebuilt here after every race you finish: j1–j24 plus every race closed out on this device or imported from your other device.</p><div><button class="btn" id="apSeason"'+(APP.ready?'':' disabled')+'>Open Season records</button></div></section><section><h3>Achievements</h3><p class="small muted">What you have earned across the season. The ones still to earn stay hidden unless you ask to see them.</p><div><button class="btn" id="apAch"'+(APP.ready?'':' disabled')+'>Open Achievements</button></div></section>';
-  h+='<section><h3>Share results</h3><p class="small muted">Export saves every race finished here (results, luck records and audit bundles) as one file. Import it on your other device to merge the seasons, or attach it in a chat with Claude to update the online Season records page.</p><div class="row" style="gap:6px"><button class="btn" id="apExport"'+(APP.ready?'':' disabled')+'>Export</button><label class="btn" style="display:inline-block">Import<input type="file" id="apImport" accept=".txt,.json,text/plain,application/json" hidden></label></div></section>';
+  h+='</section><section><h3>Season records</h3><p class="small muted">'+(profCur().p.id==='jeff'&&profCur().s.id==='main'?'Rebuilt here after every race you finish: j1–j24 plus every race closed out on this device or imported from your other device.':'Rebuilt after every race '+esc(profCur().p.name)+' finishes in '+esc(profCur().s.name)+', here or on another device (by import).')+'</p><div><button class="btn" id="apSeason"'+(APP.ready?'':' disabled')+'>Open Season records</button></div></section><section><h3>Achievements</h3><p class="small muted">What you have earned across the season. The ones still to earn stay hidden unless you ask to see them.</p><div><button class="btn" id="apAch"'+(APP.ready?'':' disabled')+'>Open Achievements</button></div></section>';
+  h+='<section><h3>Share results</h3><p class="small muted">Export saves every race finished here, for every player and season (results, luck records and audit bundles), as one file. Import it on your other device to merge the seasons, or attach it in a chat with Claude to update the online Season records page.</p><div class="row" style="gap:6px"><button class="btn" id="apExport"'+(APP.ready?'':' disabled')+'>Export</button><label class="btn" style="display:inline-block">Import<input type="file" id="apImport" accept=".txt,.json,text/plain,application/json" hidden></label></div></section>';
   h+='<section><h3>This device</h3><label class="small row" style="gap:6px">Race names start with <input id="apTag" value="'+esc(APP.tag)+'" maxlength="3" style="width:4em;border:1px solid var(--line);border-radius:4px;padding:2px 6px;background:var(--panel2)"></label><p class="tiny muted">Use a different letter on each device (a for the phone, d for the desktop), so their races never share a name.</p>'+
     '<p class="tiny muted">App '+esc(APP.version)+(APP.update?' · <b>an update is ready</b> <button class="btn sm" id="apUpdate">Update now</button>':'')+'</p></section>';
   const ph=APP.ph||{};h+='<section><h3>Station photos</h3><p class="small muted">The app downloads every station photo by itself whenever it is online (about 175 MB) and keeps them on this device for offline play.</p>'+
     (APP.persist===true?'<p class="tiny muted">Storage on this device is protected: the browser will not clear the app’s races or photos to free space.</p>':APP.persist===false?'<p class="tiny muted">This browser has not protected the app’s storage yet; installing the app (Add to Home screen) usually does. Until then it could clear photos and races if the device runs very low on space.</p>':'')+
     '<p class="small">'+(ph.total?(ph.have||0).toLocaleString()+' of '+ph.total.toLocaleString()+' on this device':'')+(ph.run?' · downloading…':'')+'</p>'+
     (ph.err?'<p class="small err">'+esc(ph.err)+'</p>':'')+'<div class="row" style="gap:6px"><button class="btn" id="apPhotos"'+(ph.run||!ph.total||ph.have>=ph.total?' disabled':'')+'>'+(ph.have&&ph.have>=ph.total?'All photos on this device':'Download the rest now')+'</button>'+(ph.run?'<button class="btn" id="apPhotosStop">Stop</button>':'')+'</div></section>';
-  el.innerHTML=h;
+  el.innerHTML=h;bindProf();
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
   on('apErrCopy',()=>{const t=APP.err.what+'\n'+APP.err.text+'\n(app '+APP.version+', race '+(APP.race||'-')+')';try{navigator.clipboard.writeText(t)}catch(e){}});
@@ -970,7 +1005,7 @@ async function appExport(){try{appBusy('Gathering your results…');const doc=aw
     APP.note='Saved '+name+' ('+doc.races.length+' race'+(doc.races.length===1?'':'s')+').';renderDrawer()}
   catch(e){appBusy('');appErr(e,'The export failed')}}
 async function appImport(f){if(!f)return;try{appBusy('Importing…');const doc=JSON.parse(await f.text());const r=await wcall('import_results',{doc});
-    if(r.html){APP.season=r.html;APP.ach=null}APP.results=await wcall('results');ldbFire('c:results');
+    if(r.html){APP.season=r.html;APP.ach=null}if(r.profiles){APP.prof=r.profiles;markMenu()}APP.results=await wcall('results');ldbFire('c:results');
     APP.note=r.added.length?'Imported '+r.added.join(', ')+'. The Season records include them now.':'Nothing new in that file: this device already has every race in it.'}
   catch(e){appErr(e,'That file could not be imported')}appBusy('');renderDrawer()}
 function appNoRaceHtml(){if(!APP.ready)return '<h2>Loading the referee…</h2><p class="small muted">'+esc(APP.progress||'')+' The first start takes a while; after that it is quick and works offline.</p>';
@@ -992,7 +1027,7 @@ async function appInit(){
   APP.worker.onmessage=e=>{const m=e.data;if(m.progress){APP.progress=m.progress;renderAll();renderDrawer();return}
     const p=APP.pending[m.id];if(!p)return;delete APP.pending[m.id];m.ok?p.res(m.result):p.rej(new Error(m.error))};
   APP.worker.onerror=e=>appErr(e.message||e,'The referee stopped');
-  try{await wcall('init');APP.ready=true;APP.results=await wcall('results');ldbFire('c:results');await refreshRaces();
+  try{await wcall('init');APP.ready=true;try{APP.prof=await wcall('profiles')}catch(e){}markMenu();APP.results=await wcall('results');ldbFire('c:results');await refreshRaces();
     const last=lsGet('jljn-app-race');const pick=APP.races.find(r=>r.race===last)||APP.races.slice().sort((a,b)=>b.created-a.created)[0];
     await openRace(pick?pick.race:null)}
   catch(e){appErr(e,'The referee could not start')}

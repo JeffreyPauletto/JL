@@ -7,7 +7,7 @@ def unlock_times(g):
     on a train) and the Curse of the Magic Mirror. Returns {pl: [[t, pref, how], ...]}; a prefecture the news does not
     explain (none expected) is listed at the team's finish with how 'other'."""
     D = g.D
-    by_name = {NAMES[p]: p for p in PLAYERS}
+    by_name = {g.tag(p): p for p in PLAYERS}        # the race's own names (profiles, 19 Dec 2026)
     names = sorted(((p['en'], p['id']) for p in D.W['prefs']), key=lambda x: -len(x[0]))
     out = {pl: [] for pl in PLAYERS}
     seen = {pl: set() for pl in PLAYERS}
@@ -87,7 +87,7 @@ def result_doc(g, meta, status=None):
     at = attempts(g)
     for pl in PLAYERS:
         P = g.P(pl)
-        teams[pl] = {'name': NAMES[pl], 'finished': P['finished'], 'unlocked': list(P['unlocked']),
+        teams[pl] = {'name': g.tag(pl), 'finished': P['finished'], 'unlocked': list(P['unlocked']),
                      'done': P['done'], 'trail': P['trail'], 'rides': P['rides'], 'chal_n': P['chal_n'],
                      'chal_ok': P['chal_ok'], 'sk_min': P['sk_min'], 'unlocks': un[pl], 'attempts': at[pl],
                      'paths': ride_paths(P['trail'], g.D.routes, g.D.tt.tr)}

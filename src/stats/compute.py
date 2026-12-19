@@ -5,7 +5,13 @@ D = Data()
 DAY = 1440
 raw = json.load(open('season_raw.json'))
 RACES = [r['race'] for r in raw['races']]
-NAME = {'jeff': 'Jeff', 'claude': 'Bot'}
+# offline app profiles (19 Dec 2026): profile.json in this folder names the player whose season this is
+try:
+    PROFILE = json.load(open('profile.json'))
+except (OSError, ValueError):
+    PROFILE = {}
+WHO = PROFILE.get('who') or 'Jeff'
+NAME = {'jeff': WHO, 'claude': 'Bot'}
 def hm(t): m = int(t) % DAY; return '%02d:%02d' % (m // 60, m % 60)
 def ft(t): return 'Day %d %s' % (int(t) // DAY + 1, hm(t))
 def dur(m):
@@ -65,11 +71,15 @@ for res in raw['races']:
             'chal_mins': mins_chal, 'max_daykm': max(daykm.items(), key=lambda kv: kv[1]) if daykm else None}
     # curses
     cur = collections.Counter(); rev = collections.Counter()
+    # names as the race's news has them (a profile's races carry its player's name); counted under WHO / 'Claude bot'
+    jn = res['teams']['jeff'].get('name') or 'Jeff'
+    who_re = '(%s|Claude bot)' % re.escape(jn)
+    out_name = {jn: WHO, 'Claude bot': 'Claude bot'}
     for e in res['news']:
-        m = re.match(r'(Jeff|Claude bot) played (Curse of [^:.]+)', e['text'])
-        if m: cur[(m.group(1), m.group(2))] += 1
-        m = re.match(r'(Jeff|Claude bot) reversed (Curse of [^ ]+(?: [^ ]+)*?) back', e['text'])
-        if m: rev[m.group(1)] += 1
+        m = re.match(who_re + r' played (Curse of [^:.]+)', e['text'])
+        if m: cur[(out_name[m.group(1)], m.group(2))] += 1
+        m = re.match(who_re + r' reversed (Curse of [^ ]+(?: [^ ]+)*?) back', e['text'])
+        if m: rev[out_name[m.group(1)]] += 1
     row['curses'] = [[k[0], k[1], v] for k, v in cur.items()]
     row['reversals'] = dict(rev)
     races.append(row)

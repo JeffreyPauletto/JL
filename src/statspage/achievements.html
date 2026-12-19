@@ -70,7 +70,7 @@ h2{font-size:22px}
 </style>
 <header class="board">
   <div class="board-in">
-    <div><div class="brand">JAPAN<span>ORAMA</span></div><div class="sub">Achievements · Jeff’s season</div><div class="bar" aria-hidden="true"><i id="barFill"></i></div></div>
+    <div><div class="brand">JAPAN<span>ORAMA</span></div><div class="sub" id="sub">Achievements</div><div class="bar" aria-hidden="true"><i id="barFill"></i></div></div>
     <div class="score" id="score"></div>
   </div>
 </header>
@@ -88,7 +88,7 @@ h2{font-size:22px}
     <p class="note" id="lockNote">Each one is hidden until you earn it. Press the button to see what they are and your best so far.</p>
     <div class="grid" id="locked"></div>
   </section>
-  <p class="note">Only Jeff earns achievements. They are worked out from every finished race in the season (the same data as the Season records), so an achievement can be earned again in a later race; the chips list each race it was earned in. “New” marks the ones earned in the latest race.</p>
+  <p class="note">Only <span class="who">you</span> can earn achievements here; the bot never does. They are worked out from every finished race in the season (the same data as the Season records), so an achievement can be earned again in a later race; the chips list each race it was earned in. “New” marks the ones earned in the latest race.</p>
 </main>
 <script>
 const ACH=/*ACH_DATA*/;
@@ -97,6 +97,8 @@ const TIER_ORDER={bronze:0,silver:1,gold:2};
 const GROUPS=['Racing','Difficulty','Speed','Regions','Challenges','Cards','Season'];
 const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const WHO=ACH.who||'Jeff';document.querySelectorAll('.who').forEach(e=>{e.textContent=WHO});
+$('sub').textContent='Achievements · '+WHO+(ACH.season_name?' · '+ACH.season_name:'');
 const A=ACH.achievements, last=(ACH.races[ACH.races.length-1]||{}).race;
 const got=A.filter(a=>a.earned.length), lock=A.filter(a=>!a.earned.length);
 const byGroup=(x,y)=>GROUPS.indexOf(x.group)-GROUPS.indexOf(y.group)||TIER_ORDER[x.tier]-TIER_ORDER[y.tier];

@@ -186,6 +186,8 @@ def cmd_new(a):
               'commit_fmt': TAG + ('5' if fmt5 else '4' if fmt4 else '3' if fmt3 else '2' if r.D.patch_sha else '1'), 'patch_sha': r.D.patch_sha,
               'any_sha': any_sha if fmt3 else None, 'deck2_sha': d2_sha if fmt4 else None, 'deck3_sha': d3_sha if fmt5 else None, 'rules': RULES_VERSION, 'created': created, 'log_head': '0' * 64, 'log_n': 0,
               'doc_v': 0, 'phase': 'setup', 'jeff_errors': [], 'jeff_warns': []}
+    if getattr(a, 'name', None) and a.name != NAMES['jeff']:
+        r.meta['names'] = {'jeff': a.name}
     r.game = None
     snap_engine(r)
     r.log('create', {'commit': commit, 'data_sha': r.D.sha, 'deck_sha': r.D.deck_sha, 'engine_sha': esha,
@@ -236,8 +238,14 @@ def cmd_join(a):
     with open(r._sp('secret.json'), 'w') as f:
         f.write(canon(r.secret))
     r.game = Game.initial(r.D, Rand(r.seed_eff()), a.race, level, rules=r.meta.get('rules', 'jn-rules-1'))
+    names = r.meta.get('names')            # offline app profiles (19 Dec 2026): the player's name, from `new --name`
+    if names:
+        r.game.s['names'] = names
     r.meta['phase'] = 'running'
-    r.log('join', {'E_sha': sha(E), 'K_sha': sha(K), 'setup_blob_sha': sha(a.blob.strip()), 'level': level})
+    jd = {'E_sha': sha(E), 'K_sha': sha(K), 'setup_blob_sha': sha(a.blob.strip()), 'level': level}
+    if names:
+        jd['names'] = names
+    r.log('join', jd)
     r.log('state', {'digest': sha(canon(r.game.s)), 'now': r.game.s['now']})
     r.save()
     print('Jeff joined race %s against the %s bot. Both teams are at Nishi-Ōyama at 08:00 on day 1.' % (a.race, level))
@@ -625,6 +633,8 @@ def replay_check(r):
         k, d = e['kind'], e['data']
         if k == 'join':
             g = Game.initial(r.D, Rand(S_eff), r.rid, r.meta.get('level'), rules=r.meta.get('rules', 'jn-rules-1'))
+            if d.get('names'):
+                g.s['names'] = d['names']
         elif k == 'orders':
             o = dict(d['orders'])
             o['t'] = d['t']
@@ -732,6 +742,7 @@ def main():
             p.add_argument('--player', default='jeff', choices=('jeff',))
         if name == 'new':
             p.add_argument('--level', default='choose', help='bot level: easy, medium, hard, or choose (Jeff picks)')
+            p.add_argument('--name', help='the player\'s name in this race (offline app profiles); default Jeff')
         if name == 'result':
             p.add_argument('--abandoned', action='store_true')
         if name == 'reveal':

@@ -5,7 +5,13 @@ D = Data()
 S = json.load(open('season_stats.json'))['races']
 A = json.load(open('season_raw.json'))['attempts']
 DAY = 1440
-NAME = {'jeff': 'Jeff', 'claude': 'Bot'}
+# offline app profiles (19 Dec 2026): profile.json in this folder names the player whose season this is
+try:
+    PROFILE = json.load(open('profile.json'))
+except (OSError, ValueError):
+    PROFILE = {}
+WHO = PROFILE.get('who') or 'Jeff'
+NAME = {'jeff': WHO, 'claude': 'Bot'}
 def hm(t): m = int(t) % DAY; return '%02d:%02d' % (m // 60, m % 60)
 def ft(t): return 'Day %d %s' % (int(t) // DAY + 1, hm(t))
 def dur(m):
@@ -28,8 +34,9 @@ for r in S:
     elif (a is None) != (b is None):
         w = 'jeff' if a is not None else 'claude'; mg.append((None, r, w, 'the other team never finished'))
 big = [m for m in mg if m[0] is not None]
-m = max(big, key=lambda x: x[0])
-R.append(rec('Biggest winning margin', [it(m[1], m[2], dur(m[0]), 'ahead at Wakkanai')], 'most'))
+if big:                     # a season of ties only has no margin (new profiles, 19 Dec 2026)
+    m = max(big, key=lambda x: x[0])
+    R.append(rec('Biggest winning margin', [it(m[1], m[2], dur(m[0]), 'ahead at Wakkanai')], 'most'))
 dnf = [(r, pl) for r, pl, t in rows if t['finished'] is None]
 if dnf: R.append(rec('Did not finish', [it(r, pl, 'DNF', '%d prefectures when the race ended' % r['teams'][pl]['unlocked']) for r, pl in dnf], 'least'))
 x = max(rows, key=lambda x: (x[2]['unlocked'], x[0]['race'])); y = min(rows, key=lambda x: (x[2]['unlocked'], x[0]['race']))
@@ -96,7 +103,7 @@ for a in sorted(L, key=lambda a: a['luck'])[:8]:
     luck['unlucky'].append({'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'name': a['name'], 'station': a['station'], 'odds': odds(a), 'desc': adesc(a), 'luck': round(a['luck'], 2), 'mins': a['mins']})
 for pl in ('jeff', 'claude'):
     mine = [a for a in L if a['pl'] == pl]
-    luck['best_' + pl] = max(mine, key=lambda a: a['luck'])['name']
+    luck['best_' + pl] = max(mine, key=lambda a: a['luck'])['name'] if mine else None
 racel = [{'race': r['race'], 'jeff': r['teams']['jeff']['luck'], 'claude': r['teams']['claude']['luck'],
           'jt': r['teams']['jeff']['tries'], 'je': r['teams']['jeff']['exp_tries'], 'ct': r['teams']['claude']['tries'], 'ce': r['teams']['claude']['exp_tries']} for r in S]
 season = {pl: round(sum(x[pl] for x in racel), 2) for pl in ('jeff', 'claude')}
@@ -133,7 +140,7 @@ for r in S:
                   'jk': tj['km'], 'ck': tc['km'], 'js': tj['sk_min'], 'cs': tc['sk_min'], 'jl': tj['luck'], 'cl': tc['luck'],
                   'jfin': tj['finished'], 'cfin': tc['finished']})
 wl = collections.Counter(r['winner'] for r in S)
-out = {'records': R, 'luck': luck, 'racel': racel, 'season': season, 'chal': chal[:12], 'nemesis': nem, 'chal_luck': chal_luck,
+out = {'who': WHO, 'season_name': PROFILE.get('season'), 'baseline': PROFILE.get('baseline', True), 'records': R, 'luck': luck, 'racel': racel, 'season': season, 'chal': chal[:12], 'nemesis': nem, 'chal_luck': chal_luck,
        'curses': cur.most_common(), 'curse_team': dict(byteam), 'reversals': dict(rev), 'races': races,
        'wl': {'jeff': wl['jeff'], 'claude': wl['claude'], 'tie': wl['tie']}, 'attempts': len(A),
        'tot': {pl: {'km': sum(r['teams'][pl]['km'] for r in S), 'sk': sum(r['teams'][pl]['sk_min'] for r in S), 'rides': sum(r['teams'][pl]['rides'] for r in S),

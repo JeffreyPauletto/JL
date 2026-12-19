@@ -153,6 +153,8 @@ def main():
                     print('PASS bot level %s is the one Jeff picked in his sealed setup blob' % d['level'])
                 level = d['level']
             g = Game.initial(D, Rand(S_eff), race, level, rules=commit.get('rules', 'jn-rules-1'))
+            if d.get('names'):                  # the player's name (offline app profiles, 19 Dec 2026)
+                g.s['names'] = d['names']
         elif k == 'orders':
             P = g.P(d['pl'])
             if d.get('bot'):

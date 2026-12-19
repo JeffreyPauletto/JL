@@ -471,7 +471,9 @@ class Game:
         self.s['public'].append(e)
 
     def tag(self, pl):
-        return NAMES[pl]
+        # state key `names` (offline app profiles, 19 Dec 2026): the player's name for this race, set once at the start by a
+        # logged settings switch (`ref.py rules --settings --set names=...`); races without it use NAMES
+        return (self.s.get('names') or {}).get(pl) or NAMES[pl]
 
     def day_bounds(self, t):
         d = day_of(t)
