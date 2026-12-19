@@ -21,7 +21,7 @@ PYO = '/home/claude/pyo/node_modules/pyodide'
 PYO_FILES = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json',
              'cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl', 'cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
              'openssl-1.1.1n.zip', 'pycparser-2.22-py3-none-any.whl', 'six-1.16.0-py2.py3-none-any.whl']
-APP_VERSION = '1.2'
+APP_VERSION = '1.3'
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'pyodide'))
@@ -32,9 +32,9 @@ for d, pat in (('engine', r'\.py$'), ('data', r'\.json$')):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):
         if re.search(pat, f):
             files['%s/%s' % (d, f)] = open(os.path.join(ROOT, d, f), encoding='utf-8').read()
-for f in ('build_stats.py', 'compute.py', 'records.py'):
+for f in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
     files['stats/' + f] = open(os.path.join(ROOT, 'stats', f), encoding='utf-8').read()
-for f in ('head.html', 'body.html', 'script.js'):
+for f in ('head.html', 'body.html', 'script.js', 'achievements.html'):
     files['statspage/' + f] = open(os.path.join(ROOT, 'statspage', f), encoding='utf-8').read()
 for f in sorted(os.listdir(os.path.join(ROOT, 'stats', 'db', 'results'))):
     files['baseline/results/' + f] = open(os.path.join(ROOT, 'stats', 'db', 'results', f), encoding='utf-8').read()
@@ -115,7 +115,7 @@ json.dump({'name': 'Japanorama', 'short_name': 'Japanorama', 'description': 'Rac
 open(os.path.join(OUT, 'worker.js'), 'w').write(r"""// Japanorama offline referee: Pyodide running engine/offline.py (which calls ref.py's own commands).
 importScripts('pyodide/pyodide.js');
 let py = null, off = null, ready = null;
-const RO = new Set(['docs', 'results', 'races', 'season_cached', 'next_race_id', 'export_results', 'bot_orders', 'phase', 'verify']);
+const RO = new Set(['docs', 'results', 'races', 'season_cached', 'ach_cached', 'next_race_id', 'export_results', 'bot_orders', 'phase', 'verify']);
 function syncfs(populate) { return new Promise((res, rej) => py.FS.syncfs(populate, e => e ? rej(e) : res())); }
 async function init() {
   self.postMessage({ progress: 'Starting Python' });
@@ -197,7 +197,7 @@ APP_CSS = r"""
 """
 rep('</style>\n\n<header class="top">', APP_CSS + '</style>\n\n' + r"""<div class="appbusy" id="appBusy" hidden role="status"><span class="spin"></span><span id="appBusyTxt"></span></div>
 <div class="appdrawer" id="appDrawer" hidden><div class="panel" id="appPanel"></div></div>
-<div class="apseason" id="appSeason" hidden><div class="bar"><b style="font-family:var(--display);font-weight:900">Season records</b><button class="btn sm" id="appSeasonClose">Close</button></div><iframe id="appSeasonFrame" title="Season records"></iframe></div>
+<div class="apseason" id="appSeason" hidden><div class="bar"><b style="font-family:var(--display);font-weight:900" id="appSeasonTitle">Season records</b><button class="btn sm" id="appSeasonClose">Close</button></div><iframe id="appSeasonFrame" title="Season records"></iframe></div>
 <header class="top">""")
 rep('<div class="row"><span class="pill wait" id="turnPill">Connecting</span></div>',
     '<div class="row"><span class="pill wait" id="turnPill">Loading</span><button class="appbtn" id="appMenuBtn" aria-haspopup="dialog">Races</button></div>')
@@ -237,8 +237,9 @@ async function runTurn(kind,doc){const race=doc.race;
     appErr(e,kind==='orders'?'The referee could not run your orders':kind==='join'?'The race could not start':'The new key was not accepted')}
   appBusy('');await refreshRaces();renderAll()}
 async function closeOut(race){appBusy('Race over. Checking it and updating the Season records…');
-  try{const r=await wcall('finish',{race});APP.season=r.html;APP.results=await wcall('results');ldbFire('c:results');
-    APP.note='Race '+race+' is closed out and verified, and the Season records include it.'}
+  try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
+    const nw=r.ach_new||[];
+    APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
 async function refreshRaces(){try{APP.races=await wcall('races')}catch(e){}renderDrawer()}
@@ -269,7 +270,7 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   if(!APP.races.length&&APP.ready)h+='<p class="small muted">No races yet. Start one, then pick the bot on the race screen.</p>';
   h+=APP.races.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="aprace'+(r.race===APP.race?' on':'')+'"><button class="open" data-open="'+esc(r.race)+'"><span class="rid">'+esc(r.race)+'</span> <span class="small muted">'+esc(raceLine(r))+'</span></button>'+
     (r.phase!=='finished'?(APP.confirm==='del:'+r.race?'<span class="row" style="gap:4px"><button class="btn sm danger" data-delyes="'+esc(r.race)+'">Delete</button><button class="btn sm" id="apNo">Keep</button></span>':'<button class="btn sm" data-del="'+esc(r.race)+'" aria-label="Delete race '+esc(r.race)+'">×</button>'):'')+'</div>').join('');
-  h+='</section><section><h3>Season records</h3><p class="small muted">Rebuilt here after every race you finish: j1–j24 plus every race closed out on this device or imported from your other device.</p><div><button class="btn" id="apSeason"'+(APP.ready?'':' disabled')+'>Open Season records</button></div></section>';
+  h+='</section><section><h3>Season records</h3><p class="small muted">Rebuilt here after every race you finish: j1–j24 plus every race closed out on this device or imported from your other device.</p><div><button class="btn" id="apSeason"'+(APP.ready?'':' disabled')+'>Open Season records</button></div></section><section><h3>Achievements</h3><p class="small muted">What you have earned across the season. The ones still to earn stay hidden unless you ask to see them.</p><div><button class="btn" id="apAch"'+(APP.ready?'':' disabled')+'>Open Achievements</button></div></section>';
   h+='<section><h3>Share results</h3><p class="small muted">Export saves every race finished here (results, luck records and audit bundles) as one file. Import it on your other device to merge the seasons, or attach it in a chat with Claude to update the online Season records page.</p><div class="row" style="gap:6px"><button class="btn" id="apExport"'+(APP.ready?'':' disabled')+'>Export</button><label class="btn" style="display:inline-block">Import<input type="file" id="apImport" accept=".txt,.json,text/plain,application/json" hidden></label></div></section>';
   h+='<section><h3>This device</h3><label class="small row" style="gap:6px">Race names start with <input id="apTag" value="'+esc(APP.tag)+'" maxlength="3" style="width:4em;border:1px solid var(--line);border-radius:4px;padding:2px 6px;background:var(--panel2)"></label><p class="tiny muted">Use a different letter on each device (a for the phone, d for the desktop), so their races never share a name.</p>'+
     '<p class="tiny muted">App '+esc(APP.version)+(APP.update?' · <b>an update is ready</b> <button class="btn sm" id="apUpdate">Update now</button>':'')+'</p></section>';
@@ -282,7 +283,7 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
   on('apErrCopy',()=>{const t=APP.err.what+'\n'+APP.err.text+'\n(app '+APP.version+', race '+(APP.race||'-')+')';try{navigator.clipboard.writeText(t)}catch(e){}});
   on('apNew',()=>{if(running.length){APP.confirm='new';renderDrawer()}else newRace()});on('apNewYes',newRace);on('apNo',()=>{APP.confirm=null;renderDrawer()});
-  on('apSeason',openSeason);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(APP.update)APP.update.postMessage('skipWaiting')});
+  on('apSeason',openSeason);on('apAch',openAch);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(APP.update)APP.update.postMessage('skipWaiting')});
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openRace(b.dataset.open);closeDrawer()});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{APP.confirm='del:'+b.dataset.del;renderDrawer()});
   el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r})}catch(e){appErr(e,'The race could not be deleted')}
@@ -302,7 +303,10 @@ async function photosAll(){const all=hostedPhotos();if(!all.length||(APP.ph&&APP
 async function photosAuto(){if(!navigator.onLine||!Object.keys(APP.photos).length)return;await photoCount();if(APP.ph&&APP.ph.have<APP.ph.total)photosAll()}
 function openDrawer(){$('appDrawer').hidden=false;renderDrawer();if(APP.photos&&Object.keys(APP.photos).length&&!(APP.ph&&APP.ph.run))photoCount()}
 function closeDrawer(){$('appDrawer').hidden=true}
-async function openSeason(){closeDrawer();const ov=$('appSeason');ov.hidden=false;
+async function openAch(){closeDrawer();$('appSeasonTitle').textContent='Achievements';$('appSeasonFrame').title='Achievements';$('appSeasonFrame').srcdoc='';$('appSeason').hidden=false;
+  if(!APP.ach){appBusy('Building the Achievements…');try{APP.ach=await wcall('ach_cached')}catch(e){appErr(e,'The Achievements could not be built')}appBusy('')}
+  $('appSeasonFrame').srcdoc=APP.ach||''}
+async function openSeason(){closeDrawer();$('appSeasonTitle').textContent='Season records';$('appSeasonFrame').title='Season records';const ov=$('appSeason');ov.hidden=false;
   if(!APP.season){appBusy('Building the Season records…');try{APP.season=await wcall('season_cached')}catch(e){appErr(e,'The Season records could not be built')}appBusy('')}
   $('appSeasonFrame').srcdoc=APP.season||''}
 async function appExport(){try{appBusy('Gathering your results…');const doc=await wcall('export_results',{device:APP.tag});appBusy('');
@@ -314,7 +318,7 @@ async function appExport(){try{appBusy('Gathering your results…');const doc=aw
     APP.note='Saved '+name+' ('+doc.races.length+' race'+(doc.races.length===1?'':'s')+').';renderDrawer()}
   catch(e){appBusy('');appErr(e,'The export failed')}}
 async function appImport(f){if(!f)return;try{appBusy('Importing…');const doc=JSON.parse(await f.text());const r=await wcall('import_results',{doc});
-    if(r.html)APP.season=r.html;APP.results=await wcall('results');ldbFire('c:results');
+    if(r.html){APP.season=r.html;APP.ach=null}APP.results=await wcall('results');ldbFire('c:results');
     APP.note=r.added.length?'Imported '+r.added.join(', ')+'. The Season records include them now.':'Nothing new in that file: this device already has every race in it.'}
   catch(e){appErr(e,'That file could not be imported')}appBusy('');renderDrawer()}
 function appNoRaceHtml(){if(!APP.ready)return '<h2>Loading the referee…</h2><p class="small muted">'+esc(APP.progress||'')+' The first start takes a while; after that it is quick and works offline.</p>';

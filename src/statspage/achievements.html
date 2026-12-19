@@ -1,0 +1,136 @@
+<title>Japanorama Achievements</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Achievements: the Season page's departure board on top, then a wall of station-stamp medals. Locked ones stay blank
+   until the spoiler switch is pressed. */
+:root{
+  --bg:#F3F1EC; --panel:#FFFFFF; --panel2:#F7F5F1; --ink:#15171C; --muted:#5E6470; --line:#DAD6CE;
+  --sk:#C8102E; --board:#14213D; --board-ink:#FFFFFF; --hl:#F2C230;
+  --gold:#B8901C; --gold-l:#F6EBC6; --silver:#76818F; --silver-l:#E7EAEE; --bronze:#A2622E; --bronze-l:#F3E2D3;
+  --lock:#B9B4AA; --lock-l:#ECE9E3;
+  --display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1116; --panel:#161A21; --panel2:#1B2028; --ink:#E6E8EC; --muted:#9AA1AD; --line:#2A303A; --sk:#FF5A6E;
+  --board:#1B2433; --board-ink:#E6E8EC;
+  --gold:#E2BA45; --gold-l:#3A3117; --silver:#B3BCC8; --silver-l:#2A3038; --bronze:#D9935A; --bronze-l:#3A2A1C;
+  --lock:#4A515D; --lock-l:#1D222A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1116; --panel:#161A21; --panel2:#1B2028; --ink:#E6E8EC; --muted:#9AA1AD; --line:#2A303A; --sk:#FF5A6E;
+  --board:#1B2433; --board-ink:#E6E8EC;
+  --gold:#E2BA45; --gold-l:#3A3117; --silver:#B3BCC8; --silver-l:#2A3038; --bronze:#D9935A; --bronze-l:#3A2A1C;
+  --lock:#4A515D; --lock-l:#1D222A; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);font-weight:900;margin:0;text-wrap:balance;letter-spacing:.02em}
+h2{font-size:22px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.board{background:var(--board);color:var(--board-ink);border-radius:0 0 10px 10px;padding-block:22px 20px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.board-in{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.brand{font-family:var(--display);font-weight:900;font-size:30px;letter-spacing:.05em;line-height:1}
+.brand span{color:var(--sk)}
+.sub{font-family:var(--mono);font-size:13px;opacity:.75;margin-top:6px}
+.score{display:flex;gap:6px;flex-wrap:wrap}
+.score div{background:color-mix(in srgb,var(--board-ink) 10%,transparent);border-radius:6px;padding:8px 14px;min-width:76px;text-align:center}
+.score b{display:block;font-family:var(--mono);font-size:28px;line-height:1.1}
+.score span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--board-ink) 14%,transparent);overflow:hidden;margin-top:10px;max-width:420px}
+.bar i{display:block;height:100%;background:var(--hl)}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.card{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;position:relative}
+.medal{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:24px;
+  border:3px double currentColor;box-shadow:inset 0 0 0 3px var(--panel)}
+.t-gold .medal{color:var(--gold);background:var(--gold-l)} .t-silver .medal{color:var(--silver);background:var(--silver-l)} .t-bronze .medal{color:var(--bronze);background:var(--bronze-l)}
+.locked .medal{color:var(--lock);background:var(--lock-l);border-style:dashed;border-width:2px;font-family:var(--mono);font-size:22px}
+.body{min-width:0;flex:1}
+.name{font-family:var(--display);font-weight:900;font-size:16px;line-height:1.25}
+.rule{font-size:13.5px;margin-top:2px}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+.tier{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.t-gold .tier{color:var(--gold)} .t-silver .tier{color:var(--silver)} .t-bronze .tier{color:var(--bronze)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-family:var(--mono);font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.new{position:absolute;top:8px;right:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:var(--sk);color:#fff;border-radius:4px;padding:1px 6px}
+.locked{background:var(--panel2)}
+.locked .name{color:var(--muted)}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--muted);max-width:70ch}
+.progress{font-size:12.5px;margin-top:6px}
+.progress b{font-family:var(--mono);font-weight:600}
+</style>
+<header class="board">
+  <div class="board-in">
+    <div><div class="brand">JAPAN<span>ORAMA</span></div><div class="sub">Achievements · Jeff’s season</div><div class="bar" aria-hidden="true"><i id="barFill"></i></div></div>
+    <div class="score" id="score"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <div class="eyebrow">Earned</div>
+    <h2 id="earnedTitle">Achievements earned</h2>
+    <div class="grid" id="earned"></div>
+  </section>
+  <section>
+    <div class="head">
+      <div><div class="eyebrow">Still locked</div><h2 id="lockedTitle">Hidden achievements</h2></div>
+      <button class="btn" id="spoil" aria-pressed="false">Show what they are (spoilers)</button>
+    </div>
+    <p class="note" id="lockNote">Each one is hidden until you earn it. Press the button to see what they are and your best so far.</p>
+    <div class="grid" id="locked"></div>
+  </section>
+  <p class="note">Only Jeff earns achievements. They are worked out from every finished race in the season (the same data as the Season records), so an achievement can be earned again in a later race; the chips list each race it was earned in. “New” marks the ones earned in the latest race.</p>
+</main>
+<script>
+const ACH=/*ACH_DATA*/;
+const KANJI={Racing:'走',Difficulty:'難',Speed:'速',Regions:'地',Challenges:'挑',Cards:'札',Season:'季'};
+const TIER_ORDER={bronze:0,silver:1,gold:2};
+const GROUPS=['Racing','Difficulty','Speed','Regions','Challenges','Cards','Season'];
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const A=ACH.achievements, last=(ACH.races[ACH.races.length-1]||{}).race;
+const got=A.filter(a=>a.earned.length), lock=A.filter(a=>!a.earned.length);
+const byGroup=(x,y)=>GROUPS.indexOf(x.group)-GROUPS.indexOf(y.group)||TIER_ORDER[x.tier]-TIER_ORDER[y.tier];
+got.sort(byGroup);
+function card(a,reveal){
+  const tc='t-'+a.tier, T=a.tier[0].toUpperCase()+a.tier.slice(1);
+  if(a.earned.length){
+    const isNew=a.earned.some(e=>e.race===last);
+    const chips=a.earned.map(e=>'<span class="chip" title="'+esc(e.text)+'">'+esc(e.race)+'</span>').join('');
+    const first=a.earned[0];
+    return '<div class="card '+tc+'">'+(isNew?'<span class="new">New</span>':'')+'<div class="medal" aria-hidden="true">'+(KANJI[a.group]||'★')+'</div><div class="body">'
+      +'<div class="tier">'+T+' · '+esc(a.group)+'</div><div class="name">'+esc(a.name)+'</div><div class="rule">'+esc(a.rule)+'</div>'
+      +'<div class="meta">First in '+esc(first.race)+(first.text?': '+esc(first.text):'')+(a.earned.length>1?' · '+a.earned.length+' times':'')+'</div>'
+      +'<div class="chips">'+chips+'</div></div></div>';
+  }
+  if(!reveal)return '<div class="card locked '+tc+'"><div class="medal" aria-hidden="true">?</div><div class="body"><div class="tier">'+T+'</div><div class="name">Hidden achievement</div><div class="rule muted">Earn it to find out.</div></div></div>';
+  const b=a.best;
+  return '<div class="card locked '+tc+'"><div class="medal" aria-hidden="true">?</div><div class="body"><div class="tier">'+T+' · '+esc(a.group)+'</div><div class="name">'+esc(a.name)+'</div>'
+    +'<div class="rule">'+esc(a.rule)+'</div><div class="progress muted">Best so far: <b>'+(b&&b.text?esc(b.text):'nothing yet')+'</b>'+(b&&b.race&&b.text?' ('+esc(b.race)+')':'')+'</div></div></div>';
+}
+function render(reveal){
+  $('earned').innerHTML=got.length?got.map(a=>card(a,true)).join(''):'<p class="muted">None yet. Finish a race.</p>';
+  const L=lock.slice().sort(reveal?byGroup:(x,y)=>TIER_ORDER[x.tier]-TIER_ORDER[y.tier]);
+  $('locked').innerHTML=L.map(a=>card(a,reveal)).join('');
+  $('spoil').setAttribute('aria-pressed',reveal?'true':'false');
+  $('spoil').textContent=reveal?'Hide them again':'Show what they are (spoilers)';
+  $('lockNote').textContent=reveal?'Spoilers shown. Your best so far is from every race in the season.':'Each one is hidden until you earn it. Press the button to see what they are and your best so far.';
+}
+const cnt=t=>A.filter(a=>a.tier===t), gotT=t=>cnt(t).filter(a=>a.earned.length).length;
+$('score').innerHTML='<div><b>'+got.length+'/'+A.length+'</b><span>Earned</span></div>'+['gold','silver','bronze'].map(t=>'<div><b>'+gotT(t)+'/'+cnt(t).length+'</b><span>'+t+'</span></div>').join('');
+$('barFill').style.width=(100*got.length/A.length).toFixed(1)+'%';
+$('earnedTitle').textContent=got.length+' of '+A.length+' achievements earned';
+$('lockedTitle').textContent=lock.length?lock.length+' hidden achievement'+(lock.length===1?'':'s'):'All achievements earned';
+if(!lock.length)$('spoil').hidden=true;
+let reveal=false;$('spoil').onclick=()=>{reveal=!reveal;render(reveal)};
+render(false);
+</script>

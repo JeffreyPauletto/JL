@@ -119,7 +119,8 @@ def finish(race):
     att = os.path.join(STATS, 'att_%s.json' % race)
     if not os.path.exists(att):
         _hook(race, att)
-    return {'secs': round(time.time() - t0, 2), 'html': season_html()}
+    html = season_html()
+    return {'secs': round(time.time() - t0, 2), 'html': html, 'ach_new': ach_first(race)}
 
 
 def _hook(race, out_path):
@@ -174,13 +175,13 @@ def verify(race):
 
 def season_html():
     """stats/make.py without subprocesses: build_stats, compute, records in STATS, then the page."""
-    for s in ('build_stats.py', 'compute.py', 'records.py'):
+    for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
         shutil.copy(os.path.join(STATS_SRC, s), os.path.join(STATS, s))
     cwd = os.getcwd()
     os.chdir(STATS)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            for s in ('build_stats.py', 'compute.py', 'records.py'):
+            for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
                 runpy.run_path(s, run_name='__main__')
     finally:
         os.chdir(cwd)
@@ -190,7 +191,31 @@ def season_html():
             + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + ';\n' + open(os.path.join(P, 'script.js')).read()
             + '</script>\n')
     open(os.path.join(STATS, 'season.html'), 'w').write(html)
+    ach = json.load(open(os.path.join(STATS, 'achievements.json')))
+    open(os.path.join(STATS, 'achievements.html'), 'w').write(ach_page(ach, os.path.join(P, 'achievements.html')))
     return html
+
+
+def ach_page(ach, template):
+    """The Achievements page (19 Dec 2026): statspage/achievements.html with the data in place of its marker."""
+    t = open(template).read()
+    assert t.count('/*ACH_DATA*/') == 1
+    return t.replace('/*ACH_DATA*/', json.dumps(ach, ensure_ascii=False).replace('</', '<\\/'))
+
+
+def ach_cached():
+    p = os.path.join(STATS, 'achievements.html')
+    if not os.path.exists(p):
+        season_html()
+    return open(p).read()
+
+
+def ach_first(race):
+    """Names of the achievements first earned in this race (shown when the race is closed out)."""
+    p = os.path.join(STATS, 'achievements.json')
+    if not os.path.exists(p):
+        return []
+    return [a['name'] for a in json.load(open(p))['achievements'] if a['first'] == race]
 
 
 def results():

@@ -1,5 +1,5 @@
 // Japanorama offline: precache the whole app; Commons photos and fonts are kept as they are first shown.
-const V = 'jn-858358467399';
+const V = 'jn-803c7f3dbda6';
 const PRE = ["./bundle.json", "./icon-192.png", "./icon-512.png", "./index.html", "./manifest.webmanifest", "./photos.json", "./pyodide/cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl", "./pyodide/cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl", "./pyodide/openssl-1.1.1n.zip", "./pyodide/pycparser-2.22-py3-none-any.whl", "./pyodide/pyodide-lock.json", "./pyodide/pyodide.asm.js", "./pyodide/pyodide.asm.wasm", "./pyodide/pyodide.js", "./pyodide/python_stdlib.zip", "./pyodide/six-1.16.0-py2.py3-none-any.whl", "./worker.js", "./"];
 const PHOTOS = 'jn-photos', PHOTO_MAX = 400;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(PRE))); });

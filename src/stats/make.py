@@ -33,7 +33,7 @@ if len(sys.argv) > 1:
     out = run(['-I', 'hook.py', os.path.join(HERE, 'att_%s.json' % race)], os.path.join(b, 'engine'))
     print(race, 'hook:', out.strip().split('\n')[-1])
     shutil.rmtree(b)
-for s in ('build_stats.py', 'compute.py', 'records.py'):
+for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
     out = run([s], HERE)
 print(out.strip().split('\n')[-1][:200])
 data = json.load(open(os.path.join(HERE, 'page_data.json')))
@@ -41,4 +41,8 @@ P = os.path.join(ROOT, 'statspage')
 html = (open(os.path.join(P, 'head.html')).read() + open(os.path.join(P, 'body.html')).read() + '<script>\nconst DATA='
         + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + ';\n' + open(os.path.join(P, 'script.js')).read() + '</script>\n')
 open(os.path.join(P, 'season.html'), 'w').write(html)
+# Achievements page (19 Dec 2026): publish statspage/achievements_built.html to the Achievements artifact
+ach = json.load(open(os.path.join(HERE, 'achievements.json')))
+t = open(os.path.join(P, 'achievements.html')).read()
+open(os.path.join(P, 'achievements_built.html'), 'w').write(t.replace('/*ACH_DATA*/', json.dumps(ach, ensure_ascii=False).replace('</', '<\\/')))
 print('races', [r['race'] for r in data['races']], 'W/L/T', data['wl'], '->', os.path.join(P, 'season.html'))
