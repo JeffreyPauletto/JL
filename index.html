@@ -862,7 +862,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,version:'1.5 (ac60a582c70b)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,version:'1.6 (50db5108e1d3)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -970,7 +970,9 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
   on('apErrCopy',()=>{const t=APP.err.what+'\n'+APP.err.text+'\n(app '+APP.version+', race '+(APP.race||'-')+')';try{navigator.clipboard.writeText(t)}catch(e){}});
   on('apNew',()=>{if(running.length){APP.confirm='new';renderDrawer()}else newRace()});on('apNewYes',newRace);on('apNo',()=>{APP.confirm=null;renderDrawer()});
-  on('apSeason',openSeason);on('apAch',openAch);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(APP.update)APP.update.postMessage('skipWaiting')});
+  on('apSeason',openSeason);on('apAch',openAch);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(!APP.update)return;
+    // the browser holds the switch while the old version is still fetching: stop the photo download (it resumes after the reload)
+    if(APP.ph)APP.ph.stop=true;appBusy('Updating…');APP.update.postMessage('skipWaiting');setTimeout(()=>location.reload(),8000)});
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openRace(b.dataset.open);closeDrawer()});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{APP.confirm='del:'+b.dataset.del;renderDrawer()});
   el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r})}catch(e){appErr(e,'The race could not be deleted')}

@@ -80,6 +80,21 @@ def ride_paths(trail, routes, tr):
     return out
 
 
+def golden_trains(g):
+    """Each Curse of the Golden Carriage in force at the end: who played it on whom, and the train with its departures
+    ([time, station], last stop left out), for the achievement about it (28 Dec 2026)."""
+    out = []
+    for e in g.s['effects']:
+        if e['kind'] != 'golden':
+            continue
+        r, k, d = (int(x) for x in e['trip'])
+        R = g.D.routes[r]
+        base = d * 1440 + g.D.tt.tr(R, d)[k]
+        out.append({'by': e['by'], 'on': e['on'], 'name': R['name'],
+                    'stops': [[base + R['dep'][i], R['stops'][i]] for i in range(len(R['stops']) - 1)]})
+    return out
+
+
 def result_doc(g, meta, status=None):
     s = g.s
     teams = {}
@@ -93,6 +108,6 @@ def result_doc(g, meta, status=None):
                      'paths': ride_paths(P['trail'], g.D.routes, g.D.tt.tr)}
     return {'race': s['race'], 'rules': s['rules'], 'level': s['level'], 'status': status or 'finished',
             'result': s['result'], 'teams': teams, 'created': meta.get('created'), 'commit': meta.get('commit'),
-            'start': 480, 'end': s['now'], 'v': 3,
+            'start': 480, 'end': s['now'], 'v': 3, 'golden': golden_trains(g),
             # every public announcement (what the public doc showed, so picks stay out when hands were secret): the replay's news
             'news': g.public()['news']}

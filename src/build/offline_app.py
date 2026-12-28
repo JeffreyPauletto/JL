@@ -21,7 +21,7 @@ PYO = '/home/claude/pyo/node_modules/pyodide'
 PYO_FILES = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json',
              'cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl', 'cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
              'openssl-1.1.1n.zip', 'pycparser-2.22-py3-none-any.whl', 'six-1.16.0-py2.py3-none-any.whl']
-APP_VERSION = '1.5'
+APP_VERSION = '1.6'
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'pyodide'))
@@ -115,7 +115,7 @@ json.dump({'name': 'Japanorama', 'short_name': 'Japanorama', 'description': 'Rac
 open(os.path.join(OUT, 'worker.js'), 'w').write(r"""// Japanorama offline referee: Pyodide running engine/offline.py (which calls ref.py's own commands).
 importScripts('pyodide/pyodide.js');
 let py = null, off = null, ready = null;
-const RO = new Set(['docs', 'results', 'races', 'season_cached', 'ach_cached', 'profiles', 'next_race_id', 'export_results', 'bot_orders', 'phase', 'verify']);
+const RO = new Set(['docs', 'results', 'races', 'profiles', 'next_race_id', 'export_results', 'bot_orders', 'phase', 'verify']);
 function syncfs(populate) { return new Promise((res, rej) => py.FS.syncfs(populate, e => e ? rej(e) : res())); }
 async function init() {
   self.postMessage({ progress: 'Starting Python' });
@@ -324,7 +324,9 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
   on('apErrCopy',()=>{const t=APP.err.what+'\n'+APP.err.text+'\n(app '+APP.version+', race '+(APP.race||'-')+')';try{navigator.clipboard.writeText(t)}catch(e){}});
   on('apNew',()=>{if(running.length){APP.confirm='new';renderDrawer()}else newRace()});on('apNewYes',newRace);on('apNo',()=>{APP.confirm=null;renderDrawer()});
-  on('apSeason',openSeason);on('apAch',openAch);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(APP.update)APP.update.postMessage('skipWaiting')});
+  on('apSeason',openSeason);on('apAch',openAch);on('apPhotos',photosAll);on('apPhotosStop',()=>{if(APP.ph)APP.ph.stop=true});on('apExport',appExport);on('apUpdate',()=>{if(!APP.update)return;
+    // the browser holds the switch while the old version is still fetching: stop the photo download (it resumes after the reload)
+    if(APP.ph)APP.ph.stop=true;appBusy('Updating…');APP.update.postMessage('skipWaiting');setTimeout(()=>location.reload(),8000)});
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openRace(b.dataset.open);closeDrawer()});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{APP.confirm='del:'+b.dataset.del;renderDrawer()});
   el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r})}catch(e){appErr(e,'The race could not be deleted')}

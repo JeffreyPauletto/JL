@@ -33,6 +33,51 @@ def dur(m):
     m = int(round(m)); return '%dh %02dm' % (m // 60, m % 60) if m >= 60 else '%d min' % m
 
 
+def golden_block(x):
+    """Jeff's request of 28 Dec 2026: a Golden Carriage that ended on the bot (reversals followed) and really kept it off a
+    train in Hokkaido: the bot stood at one of that train's stations between the curse landing and the train leaving, and did
+    not leave on it. Returns (time, station) or None. Records from before the `golden` field (app 1.6) take the cursed train
+    to be the one Jeff left that station on next, since the card holds its player there until the train goes."""
+    t, c = x['teams']['jeff'], x['teams']['claude']
+    who = {t.get('name') or 'Jeff': 'jeff', c.get('name') or 'Claude bot': 'claude'}
+    G = 'Curse of the Golden Carriage'
+    landed = []                                        # [play time, landing time, victim] per card played
+    for n in x['news']:
+        for nm, pl in who.items():
+            if n['text'] == '%s played %s.' % (nm, G):
+                landed.append([n['t'], n['t'], 'claude' if pl == 'jeff' else 'jeff'])
+            elif landed and n['text'].startswith('%s reversed %s back onto ' % (nm, G)):
+                landed[-1][1:] = [n['t'], 'claude' if pl == 'jeff' else 'jeff']
+    rides = [p for _, _, p in c['paths']]
+    # where the bot stood: from each arrival to its next departure
+    stood = [(a[-1][0], b[0][0], a[-1][1]) for a, b in zip(rides, rides[1:])]
+    for i, (t0, t1, on) in enumerate(landed):
+        if on != 'claude':
+            continue
+        if 'golden' in x:
+            g = [e for e in x['golden'] if e['on'] == 'claude']
+            j = sum(1 for l in landed[:i] if l[2] == 'claude')
+            stops = g[j]['stops'] if j < len(g) else []
+        else:
+            nxt = next((p for _, _, p in t['paths'] if p[0][0] >= t0), None)
+            stops = [q for k, q in enumerate(nxt or []) if k == 0 or (k % 2 == 0 and k < len(nxt) - 1)]
+        for dep, st in stops:
+            if D.pref(st) != 1 or dep < t1:
+                continue
+            for a, b, s in stood:
+                if s == st and a <= dep and b >= t1 and not any(p[0] == [dep, st] and len(p) > 1 and p[-1][1] != st and
+                                                                _same(p, stops) for p in rides):
+                    return (dep, st)
+    return None
+
+
+def _same(p, stops):
+    """Does ride p follow the train whose departures are `stops`?"""
+    deps = {(q[0], q[1]) for q in stops}
+    mine = [tuple(q) for k, q in enumerate(p) if k == 0 or (k % 2 == 0 and k < len(p) - 1)]
+    return all(m in deps for m in mine)
+
+
 def ctx(x):
     """Everything the rules read about Jeff in one race."""
     t, c, s = x['teams']['jeff'], x['teams']['claude'], ST[x['race']]['teams']['jeff']
@@ -56,7 +101,7 @@ def ctx(x):
         'odds': max(([a['odds'], a] for a in att if a['done'] and a['odds']), key=lambda v: v[0], default=None),
         'dbl': len(dbl), 'curses': len(curses), 'sk': t['sk_min'], 'ferries': sum(1 for _, k, _ in t['paths'] if k == 'ferry'),
         'bestday': max(byday.items(), key=lambda kv: (kv[1], -kv[0])) if byday else (0, 0),
-        'hk_in': hk_in,
+        'hk_in': hk_in, 'golden': golden_block(x),
     }
 
 
@@ -105,6 +150,11 @@ def lean(c):
     if not c['win']:
         return (None, False, '')
     return (-c['n'], c['n'] <= 16, 'won with %d prefectures' % c['n'])
+
+
+def golden_win(c):
+    ok = c['win'] and c['golden'] is not None
+    return (1 if ok else None, ok, 'kept the bot off the %s at %s' % (ft(c['golden'][0]), D.sname(c['golden'][1])) if ok else '')
 
 
 def honest(c):
@@ -165,6 +215,8 @@ A = [
     ('collector', 'Collector', 'gold', 'Regions', 'Unlock 24 or more prefectures in one race.',
      lambda c: (c['n'], c['n'] >= 24, '%d prefectures' % c['n'])),
     ('lean', 'Lean Machine', 'silver', 'Regions', 'Win having unlocked 16 prefectures or fewer.', lean),
+    ('fifteen', 'Bare Minimum', 'gold', 'Regions', 'Win having unlocked only 15 prefectures, the fewest that reach Wakkanai.',
+     lambda c: (-c['n'] if c['win'] else None, c['win'] and c['n'] <= 15, 'won with %d prefectures' % c['n'])),
     ('flawless', 'Flawless', 'gold', 'Challenges', 'Finish a race without failing a single challenge attempt.',
      lambda c: (-c['fails'] if c['fin'] else None, c['fin'] is not None and c['fails'] == 0, '%d failed' % c['fails'])),
     ('first', 'First Try', 'silver', 'Challenges', 'Complete 15 challenges on the first try in one race.',
@@ -175,6 +227,8 @@ A = [
      lambda c: (c['dbl'], c['dbl'] >= 1, '%d train%s with two cards' % (c['dbl'], '' if c['dbl'] == 1 else 's'))),
     ('hex', 'Hexmaster', 'silver', 'Cards', 'Play 7 curses in one race.',
      lambda c: (c['curses'], c['curses'] >= 7, '%d curses' % c['curses'])),
+    ('golden', 'Left on the Platform', 'gold', 'Cards',
+     'Win after your Golden Carriage kept the bot off a train it could have boarded in Hokkaido.', golden_win),
     ('slow', 'Slow Train', 'gold', 'Cards', 'Win without riding a Shinkansen.', slow),
     ('sea', 'Sea Legs', 'bronze', 'Cards', 'Take 3 ferries in one race.',
      lambda c: (c['ferries'], c['ferries'] >= 3, '%d ferr%s' % (c['ferries'], 'y' if c['ferries'] == 1 else 'ies'))),

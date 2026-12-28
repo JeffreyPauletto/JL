@@ -242,11 +242,29 @@ def ach_page(ach, template):
     return t.replace('/*ACH_DATA*/', json.dumps(ach, ensure_ascii=False).replace('</', '<\\/'))
 
 
-def ach_cached():
-    p = os.path.join(STATS, 'achievements.html')
-    if not os.path.exists(p):
+def _stamp():
+    """What the two season pages were built from: the scripts and page parts of this app version, and the races in the
+    season. After an app update the kept pages are rebuilt (28 Dec 2026: new achievements did not show until the next race)."""
+    import hashlib
+    h = hashlib.sha256()
+    for d in (STATS_SRC, PAGE_SRC):
+        for f in sorted(glob.glob(os.path.join(d, '*.*'))):
+            h.update(os.path.basename(f).encode() + open(f, 'rb').read())
+    h.update('|'.join(sorted(os.path.basename(f) for f in glob.glob(os.path.join(STATS, 'db', 'results', '*.json')))).encode())
+    return h.hexdigest()
+
+
+def _cached(name):
+    p, b = os.path.join(STATS, name), os.path.join(STATS, 'built.txt')
+    st = _stamp()
+    if not os.path.exists(p) or not os.path.exists(b) or open(b).read() != st:
         season_html()
+        open(b, 'w').write(st)
     return open(p).read()
+
+
+def ach_cached():
+    return _cached('achievements.html')
 
 
 def ach_first(race):
@@ -623,8 +641,7 @@ def import_results(doc):
 
 
 def season_cached():
-    p = os.path.join(STATS, 'season.html')
-    return open(p).read() if os.path.exists(p) else season_html()
+    return _cached('season.html')
 
 
 def delete_race(race):
