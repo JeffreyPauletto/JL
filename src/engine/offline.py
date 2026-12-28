@@ -493,15 +493,33 @@ def _ensure_engine(race):
                        'not continue here. Start a new race.')
     want = m.get('engine_now', m['engine_sha'])
     if ref.engine_sha() != want:
+        note, sets = 'The app was updated; the new rules engine replays this race identically, so it takes over from here.', []
+        if not st['game'].get('rev_back'):
+            # rules 24 (28 Dec 2026, Jeff's report): switched on for races already in progress too
+            sets = ['--set', 'rev_back=true', '--set', 'golden_wait=true']
+            note += (' From now on a reversed curse can be reversed again, and the Curse of the Golden Carriage also stops '
+                     'a team already waiting for that train.')
         try:
-            return _ref('rules', '--race', race, '--note', 'The app was updated; the new rules engine replays this '
-                        'race identically, so it takes over from here.')
+            return _ref('rules', '--race', race, '--note', note, *sets)
         except RefError as e:
             raise RefError('The app was updated, and the new rules engine would change what already happened in this '
                            'race, so it can not take over. ' + str(e))
 
 
 _join, _orders, _rekey = join, orders, rekey
+
+
+def open_race(race):
+    """The documents of a race being opened. After an app update a race in progress moves to the new engine here, not only
+    at the next orders, because a rules change can alter the decision in front of the player (rules 24)."""
+    if phase(race) == 'running':
+        try:
+            if _ensure_engine(race) is not None:
+                _ref('export', '--race', race)
+                _prune(race)
+        except RefError:
+            pass                    # said when orders are sent
+    return docs(race)
 
 
 def join(race, doc):            # noqa: F811

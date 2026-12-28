@@ -18,7 +18,7 @@ import os
 
 from router import Timetable, seg_ok, ride_ok, DAY, DAY0, is_we
 
-RULES_VERSION = 'jn-rules-23'      # what `ref.py new` starts; each race replays under its own committed version
+RULES_VERSION = 'jn-rules-24'      # what `ref.py new` starts; each race replays under its own committed version
 PLAYERS = ('claude', 'jeff')
 NAMES = {'claude': 'Claude bot', 'jeff': 'Jeff'}
 LEVELS = ('easy', 'medium', 'hard', 'hard_sk60')   # hard_sk60 (rules 22, 16 Dec 2026): Hard with a Shinkansen 60 card at the start
@@ -375,6 +375,9 @@ class Game:
                 s['wait_opp'] = True         # rules 10 (18 Nov 2026): a wait may end early when the opponent unlocks a prefecture
             if D.patch:
                 s['chal_patch'] = D.patch
+            if ver >= 24:
+                s['rev_back'] = True         # rules 24 (28 Dec 2026): a reversed curse may be reversed again, as in the show
+                s['golden_wait'] = True      # rules 24: Golden Carriage also stops a team already waiting to board that train
             if ver >= 21:
                 s['bot_stagegoal'] = True    # rules 21 (30 Nov 2026): the bot waits for tomorrow's first train to Wakkanai instead of riding back
             if ver >= 20:
@@ -621,6 +624,8 @@ class Game:
             new = [c for c in (s.get('chal_extra') or {}) if c not in seen]
             s['cdeck'] = sorted(s['cdeck'] + new, key=lambda c: self.R.u('deck2|' + c))
             s['deck2_in'] = True
+        if self.s.get('rev_back'):
+            self.golden_again()
         if self.s.get('stuck_draw'):
             for pl in list(self.s['awaiting']):
                 if self.P(pl)['need'] == 'plan':
@@ -1713,10 +1718,11 @@ class Game:
                 victim = pd['victim']
                 VP = self.P(victim)
                 cards = [c for c in VP['hand'] if self.D.ctype(c)['id'] == 'reverse']
-                if cards and not pd.get('asked') and not pd.get('reversed'):
+                if cards and not pd.get('asked') and (not pd.get('reversed') or s.get('rev_back')):
                     pd['asked'] = True
                     self.ask_respond(victim, pd['t'], {'kind': 'curse', 'curse': pd, 'cards': cards},
-                                     '%s played %s on you: reverse it?' % (self.tag(pd['by']), self.D.cname(pd['card'])))
+                                     ('%s reversed %s back onto you: reverse it again?' if pd.get('reversed') else
+                                      '%s played %s on you: reverse it?') % (self.tag(pd['by']), self.D.cname(pd['card'])))
                     continue
                 self.apply_curse(pd, pd['t'])
                 continue
@@ -1734,6 +1740,70 @@ class Game:
         P['orders'] = None
         if pl not in self.s['awaiting']:
             self.s['awaiting'].append(pl)
+
+    def reverses(self, pl):
+        """The Curse Reverse cards in pl's hand."""
+        return [c for c in self.P(pl)['hand'] if self.D.ctype(c)['id'] == 'reverse']
+
+    def golden_again(self):
+        """Rule rev_back switched on mid-race (28 Dec 2026, Jeff's report): a Golden Carriage that was reversed onto a team
+        holding a Curse Reverse, whose train has not left that team's station yet, is put to it once: reverse it again?"""
+        s, D = self.s, self.D
+        for e in [e for e in s['effects'] if e['kind'] == 'golden']:
+            pl, by = e['on'], e['by']
+            P = self.P(pl)
+            key = '%s|%s' % (pl, '-'.join(str(x) for x in e['trip']))
+            cards = self.reverses(pl)
+            if key in s.get('golden_asked', []) or pl not in s['awaiting'] or P['need'] != 'plan' or not cards:
+                continue
+            txt = '%s reversed %s back onto %s.' % (self.tag(by), D.ctypes['golden']['name'], self.tag(pl))
+            if not any(n.get('text') == txt for n in s['public']):
+                continue
+            rid, k, d = e['trip']
+            r = D.routes[rid]
+            if P['at'] not in r['stops'][:-1]:
+                continue
+            t = P['decision_t']
+            if d * DAY + D.tt.tr(r, d)[k] + r['dep'][r['stops'].index(P['at'])] < t:
+                continue
+            card = next((c for c in s['pdisc'] + s['pdeck'] if D.ctype(c)['id'] == 'golden'), None)
+            if card is None:
+                continue
+            s.setdefault('golden_asked', []).append(key)
+            s['effects'].remove(e)
+            pd = {'kind': 'curse', 'by': by, 'victim': pl, 'card': card, 'type': 'golden', 't': t, 'pref': None,
+                  'trip': list(e['trip']), 'steal': None, 'reversed': True, 'asked': True}
+            self.ask_respond(pl, t, {'kind': 'curse', 'curse': pd, 'cards': cards},
+                             '%s reversed %s back onto you: reverse it again?' % (self.tag(by), D.cname(card)))
+
+    def off_platform(self, pl, t, trip):
+        """Rule golden_wait (28 Dec 2026): pl was waiting to board this very train, so it has to plan again. Cards the ride
+        carried come back; a Shinkansen pass that would have started on it is unstarted again."""
+        P = self.P(pl)
+        a = P['act']
+        # while pl owes a response, its ride is kept in the response record
+        rs = P.get('respond')
+        if rs and rs['prev_mode'] == 'ride':
+            a = rs['prev_act']
+        elif P['mode'] != 'ride':
+            return
+        if not a or a.get('op') != 'ride' or [a['r'], a['k'], a['d']] != [int(x) for x in trip] or a['dep'] < t:
+            return
+        for u in a.get('unlocks') or ([a['unlock']] if a.get('unlock') else []):
+            if u['card'] in self.s['pdisc']:
+                self.s['pdisc'].remove(u['card'])
+                P['hand'].append(u['card'])
+        if P['pass'] and P['pass'].get('t0') == a['dep']:
+            P['pass'] = dict(P['pass'], t0=None)
+        msg = 'You cannot board that train (Curse of the Golden Carriage).'
+        P['plan'] = []
+        self.tox_start(pl, t)
+        if rs:
+            rs['prev_mode'], rs['prev_act'] = 'await', None
+            P['reason_before'] = msg
+            P['tok'] += 1
+        else:
+            self.brk(pl, t, msg)
 
     def do_respond(self, pl, t, o):
         P = self.P(pl)
@@ -1772,7 +1842,15 @@ class Game:
                 self.s['pdisc'].append(card)
                 self.announce(t, 'curse', '%s reversed %s back onto %s.' % (self.tag(pl), self.D.cname(pd['card']), self.tag(pd['by'])))
                 pd = dict(pd, by=pd['victim'], victim=pd['by'], reversed=True)
-            self.apply_curse(pd, t)
+                if self.s.get('rev_back') and self.reverses(pd['victim']):
+                    # rules 24: the team it now hits may reverse it again (flush_pending asks it)
+                    pd.pop('asked', None)
+                    self.s['pending'].insert(0, dict(pd, t=t))
+                    pd = None
+            if pd is not None:
+                P['respond'] = rs          # off_platform (rules 24) may take this team off the ride kept in rs
+                self.apply_curse(pd, t)
+                P['respond'] = None
         self.resume_after_decision(pl, t, rs)
 
     def resume_after_decision(self, pl, t, rs):
@@ -1782,7 +1860,7 @@ class Game:
         if P['mode'] == 'await':
             # it was mid-decision before (e.g. owed a plan): ask again
             P['mode'] = 'idle'
-            self.decide(pl, t, P.get('reason_before') or 'Your move', keep_plan=True)
+            self.decide(pl, t, P.pop('reason_before', None) or 'Your move', keep_plan=True)
         elif P['mode'] == 'idle':
             if self.night_now(t):
                 self.go_night(pl, t)
@@ -1949,6 +2027,8 @@ class Game:
             return
         if ty == 'golden':
             self.s['effects'].append({'kind': 'golden', 'by': by, 'on': victim, 'trip': list(pd['trip'][:3])})
+            if self.s.get('golden_wait'):
+                self.off_platform(victim, t, pd['trip'][:3])
         elif ty in ('toxic', 'german', 'funnel', 'clingy'):
             self.s['effects'].append({'kind': ty, 'by': by, 'on': victim, 'pref': int(pd['pref']), 't': t})
             if ty == 'toxic':
@@ -2256,6 +2336,8 @@ class Game:
             d['clingy_leave'] = True         # Clingy Lover ends once the other team's ride leaves (likewise only when on)
         if s.get('weave'):
             d['weave'] = True                # the ride-level prefecture rule (likewise only when on)
+        if s.get('rev_back'):
+            d['rev_back'] = True             # a reversed curse may be reversed again (likewise only when on)
         if s.get('deck3'):
             d['deck3'] = True                # doubled decks: 120 cards, 180 challenges, 16 Anywhere (likewise only when on)
         if s.get('deck2'):

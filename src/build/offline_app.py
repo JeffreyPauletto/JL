@@ -21,7 +21,7 @@ PYO = '/home/claude/pyo/node_modules/pyodide'
 PYO_FILES = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json',
              'cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl', 'cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
              'openssl-1.1.1n.zip', 'pycparser-2.22-py3-none-any.whl', 'six-1.16.0-py2.py3-none-any.whl']
-APP_VERSION = '1.4'
+APP_VERSION = '1.5'
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'pyodide'))
@@ -172,6 +172,12 @@ def rep(old, new, cnt=1):
 rep('<title>Japanorama Race</title>', '<title>Japanorama</title>\n<link rel="manifest" href="manifest.webmanifest">'
     '<meta name="theme-color" content="#181f38"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">')
 
+# rules 24 (28 Dec 2026): a reversed curse may be reversed again; Golden Carriage reaches a team waiting for that train
+rep('''h='<p class="small">The bot played <b>'+esc(cname(pd.card))+'</b> on you'+''',
+    '''h='<p class="small">The bot '+(pd.reversed?'reversed':'played')+' <b>'+esc(cname(pd.card))+'</b> '+(pd.reversed?'back onto you':'on you')+''')
+rep('Curse Reverse sends one back.\'+', 'Curse Reverse sends one back.\'+(S.pub&&S.pub.rev_back?\' The other team may reverse it again with a Curse Reverse of its own. The Golden Carriage also stops a team already waiting for that train.\':\'\')+')
+rep('"RULES":"jn-rules-23"', '"RULES":"jn-rules-24"')
+
 APP_CSS = r"""
 /* offline app shell (19 Dec 2026) */
 .appbtn{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
@@ -278,7 +284,7 @@ function bindProf(){const pr=$('apProf'),se=$('apSeas');
   if(no)no.onclick=()=>{APP.adding=null;APP.addErr=null;APP.addVal='';APP.addForce=true;renderDrawer()}}
 async function openRace(race){APP.race=race;lsSet('jljn-app-race',race||'');
   if(race){try{APP.orders[race]=JSON.parse(lsGet('jljn-orders-'+race)||'null')}catch(e){APP.orders[race]=null}
-    APP.docs=await wcall('docs',{race});
+    APP.docs=await wcall('open_race',{race});
     const p=APP.docs.public;if(p&&p.phase==='finished'&&!(APP.races.find(x=>x.race===race)||{}).finished_out)setTimeout(()=>closeOut(race).then(refreshRaces),0)}
   else APP.docs=null;
   ldbFireRace();renderAll();renderDrawer()}
