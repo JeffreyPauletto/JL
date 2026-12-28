@@ -1,0 +1,64 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- stamp frames: the shape, like the ink, says where a challenge can be done -->
+  <symbol id="fr-any" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" stroke-width="2.6"/><circle cx="32" cy="32" r="25.6" stroke-width="1.1"/></symbol>
+  <symbol id="fr-slot" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" stroke-width="2.6" stroke-dasharray="6.6 3.65"/><circle cx="32" cy="32" r="25.6" stroke-width="1.1"/></symbol>
+  <symbol id="fr-urban" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="13" stroke-width="2.6"/><rect x="7.3" y="7.3" width="49.4" height="49.4" rx="9.5" stroke-width="1.1"/></symbol>
+  <symbol id="fr-rural" viewBox="0 0 64 64"><path d="M32 1.8 58.2 16.900v30.200L32 62.2 5.8 47.100V16.900Z" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 7.2 53.5 19.600v24.800L32 56.8 10.5 44.400V19.600Z" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+  <symbol id="fr-coastal" viewBox="0 0 64 64"><path stroke-width="2.5" stroke-linejoin="round" d="M32.0 1.3L33.5 1.8L34.8 3.1L36.1 4.5L37.3 5.2L38.8 5.0L40.4 4.2L42.2 3.6L43.7 3.6L44.9 4.7L45.7 6.4L46.3 8.2L47.2 9.3L48.6 9.7L50.4 9.6L52.3 9.6L53.7 10.3L54.4 11.7L54.4 13.6L54.3 15.4L54.7 16.8L55.8 17.7L57.6 18.3L59.3 19.1L60.4 20.3L60.4 21.8L59.8 23.6L59.0 25.2L58.8 26.7L59.5 27.9L60.9 29.2L62.2 30.5L62.7 32.0L62.2 33.5L60.9 34.8L59.5 36.1L58.8 37.3L59.0 38.8L59.8 40.4L60.4 42.2L60.4 43.7L59.3 44.9L57.6 45.7L55.8 46.3L54.7 47.2L54.3 48.6L54.4 50.4L54.4 52.3L53.7 53.7L52.3 54.4L50.4 54.4L48.6 54.3L47.2 54.7L46.3 55.8L45.7 57.6L44.9 59.3L43.7 60.4L42.2 60.4L40.4 59.8L38.8 59.0L37.3 58.8L36.1 59.5L34.8 60.9L33.5 62.2L32.0 62.7L30.5 62.2L29.2 60.9L27.9 59.5L26.7 58.8L25.2 59.0L23.6 59.8L21.8 60.4L20.3 60.4L19.1 59.3L18.3 57.6L17.7 55.8L16.8 54.7L15.4 54.3L13.6 54.4L11.7 54.4L10.3 53.7L9.6 52.3L9.6 50.4L9.7 48.6L9.3 47.2L8.2 46.3L6.4 45.7L4.7 44.9L3.6 43.7L3.6 42.2L4.2 40.4L5.0 38.8L5.2 37.3L4.5 36.1L3.1 34.8L1.8 33.5L1.3 32.0L1.8 30.5L3.1 29.2L4.5 27.9L5.2 26.7L5.0 25.2L4.2 23.6L3.6 21.8L3.6 20.3L4.7 19.1L6.4 18.3L8.2 17.7L9.3 16.8L9.7 15.4L9.6 13.6L9.6 11.7L10.3 10.3L11.7 9.6L13.6 9.6L15.4 9.7L16.8 9.3L17.7 8.2L18.3 6.4L19.1 4.7L20.3 3.6L21.8 3.6L23.6 4.2L25.2 5.0L26.7 5.2L27.9 4.5L29.2 3.1L30.5 1.8Z"/><circle cx="32" cy="32" r="24.6" stroke-width="1.1"/></symbol>
+  <symbol id="fr-sites" viewBox="0 0 64 64"><path d="M20.3 3.200h23.400l17.1 17.100v23.400L43.7 60.800H20.300L3.2 43.700V20.300Z" stroke-width="2.6" stroke-linejoin="round"/><path d="M22.2 7.700h19.600l14.5 14.500v19.600L41.8 56.300H22.200L7.7 41.800V22.200Z" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+  <symbol id="fr-sk" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29.4" stroke-width="4.2"/><circle cx="32" cy="32" r="24.2" stroke-width="1.1"/></symbol>
+</defs></svg>
+
+<div class="appbusy" id="appBusy" hidden role="status"><span class="spin"></span><span id="appBusyTxt"></span></div>
+<div class="appdrawer" id="appDrawer" hidden><div class="panel" id="appPanel"></div></div>
+<div class="apseason" id="appSeason" hidden><div class="bar"><b class="disp" id="appSeasonTitle">Season records</b><button class="btn sm" id="appSeasonClose">Close</button></div><iframe id="appSeasonFrame" title="Season records"></iframe></div>
+<div class="lightbox" id="photoBox" hidden role="dialog" aria-modal="true" aria-label="Station photo"></div>
+
+<header class="top">
+  <div class="brandrow">
+    <div class="brand"><span class="brand-mark">JAPAN<span>ORAMA</span></span><span class="brand-sub" id="raceId"></span></div>
+    <button class="appbtn" id="appMenuBtn" aria-haspopup="dialog">Races</button>
+  </div>
+  <div class="board" id="stats" aria-label="Where the race stands"></div>
+</header>
+
+<main class="stage">
+  <section class="mapcol" id="mapCol" aria-label="Map">
+    <div class="map" id="map">
+      <svg id="mapSvg" viewBox="0 0 1000 1000" role="img" aria-label="Map of Japan with the rail network"></svg>
+      <div class="mapctl">
+        <span class="zoomers"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button></span>
+        <button id="zMe">You</button><button id="zBot">Bot</button><button id="zAll">Japan</button><button id="zKey" aria-expanded="false" aria-controls="mapKey">Key</button>
+      </div>
+      <div class="mapkey" id="mapKey" hidden>
+        <div class="spread"><b class="disp">Map key</b><button class="xbtn" id="mapKeyX" aria-label="Close the map key">✕</button></div>
+        <ul>
+          <li><i class="sw" style="background:var(--youl)"></i>You unlocked it</li>
+          <li><i class="sw" style="background:var(--botl)"></i>The bot unlocked it</li>
+          <li><i class="sw" style="background:var(--both)"></i>Both did</li>
+          <li><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--bord)" stroke-width="1.5" stroke-dasharray="5 3"/></svg>Prefecture border</li>
+          <li><i class="swl" style="background:var(--rail)"></i>Rail line</li>
+          <li><i class="swl" style="background:var(--sk)"></i>Shinkansen (needs a card)</li>
+          <li><svg width="22" height="16" aria-hidden="true"><circle cx="11" cy="8" r="6" fill="var(--land)" stroke="var(--sk)" stroke-width="2.4"/><circle cx="11" cy="8" r="2.2" fill="var(--sk)"/></svg>Shinkansen stop</li>
+          <li><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--ferry)" stroke-width="2.5" stroke-dasharray="5 4"/></svg>Ferry</li>
+          <li><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--plan)" stroke-width="4" stroke-dasharray="8 4"/></svg>Your plan</li>
+          <li><svg width="22" height="6" aria-hidden="true"><line x1="2" y1="3" x2="21" y2="3" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.01 6.5"/></svg>Route planner</li>
+          <li><svg width="22" height="16" aria-hidden="true"><circle cx="11" cy="8" r="5" fill="none" stroke="var(--hit)" stroke-width="2"/></svg>Where the shown challenge works</li>
+        </ul>
+        <p>Tap a station to see its trains.</p>
+      </div>
+      <div class="mapnote" id="mapNote" hidden></div>
+    </div>
+    <div class="maphandle" id="mapHandle" role="separator" aria-orientation="horizontal" aria-label="Map height" tabindex="0"><i></i></div>
+  </section>
+
+  <section class="desk" id="desk" aria-label="Your desk">
+    <div class="panel replay" id="replayBox" hidden></div>
+    <div class="panel hot" id="decide"></div>
+    <div class="panel" id="planPanel" hidden></div>
+    <div class="panel tool" id="toolPanel" hidden><div class="tabs" id="toolTabs" role="tablist" aria-label="Add to your plan"></div><div id="addBody"></div><div id="routePanel" hidden></div></div>
+    <div class="panel" id="sidePanel"></div>
+  </section>
+</main>
+<div class="tray" id="tray" hidden></div>
+<nav class="tabbar" id="tabbar" aria-label="Plan tools" hidden></nav>

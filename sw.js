@@ -1,6 +1,6 @@
-// Japanorama offline: precache the whole app; Commons photos and fonts are kept as they are first shown.
-const V = 'jn-9c2ea7bd6463';
-const PRE = ["./bundle.json", "./icon-192.png", "./icon-512.png", "./index.html", "./manifest.webmanifest", "./photos.json", "./pyodide/cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl", "./pyodide/cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl", "./pyodide/openssl-1.1.1n.zip", "./pyodide/pycparser-2.22-py3-none-any.whl", "./pyodide/pyodide-lock.json", "./pyodide/pyodide.asm.js", "./pyodide/pyodide.asm.wasm", "./pyodide/pyodide.js", "./pyodide/python_stdlib.zip", "./pyodide/six-1.16.0-py2.py3-none-any.whl", "./worker.js", "./"];
+// Japanorama offline: precache the whole app; Commons photos are kept as they are first shown.
+const V = 'jn-102f2bf49b80';
+const PRE = ["./bundle.json", "./fonts/OFL-instrument.txt", "./fonts/OFL-notoemoji.txt", "./fonts/OFL-plex.txt", "./fonts/OFL-zen.txt", "./fonts/instrument-var.woff2", "./fonts/jn-icons.woff2", "./fonts/plexmono-400.woff2", "./fonts/plexmono-500.woff2", "./fonts/plexmono-600.woff2", "./fonts/zen-700.woff2", "./fonts/zen-900.woff2", "./icon-192.png", "./icon-512.png", "./index.html", "./manifest.webmanifest", "./photos.json", "./pyodide/cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl", "./pyodide/cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl", "./pyodide/openssl-1.1.1n.zip", "./pyodide/pycparser-2.22-py3-none-any.whl", "./pyodide/pyodide-lock.json", "./pyodide/pyodide.asm.js", "./pyodide/pyodide.asm.wasm", "./pyodide/pyodide.js", "./pyodide/python_stdlib.zip", "./pyodide/six-1.16.0-py2.py3-none-any.whl", "./worker.js", "./"];
 const PHOTOS = 'jn-photos', PHOTO_MAX = 400;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(PRE))); });
 self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(keep(e.request, false));
   } else if (u.origin === location.origin) {
     e.respondWith(caches.open(V).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
-  } else if (/(^|\.)wikimedia\.org$|fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) {
+  } else if (/(^|\.)wikimedia\.org$/.test(u.hostname)) {
     e.respondWith(keep(e.request, true));
   }
 });
