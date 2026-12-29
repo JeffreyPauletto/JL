@@ -27,7 +27,7 @@ function inkOf(c){return c.slot==='any'?'slot':c.where.kind}
 const FRAME={any:'any',slot:'slot',urban:'urban',rural:'rural',coastal:'coastal',ferry:'coastal',sites:'sites',sk:'sk'};
 function stampHtml(cid){const c=CH[cid],h=idHash(cid);
   return '<span class="stamp" style="--rot:'+((h%17)-8)+'deg;--wx:-'+(h%67)+'px;--wy:-'+((h>>4)%67)+'px"><svg aria-hidden="true"><use href="#fr-'+FRAME[inkOf(c)]+'"/></svg>'+ico(ICONS.chal[cid]||ICONS.ui.chal)+'</span>'}
-function placeTxt(c){const wh=c.where;if(c.slot==='any')return 'Anywhere';
+function placeTxt(c,cid){const wh=c.where;if(c.slot==='any')return 'Anywhere';if(cid&&lvPlace(cid))return cap1(lvPlace(cid))+' nearby';
   if(wh.kind==='sites'){const n=new Set(wh.sites.map(x=>x[0]+'|'+x[4])).size;return c.retry==='office'?n+' dam card offices':c.retry==='game'?n+' ballparks':n===1?wh.sites[0][0]:n+' named places'}
   return {any:'Any station',urban:'Towns and cities',rural:'Countryside',coastal:'By the coast',sk:'Shinkansen stations',ferry:'Off a ferry'}[wh.kind]||''}
 // where the plan leaves you: the station, the prefectures unlocked by then, the hand
@@ -52,7 +52,7 @@ function footHtml(st){return st?'<span class="jc-foot st-'+st.k+'"><span>'+esc(s
 function chalFace(cid,o){const c=CH[cid],t=o.tag||'button';
   return '<'+t+' class="jc ink-'+inkOf(c)+(o.on?' on':'')+(o.cls?' '+o.cls:'')+'"'+(o.attrs?' '+o.attrs:'')+'>'+(o.pre||'')+
     '<span class="jc-top"><span class="jc-rew"><b>'+c.reward+'</b><small>'+(c.reward===1?'card':'cards')+'</small></span>'+stampHtml(cid)+'</span>'+
-    '<span class="jc-name">'+esc(c.name)+'</span><span class="jc-kind">'+esc(placeTxt(c))+'</span><span class="jc-txt">'+esc(c.text)+'</span>'+footHtml(o.st)+(o.mark||'')+'</'+t+'>'}
+    '<span class="jc-name">'+esc(c.name)+'</span><span class="jc-kind">'+esc(placeTxt(c,cid))+'</span><span class="jc-txt">'+esc(c.text)+'</span>'+footHtml(o.st)+(o.mark||'')+'</'+t+'>'}
 const KINDTXT={sk:'Shinkansen',unlock:'Unlock',util:'Utility',curse:'Curse'};
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // the prefectures a power-up works in (Unlock: which it can unlock; Shinkansen: where you may board), null if any or none

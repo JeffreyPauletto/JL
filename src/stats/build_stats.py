@@ -36,11 +36,16 @@ for r in RACES:
         x['end'] = a[1]; x['done'] = a[3]
         x['mins'] = a[1] - a[0]
         rr = x['res']
-        x['cut'] = rr is not None and (a[1] < rr['end']) and not a[3]
+        lv = x.get('lv')            # rules 25: an attempt that unfolded brings its own odds
+        x['cut'] = x['cut'] if lv else rr is not None and (a[1] < rr['end']) and not a[3]
         p = x['p']; ret = x['retry']
         x['n'] = rr['n'] if rr else 0
         lucky = unlucky = None
-        if rr and not x['cut'] and ret not in ('garden', 'once_here') and 0 < p < 1:
+        if lv:
+            if not x['cut'] and lv['lt'] is not None:
+                if rr['ok'] and lv['lt'] < lv['ut']: lucky = lv['lt']
+                elif lv['ut'] < 1: unlucky = lv['ut']
+        elif rr and not x['cut'] and ret not in ('garden', 'once_here') and 0 < p < 1:
             n = rr['n']
             single = ret in ('sunset', 'game', 'office', 'once', 'new_station')
             if single or n <= 0:
@@ -56,7 +61,7 @@ for r in RACES:
                     unlucky = (1 - p) ** n
         x['luck'] = (math.log10(1 / lucky) if lucky else (-math.log10(1 / unlucky) if unlucky else 0.0))
         x['odds'] = (1 / lucky if lucky else (1 / unlucky if unlucky else None))
-        x['exp_n'] = (1 / p) if (0 < p < 1 and ret not in ('sunset', 'game', 'office', 'once', 'new_station', 'garden', 'once_here')) else None
+        x['exp_n'] = lv['exp'] if lv else (1 / p) if (0 < p < 1 and ret not in ('sunset', 'game', 'office', 'once', 'new_station', 'garden', 'once_here')) else None
         out['attempts'].append(x)
     out['races'].append(res)
 json.dump(out, open('season_raw.json', 'w'))

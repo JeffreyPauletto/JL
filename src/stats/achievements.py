@@ -93,11 +93,11 @@ def ctx(x):
     byday = collections.Counter(u[0] // DAY for u in unl)
     hk_in = s.get('hk_in')
     return {
-        'race': x['race'], 'level': x['level'], 'winner': x['result']['winner'],
+        'race': x['race'], 'level': x['level'], 'winner': x['result']['winner'], 'live': int(str(x.get('rules') or '0').rsplit('-', 1)[-1] or 0) >= 25,
         'fin': t['finished'], 'cfin': c['finished'], 'win': x['result']['winner'] == 'jeff', 'tie': x['result']['winner'] == 'tie',
         'n': len(un), 'un': un, 'how': collections.Counter(u[2] for u in unl),
         'jhk': jhk, 'chk': chk, 'fails': sum(1 for a in att if not a['done'] and not a['cut']),
-        'first': sum(1 for a in att if a['done'] and a['n'] == 1),
+        'first': sum(1 for a in att if a['done'] and (a['lv']['miss'] == 0 if a.get('lv') else a['n'] == 1)),   # rules 25: without a miss
         'odds': max(([a['odds'], a] for a in att if a['done'] and a['odds']), key=lambda v: v[0], default=None),
         'dbl': len(dbl), 'curses': len(curses), 'sk': t['sk_min'], 'ferries': sum(1 for _, k, _ in t['paths'] if k == 'ferry'),
         'bestday': max(byday.items(), key=lambda kv: (kv[1], -kv[0])) if byday else (0, 0),
@@ -219,8 +219,8 @@ A = [
      lambda c: (-c['n'] if c['win'] else None, c['win'] and c['n'] <= 15, 'won with %d prefectures' % c['n'])),
     ('flawless', 'Flawless', 'gold', 'Challenges', 'Finish a race without failing a single challenge attempt.',
      lambda c: (-c['fails'] if c['fin'] else None, c['fin'] is not None and c['fails'] == 0, '%d failed' % c['fails'])),
-    ('first', 'First Try', 'silver', 'Challenges', 'Complete 15 challenges on the first try in one race.',
-     lambda c: (c['first'], c['first'] >= 15, '%d on the first try' % c['first'])),
+    ('first', 'First Try', 'silver', 'Challenges', 'Complete 15 challenges on the first try in one race (12 without a single miss since attempts unfold).',
+     lambda c: (c['first'], c['first'] >= (12 if c['live'] else 15), '%d on the first try' % c['first'])),
     ('odds', 'Against All Odds', 'silver', 'Challenges', 'Complete a challenge with a 1-in-25 chance of doing that well.', odds),
     ('honest', 'Honest Work', 'gold', 'Challenges', 'Win with every prefecture unlocked by a challenge (no Unlock cards, no Magic Mirror).', honest),
     ('double', 'Double Ticket', 'silver', 'Cards', 'Play two Unlock cards on the same train.',

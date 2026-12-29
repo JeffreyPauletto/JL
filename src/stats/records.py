@@ -83,7 +83,7 @@ R.append(rec('Longest single attempt', [{'race': lo['race'], 'who': NAME[lo['pl'
 qk = min((a for a in AA if a['done']), key=lambda a: a['mins'])
 R.append(rec('Quickest completion', [{'race': qk['race'], 'who': NAME[qk['pl']], 'pl': qk['pl'], 'value': dur(qk['mins']), 'detail': '“%s” at %s' % (qk['name'], qk['station'])}], 'most'))
 mt = max((a for a in A if not a['cut']), key=lambda a: a['n'])
-R.append(rec('Most tries in one attempt', [{'race': mt['race'], 'who': NAME[mt['pl']], 'pl': mt['pl'], 'value': '%d tries' % mt['n'], 'detail': '“%s” at %s (%d%% a try), %s' % (mt['name'], mt['station'], round(mt['p'] * 100), 'completed' if mt['done'] else 'failed')}], 'least'))
+R.append(rec('Most tries in one attempt', [{'race': mt['race'], 'who': NAME[mt['pl']], 'pl': mt['pl'], 'value': '%d tries' % mt['n'], 'detail': '“%s” at %s (%s), %s' % (mt['name'], mt['station'], '%d expected' % round(mt['lv']['exp']) if mt.get('lv') and mt['lv'].get('exp') else '%d%% a try' % round((mt['p'] or 0) * 100), 'completed' if mt['done'] else 'failed')}], 'least'))
 # card unlocks
 cu = max(rows, key=lambda x: sum(v for k, v in x[2]['how'].items() if k != 'challenge'))
 nc = sum(v for k, v in cu[2]['how'].items() if k != 'challenge')
@@ -91,6 +91,10 @@ R.append(rec('Most prefectures unlocked without a challenge', [it(cu[0], cu[1], 
 # luck: attempts
 def odds(a): return '1 in %s' % (('%.0f' % a['odds']) if a['odds'] >= 10 else ('%.1f' % a['odds']))
 def adesc(a):
+    if a.get('lv'):                                  # rules 25: the odds change from try to try
+        e = a['lv'].get('exp')
+        n = '%d %s' % (a['n'], 'try' if a['n'] == 1 else 'tries')
+        return ('completed after %s' if a['res']['ok'] else 'gave up after %s' if a.get('quit') else 'failed after %s') % n + (', %d expected' % round(e) if e else '')
     p = round(a['p'] * 100)
     if a['res']['ok']:
         return '%s on try %d at %d%% a try' % ('completed', a['n'], p) if a['n'] > 1 else 'first try at %d%%' % p

@@ -13,6 +13,13 @@ def sim(self, pl, cid, o, t, until, st):
         'res': None if res is None else {'ok': res[0], 'end': res[1], 'n': res[2]}}
     return res
 game.Game.sim_chal = sim
+if hasattr(game.Game, 'lv_done'):                   # rules 25: attempts that unfold are recorded when they end
+    odone = game.Game.lv_done
+    def done(self, pl, t, a):
+        if a.get('live'):
+            REC[(pl, a['c'], a['start'])] = self.lv_record(pl, t, a)
+        return odone(self, pl, t, a)
+    game.Game.lv_done = done
 try:
     verify.main()
 except SystemExit:

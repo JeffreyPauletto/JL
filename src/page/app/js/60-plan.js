@@ -4,8 +4,10 @@
 function spendList(steps){const out=[];for(const st of steps||[]){if(st.op==='play'&&st.card)out.push(cname(st.card)+(st.pref?' on '+pn(+st.pref):''));
     else if(st.op==='ride'&&st.unlock!=null)for(const c of unlockList(st))out.push(cname(c)+' (on the train)')}return out}
 function spendHtml(steps){const L=spendList(steps);return '<p class="small spend" data-spend>'+(L.length?'<b>Spends</b> '+L.map(esc).join(', ')+'.':'<span class="muted">Spends no cards.</span>')+'</p>'}
+// how long an attempt may go on: when they unfold (rules 25), until it is done or until you want to be asked
+function chalUntilTxt(st){const u=st.until,lim=u&&u%DAY<C.T_END;if(!lvPar(st.c,st.site??-1))return u?'give up by '+hm(u):'';return st.auto?'until it’s done'+(lim?', or give up by '+hm(u):''):lim?'ask me by '+hm(u):''}
 function stepText(st){if(st.op==='ride'){const L=legOf(st);return hm(L.dep)+' '+L.name+' '+sn(L.from)+' → '+sn(L.to)+' '+hm(L.arr)+(st.unlock!=null?' · plays '+unlockList(st).map(cname).join(' + ')+' on the train':'')}
-  if(st.op==='chal')return 'Attempt "'+CH[st.c].name+'"'+(st.until?' (give up by '+hm(st.until)+')':'');
+  if(st.op==='chal')return 'Attempt "'+CH[st.c].name+'"'+(chalUntilTxt(st)?' ('+chalUntilTxt(st)+')':'');
   if(st.op==='play')return 'Play '+cname(st.card)+(st.pref?' on '+pn(st.pref):'')+(st.steal?' (steal '+cname(st.steal)+')':'');
   if(st.op==='wait'&&st.opp!=null)return 'Wait until the bot unlocks '+pn(+st.opp)+' (at most until '+fmtS(st.until)+')';
   if(st.op==='wait')return 'Wait until '+fmtS(st.until);return st.op}
@@ -41,7 +43,7 @@ function stepIcon(r){const st=r.st;if(st.op==='chal')return ico(ICONS.chal[st.c]
 function kindTag(l){return '<span class="tag '+(l.kind==='sk'?'sk':l.kind==='ltd'?'ltd':l.kind==='ferry'?'ferry':'')+'">'+esc(l.name)+'</span>'}
 function stepHtml(r){const st=r.st;if(st.op==='ride'&&r.leg){const L=r.leg;return '<b class="mono">'+esc(fmtS(L.dep,S.V.t))+'</b> '+esc(sn(L.from))+' → <b>'+esc(sn(L.to))+'</b> <b class="mono">'+esc(fmtS(L.arr,S.V.t))+'</b><div class="small muted">'+kindTag(L)+(spref(L.from)!==spref(L.to)?' into '+esc(pn(spref(L.to))):'')+'</div>'+
     (r.unls||[]).map(u=>'<div class="small">Plays <b>'+esc(cname(u.card))+'</b> on this train: unlocks <b>'+esc(pn(u.K))+'</b> at <span class="mono">'+esc(hm(u.tk))+'</span></div>').join('')}
-  if(st.op==='chal'){const c=CH[st.c];return 'Attempt <b>'+esc(c.name)+'</b> for '+cardsTxt(c.reward)+(r.o?'<div class="small muted">'+esc(r.o[4]==='here'||r.o[4]==='nearby'?'From '+sn(r.at0):r.o[4]==='apprentice'?'Apprentice':r.o[4])+(r.exp!=null?', about '+dur(r.exp)+' expected':'')+', give up by '+hm(st.until)+'</div>':'')}
+  if(st.op==='chal'){const c=CH[st.c];return 'Attempt <b>'+esc(c.name)+'</b> for '+cardsTxt(c.reward)+(r.o?'<div class="small muted">'+esc(r.o[4]==='here'||r.o[4]==='nearby'?'From '+sn(r.at0):r.o[4]==='apprentice'?'Apprentice':r.o[4])+(r.exp!=null?', about '+dur(Math.round(r.exp))+' expected':'')+(chalUntilTxt(st)?', '+chalUntilTxt(st):'')+'</div>':'')}
   if(st.op==='play')return 'Play <b>'+esc(cname(st.card))+'</b>'+(st.pref?' on '+esc(pn(st.pref)):'')+(st.steal?', steal '+esc(cname(st.steal)):'')+(st.trip?' on the '+esc(RT[st.trip[0]][0]):'')+
     (r.passMins!=null?'<div class="small muted">Your Shinkansen pass now allows '+r.passMins+' minutes.</div>':'')+(r.note?'<div class="small warn">'+esc(r.note)+'</div>':'');
   if(st.op==='wait'&&st.opp!=null)return 'Wait until the bot unlocks <b>'+esc(pn(+st.opp))+'</b>, at most until <span class="mono">'+esc(fmtS(st.until,S.V.t))+'</span>'+
@@ -71,10 +73,10 @@ function renderTray(){const el=$('tray'),h=trayHtml();document.documentElement.c
 // ---------------------------------------------------------------- the tools: one at a time (tabs on a wide screen, the bottom bar on the phone)
 const TOOLS=[['travel','Travel','travel'],['chal','Challenges','chal'],['cards','Hand','hand'],['wait','Wait','wait'],['route','Route planner','route']];
 function curTool(){return planOn()?S.addTab:'route'}
-function routeOn(){return !!(S.pub&&S.pub.teams&&S.pub.phase!=='setup')}
+function routeOn(){return !!(S.pub&&S.pub.teams&&S.pub.phase!=='setup'&&!S.lp)}
 function toolBadges(){const E=endNow();if(!E)return {};const me=ME();const ids=S.pub.board.concat(me.apprentice.filter(c=>!S.pub.board.includes(c)));
   return {chal:ids.filter(c=>{const s=chalState(c,E);return s&&s.k==='ok'}).length,cards:E.hand.length}}
-function renderTool(){const on=planOn(),any=on||routeOn(),tp=$('toolPanel'),tb=$('tabbar');tp.hidden=!any;tb.hidden=!on;document.documentElement.classList.toggle('nav',on);$('desk').classList.toggle('fin',!on);if(!any)return;
+function renderTool(){const on=planOn(),any=on||routeOn(),tp=$('toolPanel'),tb=$('tabbar');tp.hidden=!any;tb.hidden=!on;document.documentElement.classList.toggle('nav',on);$('desk').classList.toggle('fin',!on);$('desk').classList.toggle('lvs',!on&&!!S.V&&S.V.need==='live');if(!any)return;
   const k=curTool(),B=on?toolBadges():{};
   const bdg=id=>B[id]?'<span class="bdg'+(id==='chal'?' ok':'')+'" title="'+(id==='chal'?B[id]+' doable where your plan leaves you':B[id]+' card'+(B[id]===1?'':'s'))+'">'+B[id]+'</span>':'';
   const tt=$('toolTabs');tt.hidden=!on;tt.innerHTML=on?TOOLS.map(([id,n])=>'<button role="tab" aria-selected="'+(k===id)+'" class="'+(k===id?'on':'')+'" data-tab="'+id+'">'+n+bdg(id)+'</button>').join(''):'';
@@ -277,7 +279,7 @@ const QST={};
 function apprOnly(cid){const me=ME();return !!(me&&S.pub&&me.apprentice.includes(cid)&&!S.pub.board.includes(cid))}
 function curU(){const me=ME();return S.proj&&S.proj.end?S.proj.end.U:new Set(me?me.unlocked:[])}
 function qStations(cid){if(apprOnly(cid)){const U=curU();const out=[];for(let s=0;s<NS;s++)if(!U.has(spref(s)))out.push(s);return out}
-  if(QST[cid])return QST[cid];const out=[];if(CH[cid].where.kind!=='ferry')for(let s=0;s<NS;s++)if(optionsAt(cid,s).length)out.push(s);return QST[cid]=out}
+  const k=cid+(liveOn()?'*':'');if(QST[k])return QST[k];const out=[];if(CH[cid].where.kind!=='ferry')for(let s=0;s<NS;s++)if(optionsAt(cid,s).length)out.push(s);return QST[k]=out}
 function boardIds(){const me=ME();return S.pub.board.concat(me?me.apprentice.filter(c=>!S.pub.board.includes(c)):[])}
 function boardOrder(E,deep){const ids=boardIds(),st={},rank={ok:0,near:1,mute:2,no:3};ids.forEach(c=>{st[c]=chalState(c,E,deep)});
   return {st,ids:ids.map((c,i)=>[c,i]).sort((a,b)=>rank[st[a[0]].k]-rank[st[b[0]].k]||a[1]-b[1]).map(x=>x[0])}}
@@ -303,24 +305,36 @@ function chalDo(cid,E,st){const c=CH[cid],me=ME(),here=spref(E.at),P=esc(pn(here
     const nd=nearestDoable(cid,E,reachFrom(E),used?E.at:-1);const btn=s=>'<button class="btn" data-dest="'+s+'">'+esc(sn(s))+'</button>';
     return p((used?'Already tried from '+esc(sn(E.at))+'; it needs another station. ':'Not from '+esc(sn(E.at))+'. ')+(nd?'The nearest place in '+P+' is '+esc(sn(nd[0]))+', '+esc(fmtS(nd[1],S.V.t))+' at the earliest.':'It is possible elsewhere in '+P+', but nowhere you can reach today.'))+
       (nd?'<div class="do"><button class="btn add" data-dest="'+nd[0]+'">Find trains to '+esc(sn(nd[0]))+'</button>'+(ss&&ss.length>1?'<span class="small muted">or from</span> '+ss.filter(s=>s!==nd[0]).slice(0,5).map(btn).join(' '):'')+'</div>':ss&&ss.length?'<div class="do">'+ss.slice(0,6).map(btn).join(' ')+'</div>':'')}
+  if(lvPar(cid,opts[0][0]))return lvDo(cid,E,opts);
   const hi=bounds(E.t)[1];
-  return (c.needs_card?'<div class="do"><label>Eat <select data-eat="'+cid+'">'+E.hand.map(x=>'<option value="'+x+'"'+(S.eat===x?' selected':'')+'>'+esc(cname(x))+'</option>').join('')+'</select></label></div>':'')+
+  return eatHtml(cid,E)+
     opts.map(o=>{const ex=expectMins(cid,o,E.at),key=cid+'|'+o[0],u=S.chalUntil[key]||hm(hi);const e=E.unc?null:chalTimeCheck(cid,o,E.at,E.t,Math.min(toAbs(u,E.t),hi));
       const sp=c.retry==='sunset'?'sunset '+hm(dayOf(E.t)*DAY+sunset(ST[E.at][2],ST[E.at][3],dayOf(E.t))):c.retry==='game'?(()=>{const g=gameTime(o[0],dayOf(E.t));return g===null?'no game today':'game at '+hm(g)})():
         c.retry==='office'?(()=>{const x=c.where.sites[o[0]];const w=officeWin(cid,o[0],dayOf(E.t));return 'office '+hm(x[5])+'–'+hm(x[6])+' '+DAYS_TXT[x[7]]+(w?'':' (closed today)')})():'';
       return '<div class="opt"><p><b>'+esc(o[4]==='here'?'From this station':o[4]==='nearby'?'Nearby':o[4]==='apprentice'?'From any station here':o[4])+'</b><span class="muted">: '+[o[1]?o[1]+' min each way':'right at the station',Math.round(o[3]*100)+'% a try',ex!=null?'about '+dur(ex)+' in all':'',sp].filter(Boolean).join(', ')+'</span></p>'+
         '<div class="do"><label>Give up by <input type="time" data-until="'+key+'" value="'+u+'"></label><button class="btn add" data-addc="'+cid+'|'+o[0]+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>Add to plan</button>'+(e?'<span class="small err">'+esc(e)+'</span>':'')+'</div></div>'}).join('')}
+// the same when attempts unfold (rules 25): the places near here, and whether you want to be asked on the way
+function eatHtml(cid,E){return CH[cid].needs_card?'<div class="do"><label>Eat <select data-eat="'+cid+'">'+E.hand.map(x=>'<option value="'+x+'"'+(S.eat===x?' selected':'')+'>'+esc(cname(x))+'</option>').join('')+'</select></label></div>':''}
+function lvDo(cid,E,opts){const auto=!!S.chalAuto[cid],u=S.chalUntil[cid+'|lv']||'',lim=lvUntil(cid,E);
+  return eatHtml(cid,E)+'<div class="lvopts">'+opts.map(o=>{const ex=expectMins(cid,o,E.at,E.t),e=E.unc?null:chalTimeCheck(cid,o,E.at,E.t,lim),T=shutTill(cid,o,E.at,E.t),pr=lvPar(cid,o[0]);
+      return '<div class="lvopt"><p><b>'+esc(o[4]==='here'?'From this station':o[4]==='nearby'?'Nearby':o[4])+'</b><span class="muted">'+[o[1]?o[1]+' min each way':'right at the station',ex!=null?'about '+dur(Math.max(5,Math.round(ex/5)*5))+' in all':'',
+          T?'shut until '+hm(T):pr.k==='visit'&&o[0]<=-11?lvOdds(o[3])+' that it is open':''].filter(Boolean).join(', ')+'</span>'+(e?'<span class="err">'+esc(e)+'</span>':'')+'</p><button class="btn add" data-addc="'+cid+'|'+o[0]+'"'+(e?' disabled':'')+'>Add to plan</button></div>'}).join('')+'</div>'+
+    '<div class="lvask"><label><input type="checkbox" data-lvauto="'+cid+'"'+(auto?' checked':'')+'> <span>Run until it’s done, don’t ask me</span></label><label><span>'+(auto?'Give up by':'Ask me by')+'</span> <input type="time" data-lvuntil="'+cid+'" value="'+u+'" aria-describedby="lvMsg"></label><p class="small err" id="lvMsg" role="status"></p></div>'}
+// the end of an attempt as set there: a time only counts as an end together with “run until it’s done”
+function lvUntil(cid,E){const hi=bounds(E.t)[1],u=S.chalUntil[cid+'|lv'];return S.chalAuto[cid]&&u?Math.min(toAbs(u,E.t),hi):hi}
+function lvUntilErr(cid,E){const u=S.chalUntil[cid+'|lv'];return u?untilErr(cid,u,E.t,S.chalAuto[cid]?'Give up by':'Ask me by'):null}
 const abc=(a,b)=>pn(a).localeCompare(pn(b),'en',{sensitivity:'base'});
 function chalFacts(cid){const c=CH[cid],wh=c.where,out=[];const many=(head,list)=>'<details><summary>'+head+'</summary><span class="small">'+list+'</span></details>';
   if(apprOnly(cid))out.push(['Where','Your Apprentice challenge: at any station in a prefecture you have not unlocked, about 30 min each way plus the attempt. Its usual places don’t apply.']);
-  else if(c.slot==='any')out.push(['Where','Any station in any prefecture, about '+dur(expectMins(cid,[-1,wh.access||0,c.attempt,c.p],0))+' on average']);
+  else if(c.slot==='any'){const x=expectMins(cid,[-1,wh.access||0,c.attempt,c.p],0);out.push(['Where','Any station in any prefecture'+(x!=null?', about '+dur(Math.round(x))+' on average':'')])}
+  else if(lvPlace(cid))out.push(['Where','Near a'+(/^[aeiou]/i.test(lvPlace(cid))?'n ':' ')+lvPlace(cid)+', '+(n=>n>=RAILP.length?'in every prefecture':'in '+n+' prefectures')(prefsFor(cid).size)+' but not at every station']);
   else if(wh.kind==='sites'){const pl=[...new Set(wh.sites.map(x=>x[0]+'|'+x[4]))].length,st=new Set(wh.sites.map(x=>x[3])).size;const also=wh.also?'. Also '+({rural:'rural stations',urban:'big cities'}[wh.also.kind]||wh.also.kind)+(wh.also.prefs&&wh.also.prefs.length===1?' in '+pn(wh.also.prefs[0]):''):'';
     if(c.retry==='office')out.push(['Where',pl+' dams hand out cards, reached from '+st+' stations']);
     else{const list=wh.sites.map(x=>esc(x[0])+' ('+esc(sn(x[3]))+')').join('; ')+also;out.push(['Where',wh.sites.length>3?many(pl+' places'+(wh.also?', or nearby':''),list):list])}}
   else if(wh.kind==='ferry')out.push(['Where','Where a ferry ride of an hour or more ends']);
   else{const ps=prefsFor(cid);const miss=RAILP.filter(q=>!ps.has(q)).sort(abc).map(pn);const w={any:'Any station',urban:'Towns and cities',rural:'Rural stations',coastal:'Coastal stations',sk:'Shinkansen stations'}[wh.kind];
     out.push(['Where',w+(ps.size>=RAILP.length?', in every prefecture':miss.length<=6?', except in '+esc(miss.join(', ')):ps.size<=6?' in '+esc([...ps].sort(abc).map(pn).join(', ')):many('in '+ps.size+' prefectures',esc([...ps].sort(abc).map(pn).join(', '))))])}
-  out.push(['Retry',esc(cap1(retryText(c)))]);if(c.water)out.push(['Kind','Water challenge']);
+  out.push(liveOn()&&LV[cid]?['Attempt',lvHow(cid)]:['Retry',esc(cap1(retryText(c)))]);if(c.water)out.push(['Kind','Water challenge']);
   if(c.source)out.push(['Origin',/^adapted/.test(c.source)?'Adapted from an earlier Jet Lag season':'Made up for this game']);
   return out}
 function whereTools(cid,E){const ap=apprOnly(cid);const set=ap?new Set(RAILP.filter(q=>!E.U.has(q))):prefsFor(cid);
@@ -337,7 +351,7 @@ function fitStations(list){if(!list.length)return;let x0=Infinity,x1=-Infinity,y
   for(const s of list){const x=SX(s),y=SY(s);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const r=$('mapSvg').getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;setView({cx:(x0+x1)/2,cy:(y0+y1)/2,w:Math.max(90,(x1-x0)*1.3,(y1-y0)*1.3*asp)})}
 function toAbs(hhmm,ref){const [h,m]=String(hhmm).split(':').map(Number);return dayOf(ref)*DAY+h*60+m}
-function untilErr(cid,v,ref){if(!v)return null;const [h,m]=String(v).split(':').map(Number);if(isNaN(h)||isNaN(m))return null;const mins=h*60+m;if(CH[cid]&&CH[cid].retry!=='sunset'&&mins>C.T_END){const alt=mins-720;return 'Give up by '+v+' is after 20:00, when challenges stop for the night.'+(alt>ref%DAY?' Did you mean '+hm(alt)+'?':'')}if(dayOf(ref)*DAY+mins<=ref)return 'Give up by '+v+' is not after '+hm(ref)+', when this step starts.';return null}
+function untilErr(cid,v,ref,lab){if(!v)return null;lab=(lab||'Give up by')+' ';const [h,m]=String(v).split(':').map(Number);if(isNaN(h)||isNaN(m))return null;const mins=h*60+m;if(CH[cid]&&CH[cid].retry!=='sunset'&&mins>C.T_END){const alt=mins-720;return lab+v+' is after 20:00, when challenges stop for the night.'+(alt>ref%DAY?' Did you mean '+hm(alt)+'?':'')}if(dayOf(ref)*DAY+mins<=ref)return lab+v+' is not after '+hm(ref)+', when this step starts.';return null}
 function untilShow(inp){const key=inp.dataset.until;const btn=[...document.querySelectorAll('[data-addc]')].find(x=>x.dataset.addc===key);if(!btn)return;if(btn.dataset.dis0===undefined)btn.dataset.dis0=btn.disabled?'1':'';let sp=btn.parentNode.querySelector('.untilErr');const e=S.proj&&S.proj.end?untilErr(key.split('|')[0],inp.value,S.proj.end.t):null;if(e){if(!sp){sp=document.createElement('span');sp.className='small err untilErr';btn.after(sp)}sp.textContent=e;btn.disabled=true}else{if(sp)sp.remove();btn.disabled=!!btn.dataset.dis0}}
 function bindChal(){const el=$('addBody'),all=(q,f)=>el.querySelectorAll(q).forEach(f);
   all('[data-selc]',b=>b.onclick=()=>{S.selC=b.dataset.selc;S.stripFor='chal|'+S.selC+'|'+S.selH;if(S.showC&&S.showC!==S.selC)S.showC=S.selC;renderTool();drawDynamic();nearView($('chalDet'))});
@@ -347,15 +361,19 @@ function bindChal(){const el=$('addBody'),all=(q,f)=>el.querySelectorAll(q).forE
   all('[data-wherep]',b=>b.onchange=()=>{const c=b.dataset.wherep;S.selC=c;S.whereP[c]=b.value;if(b.value){S.showC=c;fitStations(qStations(c).filter(s=>spref(s)===+b.value))}renderTool();drawDynamic()});
   all('[data-until]',b=>{b.onchange=b.oninput=()=>{if(b.value)S.chalUntil[b.dataset.until]=b.value;untilShow(b)};untilShow(b)});
   all('[data-eat]',b=>b.onchange=()=>{S.eat=b.value});
+  all('[data-lvauto]',b=>b.onchange=()=>{S.chalAuto[b.dataset.lvauto]=b.checked;renderTool();refocus('[data-lvauto="'+b.dataset.lvauto+'"]')});
+  all('[data-lvuntil]',b=>{const c=b.dataset.lvuntil,show=()=>{const e=lvUntilErr(c,S.proj.end);$('lvMsg').textContent=e||'';all('[data-addc]',x=>{if(x.dataset.dis0===undefined)x.dataset.dis0=x.disabled?'1':'';x.disabled=!!e||!!x.dataset.dis0})};
+    b.oninput=()=>{S.chalUntil[c+'|lv']=b.value;show()};b.onchange=()=>{S.chalUntil[c+'|lv']=b.value;if(document.activeElement===b)show();else renderTool()};if(b.value)show()});
   all('[data-dest]',b=>b.onclick=()=>goTo(+b.dataset.dest));
   all('[data-addc]',b=>b.onclick=()=>{const [cid,site]=b.dataset.addc.split('|');const E=S.proj.end;const key=cid+'|'+site;
+    if(lvPar(cid,+site)){if(lvUntilErr(cid,E))return;const u=S.chalUntil[key.split('|')[0]+'|lv'],hi=bounds(E.t)[1];addChal(E,Object.assign({op:'chal',c:cid,site:+site,until:u?Math.min(toAbs(u,E.t),hi):hi},S.chalAuto[cid]?{auto:true}:{}));return}
     const inp=[...el.querySelectorAll('[data-until]')].find(x=>x.dataset.until===key);if(inp&&inp.value)S.chalUntil[key]=inp.value;
     if(untilErr(cid,S.chalUntil[key],E.t)){if(inp)untilShow(inp);return}
-    const u=Math.min(toAbs(S.chalUntil[key]||hm(bounds(E.t)[1]),E.t),bounds(E.t)[1]);const st={op:'chal',c:cid,site:+site,until:u};
-    if(CH[cid].needs_card){const h=E.hand;if(h.length)st.eat=h.includes(S.eat)?S.eat:h[0]}
-    const tri=E.hand.find(c=>ctype(c).id==='triple');if(tri&&PF[spref(E.at)][4]==='e'&&!ME().triple)S.plan.push({op:'play',card:tri});
-    if(nightFirst(E))S.plan.push({op:'wait',until:dayOf(E.t)*DAY+C.T_START});
-    S.plan.push(st);renderPlan()})}
+    const u=Math.min(toAbs(S.chalUntil[key]||hm(bounds(E.t)[1]),E.t),bounds(E.t)[1]);addChal(E,{op:'chal',c:cid,site:+site,until:u})})}
+function addChal(E,st){if(CH[st.c].needs_card){const h=E.hand;if(h.length)st.eat=h.includes(S.eat)?S.eat:h[0]}
+  const tri=E.hand.find(c=>ctype(c).id==='triple');if(tri&&PF[spref(E.at)][4]==='e'&&!ME().triple)S.plan.push({op:'play',card:tri});
+  if(nightFirst(E))S.plan.push({op:'wait',until:dayOf(E.t)*DAY+C.T_START});
+  S.plan.push(st);renderPlan()}
 // You arrived just before 20:00 and the transfer here ends after it: the planner’s clock is at the next morning already, but the referee
 // would start an attempt at once, find it too late for today and end the plan. So the night goes into the plan first (28 Dec 2026).
 function nightFirst(E){const V=S.V;return V.need==='plan'&&V.t%DAY<C.T_END&&dayOf(E.t)>dayOf(V.t)&&S.plan.every(s=>s.op==='play')}

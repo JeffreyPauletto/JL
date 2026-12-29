@@ -66,7 +66,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   if(hereSt!=null&&OUTL[spref(hereSt)])h+='<path class="herep" d="'+ringPath(mainRings(spref(hereSt),ppu))+'" style="stroke-width:'+(ppu<0.8?2.2:3)+'px"/>';
   // trails and plans
   if(RPS)for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const d=RPS.path[pl];if(d)h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}
-  else for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const tm=S.pub&&S.pub.teams&&S.pub.teams[pl];if(!tm)continue;const tr=tm.trail||[];
+  else for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const tm=pl==='claude'?bot:me;if(!tm)continue;const tr=tm.trail||[];
     if(tr.length>1){let d='';tr.forEach((x,q)=>{d+=(q?'L':'M')+SX(x[1]).toFixed(1)+','+SY(x[1]).toFixed(1)});h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}}
   if(!RPS&&S.proj&&S.proj.recs.length){let d='';let first=true;for(const r of S.proj.recs){if(r.leg){const R=RT[r.leg.r];for(let i=r.leg.b;i<=r.leg.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}}
     if(d)h+='<path class="planp" d="'+d+'" stroke-width="'+U(4.5).toFixed(2)+'" stroke-dasharray="'+U(9).toFixed(1)+' '+U(5).toFixed(1)+'"/>'}
@@ -83,7 +83,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   const dot=(x,y,cls,txt)=>{take([x-U(10),y-U(10),x+U(10),y+U(10)]);marks.push('<circle class="mk '+cls+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+U(9).toFixed(2)+'" stroke-width="'+U(2).toFixed(2)+'"/><text class="mkt" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+U(11).toFixed(2)+'">'+esc(txt)+'</text>')};
   const rideLabs=[];
   if(RPS)for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const P=RPS.pos[pl];dot(P.x+(pl==='claude'?-1:1)*U(5),P.y,cls,txt)}
-  else for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const tm=S.pub&&S.pub.teams&&S.pub.teams[pl];if(!tm)continue;
+  else for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const tm=pl==='claude'?bot:me;if(!tm)continue;
     let s=tm.at;const w=tm.where;let x=SX(s),y=SY(s);const off=(pl==='claude'?-1:1)*U(5);
     if(w&&w.mode==='ride'&&w.r!=null){
       // on a train: placed where the timetable has it at the game time on screen, between the two stops it is between,
@@ -139,7 +139,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
     sh+='<circle class="skdot" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r1.toFixed(2)+'" stroke-width="'+(zl>=2.2?2.4:(1.8*q).toFixed(2))+'"/><circle class="skdot in" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r2.toFixed(2)+'"/>'}}
   $('gDyn').innerHTML=h+sh+qh+ph+mh}
 // the game time the live map shows: your view's decision time, or the race clock
-function liveT(){return S.V&&S.V.t!=null?Math.max(S.V.t,(S.pub&&S.pub.now)||0):((S.pub&&S.pub.now)||0)}
+function liveT(){return S.lp?S.lp.t:S.V&&S.V.t!=null?Math.max(S.V.t,(S.pub&&S.pub.now)||0):((S.pub&&S.pub.now)||0)}
 // a team on a ride: where its train is at time T (the replay's interpolation between consecutive timetabled stops)
 function livePos(w,T){const tk=rpTrack({trail:[[0,w.from,null],[0,w.to,[w.r,w.k,w.d,w.b,w.a]]]});return rpPos(tk,T)}
 function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000" width="12000" height="12000" fill="var(--sea)"/><g id="gStatic"></g><g id="gDyn"></g>';

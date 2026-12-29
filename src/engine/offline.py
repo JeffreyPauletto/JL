@@ -12,7 +12,7 @@ an offline race the same way as a refereed one. Not part of the committed engine
   finish(race)              after the race ends: reveal (audit bundle), luck record (att_<race>.json), season rebuild
   season_html()             rebuild the Season Records page from every result + att file -> html
 """
-import contextlib, glob, importlib.util, io, json, os, runpy, shutil, sys, time
+import contextlib, copy, glob, importlib.util, io, json, os, runpy, shutil, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -20,6 +20,23 @@ sys.path.insert(0, HERE)
 import oaep  # noqa: E402
 oaep.install()
 import ref  # noqa: E402
+import game as _game  # noqa: E402
+
+_BASE = {}
+
+
+def _data(root=ROOT):
+    """The static game data, read and parsed once per start of the app: every command gets a copy with its own version of
+    what a race changes in it (corrections, new cards, caches), so races never see each other's."""
+    b = _BASE.get(root)
+    if b is None:
+        b = _BASE[root] = _game.Data(root)
+    d = copy.copy(b)
+    d.chals, d.ctypes, d.tt, d._site_idx, d._lvc = dict(b.chals), dict(b.ctypes), copy.copy(b.tt), {}, {}
+    return d
+
+
+ref.Data = _data
 
 PERSIST = os.path.join(ROOT, 'persist')
 STATS = os.path.join(PERSIST, 'stats')                   # result records + att files of the active season (see _use)
@@ -140,7 +157,7 @@ def _hook(race, out_path):
     spec = importlib.util.spec_from_file_location('verify_%s' % race, vpath)
     v = importlib.util.module_from_spec(spec)
     REC = {}
-    orig = game.Game.sim_chal
+    orig, odone = game.Game.sim_chal, game.Game.lv_done
 
     def sim(self, pl, cid, o, t, until, st):
         res = orig(self, pl, cid, o, t, until, st)
@@ -150,7 +167,12 @@ def _hook(race, out_path):
                              'site': o[0], 'access': o[1], 'att': o[2], 'p': o[3], 'label': o[4], 'retry': c['retry'],
                              'reward': c.get('reward'), 'res': None if res is None else {'ok': res[0], 'end': res[1], 'n': res[2]}}
         return res
-    game.Game.sim_chal = sim
+
+    def done(self, pl, t, a):                       # rules 25: attempts that unfold are recorded when they end
+        if a.get('live'):
+            REC[(pl, a['c'], a['start'])] = self.lv_record(pl, t, a)
+        return odone(self, pl, t, a)
+    game.Game.sim_chal, game.Game.lv_done = sim, done
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -160,7 +182,7 @@ def _hook(race, out_path):
             except SystemExit:
                 pass
     finally:
-        game.Game.sim_chal = orig
+        game.Game.sim_chal, game.Game.lv_done = orig, odone
     if 'VERIFIED' not in out.getvalue():
         raise RefError('the race did not verify:\n' + out.getvalue()[-1500:])
     json.dump(list(REC.values()), open(out_path, 'w'))

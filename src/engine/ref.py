@@ -109,6 +109,8 @@ class Race:
                      'switch openly with `rules`.' % (engine_sha()[:12], self.rid, want[:12]))
         if self.D.sha != self.meta['data_sha']:
             sys.exit('The game data on disk is not the data committed for race %s.' % self.rid)
+        if self.meta.get('places_sha') and self.meta['places_sha'] != self.D.places_sha:
+            sys.exit('The places on disk (data/places.json) are not the ones committed for race %s.' % self.rid)
         self.game = Game(self.D, Rand(self.seed_eff()), gstate) if gstate is not None else None
 
     def save(self):
@@ -164,7 +166,12 @@ def cmd_new(a):
     fmt4 = fmt3 and bool(d2_sha) and int(RULES_VERSION.rsplit('-', 1)[-1]) >= 11
     d3_sha = getattr(r.D, 'deck3_sha', None)
     fmt5 = fmt4 and bool(d3_sha) and int(RULES_VERSION.rsplit('-', 1)[-1]) >= 23
-    if fmt5:              # format 5 (rules 23) also commits to the doubled decks (data/deck3.json)
+    lv_sha, pl_sha = getattr(r.D, 'live_sha', None), getattr(r.D, 'places_sha', None)
+    fmt6 = fmt5 and bool(lv_sha and pl_sha) and int(RULES_VERSION.rsplit('-', 1)[-1]) >= 25
+    if fmt6:              # format 6 (rules 25) also commits to how attempts unfold and to the real places (data/live.json, places.json)
+        commit = sha('%s6|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' % (TAG, r.D.sha, r.D.deck_sha, r.D.patch_sha, any_sha, d2_sha, d3_sha, lv_sha, pl_sha,
+                                                                     esha, a.race, level, salt, S.hex()))
+    elif fmt5:            # format 5 (rules 23) also commits to the doubled decks (data/deck3.json)
         commit = sha('%s5|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' % (TAG, r.D.sha, r.D.deck_sha, r.D.patch_sha, any_sha, d2_sha, d3_sha, esha,
                                                                a.race, level, salt, S.hex()))
     elif fmt4:              # format 4 (rules 11) also commits to the deck rework (data/deck2.json)
@@ -183,8 +190,8 @@ def cmd_new(a):
     created = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0, tzinfo=None).isoformat() + 'Z'
     r.meta = {'race': a.race, 'commit': commit, 'pubkey': pub, 'data_sha': r.D.sha, 'deck_sha': r.D.deck_sha,
               'engine_sha': esha, 'engine_files': list(ENGINE_FILES), 'data_files': list(DATA_FILES), 'level': level,
-              'commit_fmt': TAG + ('5' if fmt5 else '4' if fmt4 else '3' if fmt3 else '2' if r.D.patch_sha else '1'), 'patch_sha': r.D.patch_sha,
-              'any_sha': any_sha if fmt3 else None, 'deck2_sha': d2_sha if fmt4 else None, 'deck3_sha': d3_sha if fmt5 else None, 'rules': RULES_VERSION, 'created': created, 'log_head': '0' * 64, 'log_n': 0,
+              'commit_fmt': TAG + ('6' if fmt6 else '5' if fmt5 else '4' if fmt4 else '3' if fmt3 else '2' if r.D.patch_sha else '1'), 'patch_sha': r.D.patch_sha,
+              'any_sha': any_sha if fmt3 else None, 'deck2_sha': d2_sha if fmt4 else None, 'deck3_sha': d3_sha if fmt5 else None, **({'live_sha': lv_sha, 'places_sha': pl_sha} if fmt6 else {}), 'rules': RULES_VERSION, 'created': created, 'log_head': '0' * 64, 'log_n': 0,
               'doc_v': 0, 'phase': 'setup', 'jeff_errors': [], 'jeff_warns': []}
     if getattr(a, 'name', None) and a.name != NAMES['jeff']:
         r.meta['names'] = {'jeff': a.name}
@@ -203,6 +210,8 @@ def cmd_new(a):
         pubdoc['deck2_sha'] = d2_sha
     if fmt5:
         pubdoc['deck3_sha'] = d3_sha
+    if fmt6:
+        pubdoc.update({'live_sha': lv_sha, 'places_sha': pl_sha})
     with open(os.path.join(r.pdir, 'commit.json'), 'w') as f:
         f.write(canon(pubdoc))
     print('Race %s created (bot level: %s).' % (a.race, level if level != 'choose' else 'Jeff chooses when he joins'))
@@ -310,7 +319,7 @@ def cmd_orders(a):
     r.meta['queued'] = None
     if ok:
         r.log('orders', {'pl': 'jeff', 't': P['decision_t'], 'seq': o['seq'],
-                         'orders': {k: o[k] for k in ('plan', 'keep_plan', 'vote', 'keep', 'discard', 'respond', 'choose') if k in o},
+                         'orders': {k: o[k] for k in ('plan', 'keep_plan', 'vote', 'keep', 'discard', 'respond', 'choose', 'live', 'to') if k in o},
                          'blob_sha': sha(a.blob.strip())})
         if 'plan' not in o and 'keep_plan' not in o and isinstance(o.get('plan_next'), list) and o['plan_next']:
             # a plan drafted alongside a card choice / vote / response: it starts at Jeff's next decision if that is a plan
@@ -377,6 +386,8 @@ def try_queued(r, g):
     q = r.meta.get('queued')
     P = g.P('jeff')
     if not q or 'jeff' not in g.s['awaiting'] or P['orders'] is not None:
+        return False
+    if P['need'] == 'live':                  # rules 25: his attempt stopped for a choice; the draft waits for the plan after it
         return False
     if P['need'] in ('pick', 'respond') and abs(P['decision_t'] - q['t']) <= 0.01 and q.get('left', 0) <= 0:
         # (24 Nov 2026) another card choice or response came up at the same moment (two cards owed after one challenge,
@@ -581,6 +592,9 @@ def cmd_reveal(a):
         shutil.copy(os.path.join(ROOT, 'data', 'deck2.json'), os.path.join(out, 'data', 'deck2.json'))
     if r.meta.get('deck3_sha'):
         shutil.copy(os.path.join(ROOT, 'data', 'deck3.json'), os.path.join(out, 'data', 'deck3.json'))
+    if r.meta.get('live_sha'):
+        for f in ('live.json', 'places.json'):
+            shutil.copy(os.path.join(ROOT, 'data', f), os.path.join(out, 'data', f))
     zp = shutil.make_archive(os.path.join(r.dir, 'jljn-%s-audit' % a.race), 'zip', out)
     print('audit bundle:', zp)
 
@@ -596,9 +610,9 @@ def cmd_backup(a):
     with tarfile.open(fileobj=buf, mode='w:gz') as tf:
         if a.what == 'static':
             for rel in ['engine/%s' % f for f in ENGINE_FILES + ('ref.py', 'verify.py', 'results.py')] + \
-                       ['data/%s' % f for f in DATA_FILES + ('powerups.json', 'chal_patch.json', 'any_chals.json', 'deck2.json', 'deck3.json')] + \
+                       ['data/%s' % f for f in DATA_FILES + ('powerups.json', 'chal_patch.json', 'any_chals.json', 'deck2.json', 'deck3.json', 'live.json', 'places.json')] + \
                        ['page/race.template.html', 'page/race.live_v56.html', 'page/rplan_ref.py', 'build/any_chals.py', 'build/deck2.py',
-                        'build/deck2_extra.json', 'build/deck2_any.json', 'build/deck2_tune.json', 'build/deck3.py', 'build/page23.py']:
+                        'build/deck2_extra.json', 'build/deck2_any.json', 'build/deck2_tune.json', 'build/deck3.py', 'build/page23.py', 'build/live.py', 'build/places.py', 'build/osm_fetch.py']:
                 if os.path.exists(os.path.join(ROOT, rel)):
                     tf.add(os.path.join(ROOT, rel), arcname=rel)
         else:

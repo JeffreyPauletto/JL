@@ -1,7 +1,7 @@
-import asyncio, sys, time, collections, json
+import asyncio, os, random, sys, time, collections, json
 from playwright.async_api import async_playwright
 N=int(sys.argv[1]) if len(sys.argv)>1 else 45
-PORT=8772
+PORT=int(os.environ.get('PORT',8772)); LEVEL=os.environ.get('LEVEL','medium'); RND=random.Random(int(os.environ.get('SEED',1)))
 async def idle(g,t=180):
     t0=time.time()
     while time.time()-t0<t:
@@ -16,8 +16,8 @@ async def main():
         await g.route('**/photos/**',lambda r:r.abort())
         await g.goto('http://localhost:%d/'%PORT); print('ready',await idle(g)); 
         await g.tap('#apNoRaceNew'); await idle(g); await g.wait_for_timeout(300); await g.screenshot(path='/tmp/ui/p_setup.png')
-        await g.tap('[data-join=medium]'); await g.wait_for_timeout(300); await idle(g)
-        log=collections.Counter(); rej=[]; tab=lambda k:g.tap('#tabbar [data-tab=%s]'%k)
+        await g.tap('[data-join=%s]'%LEVEL); await g.wait_for_timeout(300); await idle(g)
+        log=collections.Counter(); rej=[]; shown=[]; turns=[]; tab=lambda k:g.tap('#tabbar [data-tab=%s]'%k)
         async def tapv(sel,i=0):
             l=g.locator(sel).nth(i); await l.scroll_into_view_if_needed(timeout=4000); await l.tap(timeout=4000)
         async def send():
@@ -29,6 +29,10 @@ async def main():
         for n in range(N):
             if await g.evaluate("S.pub.phase")!='running': break
             await g.wait_for_function("S.V&&myTurn()&&!ordersSent()",timeout=60000)
+            if await g.evaluate("!!S.lp"):
+                log['playback']+=1; t0=time.time()
+                if RND.random()<.3 and await g.locator('#lvSkip').count(): await g.locator('#lvSkip').tap(timeout=4000); log['skip']+=1
+                await g.wait_for_function("!S.lp",timeout=30000); shown.append(time.time()-t0)
             need=await g.evaluate("S.V.need"); e=await g.evaluate("S.V.errors"); y=await g.evaluate("window.scrollY")
             if e: rej.append((n,e))
             log[need]+=1
@@ -45,6 +49,15 @@ async def main():
                     ov=await g.evaluate("ME().hand.length+S.keep.length-C.HAND_MAX")
                     for i in range(max(0,ov)): await g.locator('label:has([data-disc])').nth(i).evaluate("x=>x.scrollIntoView({block:'nearest',inline:'center'})"); await g.locator('label:has([data-disc])').nth(i).tap(timeout=4000); log['discard']+=1
                     await tapv('#sendPick')
+                elif need=='live':
+                    if log['live'] in (2,5,8): await g.screenshot(path='/tmp/ui/p_live%d.png'%log['live'])
+                    ids=await g.evaluate("lvChoices(S.V.live,S.V.opts).map(c=>c.id)"); why=await g.evaluate("S.V.opts.why[0]"); log['why '+why]+=1
+                    w=[{'go':6,'stop':1,'auto':.5,'more':1.5,'card':1.5}.get(x,2.5 if x[:2]=='mv' else 1.2) for x in ids]; i=RND.choices(range(len(ids)),w)[0]
+                    if ids[i]=='more':
+                        await tapv('[data-lv]',i); await g.wait_for_timeout(120); ids=await g.evaluate("lvChoices(S.V.live,S.V.opts).map(c=>c.id)"); log['more']+=1; i=RND.randrange(len(ids))
+                    sure=await g.evaluate("i=>!!lvChoices(S.V.live,S.V.opts)[i].sure",i); log['lv '+ids[i][:3]]+=1
+                    await tapv('[data-lv]',i)
+                    if sure: await g.wait_for_timeout(120); await tapv('[data-lv]',i)
                 elif need=='respond':
                     await tapv('label.item:has([data-resp=""])'); await tapv('#sendResp')
                 else:
@@ -81,14 +94,14 @@ async def main():
                         await g.screenshot(path='/tmp/ui/p_stuck.png'); print('no send',n,await g.evaluate("[S.plan.length,S.proj&&S.proj.errs,SENDVIS]")); break
             except Exception as ex:
                 await g.screenshot(path='/tmp/ui/p_fail.png'); print('FAIL',n,need,str(ex)[:300]); break
-            await g.wait_for_timeout(150); r=await idle(g)
+            t0=time.time(); await g.wait_for_timeout(100); r=await idle(g); turns.append(time.time()-t0)
             if r['err']: print('ERR',n,need,r); break
-        print('played',dict(log),'rejected',rej[:4]); print(await g.evaluate("[S.pub.phase,fmtT(S.pub.now),ME().unlocked.length,BOT().unlocked.length,ME().hand.length]")); print('js errors',errs[:6])
+        print('played',dict(log),'rejected',rej[:4]); print('turns: mean %.1f s, longest %.1f s; playbacks: %d, mean %.1f s, longest %.1f s'%(sum(turns)/max(1,len(turns)),max(turns+[0]),len(shown),sum(shown)/max(1,len(shown)),max(shown+[0]))); print(await g.evaluate("[S.pub.phase,fmtT(S.pub.now),ME().unlocked.length,BOT().unlocked.length,ME().hand.length]")); print('js errors',errs[:6])
         await g.screenshot(path='/tmp/ui/p_mid.png')
         # the bot plays the rest for both sides
         t0=time.time(); k=0
         while await g.evaluate("S.pub.phase")=='running' and time.time()-t0<420:
-            await g.wait_for_function("S.V&&myTurn()",timeout=60000)
+            await g.wait_for_function("S.V&&myTurn()",timeout=60000); await g.evaluate("lpStop()")
             await g.evaluate("async()=>{const d=await wcall('bot_orders',{race:APP.race,key_b64:S.keyB64});await S.db.doc('race/orders').set(d)}"); await asyncio.sleep(.05); r=await idle(g); k+=1
             if r['err']: print('ERR rest',r); break
         await g.wait_for_timeout(1500); await idle(g); await g.wait_for_timeout(500)

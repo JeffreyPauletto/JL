@@ -9,6 +9,7 @@ The app is a static site (GitHub Pages) that installs as a PWA and then runs wit
   worker.js       the referee: Pyodide (Python in WebAssembly) running engine/offline.py, which calls ref.py's own
                   commands; races live in IndexedDB (IDBFS mounts /jn/races and /jn/persist)
   bundle.json     engine/*.py, data/*.json, the Season scripts and page parts, and the j1-j24 result + luck records
+  places.json     the real places near each station, with places-license.txt (OpenStreetMap, ODbL)
   photos.json     station photo credits; photos load from Wikimedia Commons when online and are kept for offline
   sw.js           service worker: precaches everything, so the app opens and plays offline
   pyodide/        Pyodide 0.26.4 core + the cryptography wheels (self-hosted: no CDN at run time)
@@ -26,7 +27,7 @@ if not os.path.exists(PYO) and os.path.exists(os.path.join(REPO, 'pyodide')):
 PYO_FILES = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json',
              'cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl', 'cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
              'openssl-1.1.1n.zip', 'pycparser-2.22-py3-none-any.whl', 'six-1.16.0-py2.py3-none-any.whl']
-APP_VERSION = '1.7'
+APP_VERSION = '1.8'
 THEME = '#101A30'            # the departure board at the top of the page
 
 shutil.rmtree(OUT, ignore_errors=True)
@@ -36,7 +37,8 @@ os.makedirs(os.path.join(OUT, 'pyodide'))
 files = {}
 for d, pat in (('engine', r'\.py$'), ('data', r'\.json$')):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):
-        if re.search(pat, f) and f != 'photos_index.json':          # (the repo's backup of the photo credits; the app gets photos.json)
+        if re.search(pat, f) and f not in ('photos_index.json', 'places.json'):     # places.json is a file of its own (the page reads it too)
+                     # (the repo's backup of the photo credits; the app gets photos.json)
             files['%s/%s' % (d, f)] = open(os.path.join(ROOT, d, f), encoding='utf-8').read()
 for f in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
     files['stats/' + f] = open(os.path.join(ROOT, 'stats', f), encoding='utf-8').read()
@@ -137,6 +139,7 @@ async function init() {
   for (const [p, t] of Object.entries(b.files)) {
     const f = '/jn/' + p; py.FS.mkdirTree(f.slice(0, f.lastIndexOf('/'))); py.FS.writeFile(f, t);
   }
+  py.FS.writeFile('/jn/data/places.json', await (await fetch('places.json')).text());
   for (const m of ['/jn/races', '/jn/persist']) { py.FS.mkdirTree(m); py.FS.mount(py.FS.filesystems.IDBFS, {}, m); }
   await syncfs(true);
   py.runPython("import sys\nsys.path.insert(0, '/jn/engine')\nimport offline");
@@ -184,6 +187,37 @@ if os.path.exists(src):
     data = re.sub(r'"RULES":"jn-rules-\d+"', '"RULES":"%s"' % RULES, '\n'.join(lines) + '\n')
     open(os.path.join(APPDIR, 'data.js'), 'w', encoding='utf-8').write(data)
 data = open(os.path.join(APPDIR, 'data.js'), encoding='utf-8').read()
+# stations with their full coordinates, so the walks on the page are the referee's to the minute (rules 25)
+_i = data.index('const ST=') + 9
+_st, _n = json.JSONDecoder().raw_decode(data[_i:])
+_w = json.load(open(os.path.join(ROOT, 'data', 'world_static.json'), encoding='utf-8'))['stations']
+assert len(_st) == len(_w)
+for a, b in zip(_st, _w):
+    a[2], a[3] = b['lat'], b['lon']
+data = data[:_i] + json.dumps(_st, ensure_ascii=False, separators=(',', ':')) + data[_i + _n:]
+# how attempts unfold, with the average time at the spot worked out by the engine
+sys.path.insert(0, os.path.join(ROOT, 'engine'))
+import game as _G  # noqa: E402
+_lv = json.load(open(os.path.join(ROOT, 'data', 'live.json'), encoding='utf-8'))['ch']
+
+
+def _core(p):
+    if p['k'] == 'prac':
+        return _G.lv_prac_left(p, 0, 1)
+    if p['k'] in ('step', 'streak'):
+        return sum(q * e for q, e in zip(p.get('s0') or [1], _G.lv_looks(p, 1))) * (p['att'] + p['w']) - p['w']
+    return _G.lv_fresh_spot(p, 1) if p['k'] == 'spots' else None
+
+
+for _p in _lv.values():
+    e = _core(_p)
+    if e is not None:
+        _p['e'] = round(e, 1)
+        for _a in (_p.get('alt') or {}).values():
+            _a['e'] = round(_core(dict(_p, **_a)), 1)
+data += '\nconst LV=' + json.dumps(_lv, separators=(',', ':')) + ';\n'
+shutil.copy(os.path.join(ROOT, 'data', 'places.json'), os.path.join(OUT, 'places.json'))
+shutil.copy(os.path.join(ROOT, 'data', 'PLACES-LICENSE.txt'), os.path.join(OUT, 'places-license.txt'))
 assert '"RULES":"%s"' % RULES in data and '</script' not in data
 rd = lambda *p: open(os.path.join(APPDIR, *p), encoding='utf-8').read()
 code = 'const ICONS=%s;\n' % rd('icons', 'icons.json') + '\n'.join(rd('js', f) for f in sorted(os.listdir(os.path.join(APPDIR, 'js'))) if f.endswith('.js'))

@@ -9,7 +9,7 @@ function rpTrack(tm){const rides=[];if(!tm||!tm.trail||!tm.trail.length)return {
     return {start:tm.trail[0][1],rides}}
   for(const e of tm.trail){const x=e[2];if(!x)continue;const [r,k,d,b,a]=x;const R=RT[r];if(!R||!TRd(R,d).length)continue;const base=d*DAY+TRd(R,d)[k];const p=[];
     for(let i=b;i<=a;i++){if(i>b)p.push([base+R[3][i],R[2][i]]);if(i<a)p.push([base+R[4][i],R[2][i]])}
-    rides.push({dep:p[0][0],arr:p[p.length-1][0],from:R[2][b],to:R[2][a],pts:p,name:R[0],kind:R[1]})}
+    rides.push({dep:p[0][0],arr:p[p.length-1][0],from:R[2][b],to:R[2][a],pts:p,name:R[0],kind:R[1],x})}
   return {start:tm.trail[0][1],rides}}
 function rpPos(tk,T){let st=tk.start;
   for(const R of tk.rides){if(R.dep>T)break;if(R.arr<=T){st=R.to;continue}

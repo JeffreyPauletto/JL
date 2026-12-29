@@ -4,7 +4,7 @@ function renderHeader(){const p=S.pub,V=S.V,me=ME(),bot=BOT(),st=$('stats');
   $('raceId').textContent=p?'Race '+p.race+(p.level&&LEVELNAME[p.level]?', '+LEVELNAME[p.level]+' bot':''):'';
   if(!me){st.innerHTML='<span class="wide1">'+esc(p&&p.phase==='setup'?'Pick the bot you want to race.':APP.ready?'No race open.':'Loading the referee…')+'</span>';measure();return}
   // finished race: the clock shows the finish time, not Jeff's last decision (j8 close-out)
-  const fin=p.phase==='finished',t=fin&&p.result&&p.result.t!=null?p.result.t:V?V.t:p.now,d=dayOf(t),I=initials();
+  const fin=p.phase==='finished',t=S.lp?S.lp.t:fin&&p.result&&p.result.t!=null?p.result.t:V?V.t:p.now,d=dayOf(t),I=initials();
   const spot=(x,own)=>{const w=x.where||{},q=spref(x.at),un=x.unlocked.includes(q),lk=sn(x.at)===pn(q)&&own?(un?'unlocked':'locked'):sn(x.at)===pn(q)?'':pn(q);
     if(x.finished!=null)return ['Finished','day '+(dayOf(x.finished)+1)+' at '+hm(x.finished)];
     if(w.mode==='ride')return ['→ '+sn(w.to),'arrives '+hm(w.arr),'',true];
@@ -16,7 +16,8 @@ function renderHeader(){const p=S.pub,V=S.V,me=ME(),bot=BOT(),st=$('stats');
   st.innerHTML='<div class="bclock'+(isWe(d)?' we':'')+'"><b>'+hm(t)+'</b><span>'+esc(dayLabel(d))+'</span></div><div class="bteams">'+row('you',I.you,me,true,ps)+row('bot',I.bot,bot,false,'')+'</div>';measure()}
 
 // ---------------------------------------------------------------- render: decision desk
-function planOn(){return !!(S.V&&S.key&&S.pub&&S.pub.phase==='running'&&ME())}
+// the planner is on, unless an attempt is playing back or waits for your choice
+function planOn(){return !!(S.V&&S.key&&S.pub&&S.pub.phase==='running'&&!S.lp&&S.V.need!=='live'&&ME())}
 function renderDecide(){saveDraft();if(planOn()){if(planTouched())renderHeader();project()}renderDecideInner();if(planOn())renderPlan0(true);else{$('planPanel').hidden=true;renderTool();renderTray()}}
 function planLive(){return !!(myTurn()&&S.V&&S.V.need==='plan'&&(!ordersSent()||S.editSent))}
 // the station photo beside the decision; tap it for the full picture
@@ -34,17 +35,19 @@ function renderDecideInner(){const el=$('decide');const p=S.pub,V=S.V;const put=
   if(p.phase==='setup'){put(renderJoin());bindJoin();return}
   if(!S.key){put('<h2>Restore your key</h2><p style="margin-top:4px">Your private view is sealed with the key from when you joined. Paste your recovery code under Recovery code below.</p>');return}
   if(!V){put('<h2>Waiting for your view…</h2>'+(S.decErr?'<div class="note bad">'+esc(S.decErr)+'</div>':''));return}
+  if(S.lp){put(lvHtml(S.lp.A,S.lp.t,'run'));lvBind();return}
   if(p.phase==='finished'){put(finHtml());bindFin();return}
+  if(V.need==='live'&&V.live&&myTurn()){put(lvHtml(V.live,V.t,lvWaiting()?'sent':'ask')+(lvWaiting()?'':errsHtml(V)+(S.sentNote?'<div class="note" style="margin-top:10px">'+esc(S.sentNote)+'</div>':'')));lvBind();return}
   if(!myTurn()){put(headHtml('The referee is working',ordersSent()?'Running your orders.':'Waiting for the next decision.')+renderPlanSummary());return}
   if(ordersSent()&&!S.editSent){const what=({plan:'plan',vote:'vote',pick:'card choice',respond:'response'})[V.need]||'orders';
     put(headHtml('Sent','Your '+what+' is sealed (#'+S.ordersDoc.seq+') and the referee is running it.')+(sentSummary()?'<p class="small" style="margin-top:10px">'+esc(sentSummary())+'</p>':'')+
       '<div class="act"><button class="btn" id="editSent">Change it</button><span class="small muted">Sending again replaces it, as long as the referee has not run it yet.</span></div>');
     $('editSent').onclick=()=>{S.editSent=true;S.sentNote=null;renderAll()};return}
-  const tail=errsHtml(V)+(S.sentNote?'<div class="note" style="margin-top:10px">'+esc(S.sentNote)+'</div>':'');
-  if(V.need==='vote'){const n=Math.min(C.VOTES,p.board.length);put(headHtml('Morning vote','Stamp out '+n+'. A challenge goes if the bot votes for it too.',true)+tail+renderVote());bindVote();return}
-  if(V.need==='pick'){const pk=V.pick||{drawn:[],n:1};const n=Math.min(pk.n,pk.drawn.length);put(headHtml(pk.drawn.length===1?'You drew a card':n===1?'Keep one card':'Keep '+n+' cards',pk.why?esc(quoteTxt(cap1(pk.why)))+'.':'',true)+tail+renderPick());bindPick();return}
-  if(V.need==='respond'){put(headHtml(V.opts&&V.opts.kind==='curse'?(V.opts.curse&&V.opts.curse.reversed?'Your curse came back':'The bot cursed you'):'New challenge','You can answer now, or let it stand.',true)+tail+renderRespond());bindRespond();return}
-  put(headHtml('Your move',esc(reasonTxt(V)))+tail+digestHtml());const m=$('digMore');if(m)m.onclick=()=>{S.sideTab='news';renderSide();toView($('sidePanel'))}}
+  const lead=lvLead(),tail=errsHtml(V)+(S.sentNote?'<div class="note" style="margin-top:10px">'+esc(S.sentNote)+'</div>':'');
+  if(V.need==='vote'){const n=Math.min(C.VOTES,p.board.length);put(lead+headHtml('Morning vote','Stamp out '+n+'. A challenge goes if the bot votes for it too.',true)+tail+renderVote());bindVote();return}
+  if(V.need==='pick'){const pk=V.pick||{drawn:[],n:1};const n=Math.min(pk.n,pk.drawn.length);put(lead+headHtml(pk.drawn.length===1?'You drew a card':n===1?'Keep one card':'Keep '+n+' cards',pk.why?esc(quoteTxt(cap1(pk.why)))+'.':'',true)+tail+renderPick());bindPick();return}
+  if(V.need==='respond'){put(lead+headHtml(V.opts&&V.opts.kind==='curse'?(V.opts.curse&&V.opts.curse.reversed?'Your curse came back':'The bot cursed you'):'New challenge','You can answer now, or let it stand.',true)+tail+renderRespond());bindRespond();return}
+  put(lead+headHtml('Your move',lead?'':esc(reasonTxt(V)))+tail+digestHtml(lead));const m=$('digMore');if(m)m.onclick=()=>{S.sideTab='news';renderSide();toView($('sidePanel'))}}
 function renderPlanSummary(){const V=S.V;if(!V||!V.plan||!V.plan.length)return '';return '<details style="margin-top:10px"><summary>Your remaining plan ('+V.plan.length+' steps)</summary><ol class="small">'+V.plan.map(st=>'<li>'+esc(stepText(st))+'</li>').join('')+'</ol></details>'}
 
 // what happened since your last move: your own log and the bot's public news. The point you left off is noted when you send.
@@ -54,7 +57,7 @@ function digest(){const V=S.V,lg=V.log||[],nw=((S.pub&&S.pub.news)||[]).filter(e
   const bot=nw.filter(e=>(a?e.n>a.n:e.t>=t0)&&!(e.kind==='curse'&&mine.some(m=>m.k==='curse'&&m.t===e.t)));
   return mine.map((e,i)=>({t:e.t,o:i,txt:e.msg,k:e.k})).concat(bot.map(e=>({t:e.t,o:1e5+e.n,txt:e.text.replace(/^Claude bot /,'Bot ').replace(/ \(([^)]*)\)\.$/,', $1.'),k:'bot'}))).sort((x,y)=>y.t-x.t||y.o-x.o)}
 const quoteTxt=s=>s.replace(/"([^"]*)"/g,'“$1”');
-function digestHtml(){const D=digest();if(!D.length)return '';const n=isWide()?6:4;
+function digestHtml(lead){const D=digest().filter(e=>!(lead&&(e.k==='ok'||e.k==='fail')&&e.t===S.lvDone.end));if(!D.length)return '';const n=isWide()?6:4;
   return '<div class="digest"><ul class="feed">'+D.slice(0,n).map(e=>'<li><span class="tm">'+esc(fmtS(e.t,S.V.t))+'</span><span class="'+(e.k==='fail'||e.k==='curse'||e.k==='break'?'err':e.k==='ok'?'ok':'')+'">'+(e.k==='bot'?'<i class="bdot"></i>':'')+esc(quoteTxt(e.txt))+'</span></li>').join('')+'</ul>'+
     (D.length>n?'<button class="lnk small" id="digMore">'+(D.length-n)+' more in News</button>':'')+'</div>'}
 

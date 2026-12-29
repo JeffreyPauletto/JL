@@ -12,6 +12,7 @@ async function init() {
   for (const [p, t] of Object.entries(b.files)) {
     const f = '/jn/' + p; py.FS.mkdirTree(f.slice(0, f.lastIndexOf('/'))); py.FS.writeFile(f, t);
   }
+  py.FS.writeFile('/jn/data/places.json', await (await fetch('places.json')).text());
   for (const m of ['/jn/races', '/jn/persist']) { py.FS.mkdirTree(m); py.FS.mount(py.FS.filesystems.IDBFS, {}, m); }
   await syncfs(true);
   py.runPython("import sys\nsys.path.insert(0, '/jn/engine')\nimport offline");

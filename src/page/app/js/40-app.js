@@ -27,7 +27,7 @@ async function runTurn(kind,doc){const race=doc.race;
   try{const r=await wcall(kind,{race,doc});
     if(race===APP.race){APP.docs=r.docs;ldbFire('race/public');ldbFire('race/jeff')}
     if(r.docs&&r.docs.public&&r.docs.public.phase==='finished')await closeOut(race)}
-  catch(e){if(kind==='orders'&&APP.orders[race]&&APP.orders[race].seq===doc.seq){APP.orders[race]=null;lsSet('jljn-orders-'+race,'');ldbFire('race/orders')}
+  catch(e){S.lvSent=null;if(kind==='orders'&&APP.orders[race]&&APP.orders[race].seq===doc.seq){APP.orders[race]=null;lsSet('jljn-orders-'+race,'');ldbFire('race/orders')}
     appErr(e,kind==='orders'?'The referee could not run your orders':kind==='join'?'The race could not start':'The new key was not accepted')}
   appBusy('');await refreshRaces();renderAll()}
 async function closeOut(race){appBusy('Race over. Checking it and updating the Season records…');
@@ -111,7 +111,7 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
     '<p class="small muted">The app downloads every station photo by itself whenever it is online (about 175 MB) and keeps them on this device for offline play.</p>'+
     (APP.persist===true?'<p class="small muted">Storage on this device is protected: the browser will not clear the app’s races or photos to free space.</p>':APP.persist===false?'<p class="small muted">This browser has not protected the app’s storage yet; installing the app (Add to Home screen) usually does. Until then it could clear photos and races if the device runs very low on space.</p>':''));
   h+=det('device','This device','<label class="row">Race names start with <input type="text" id="apTag" value="'+esc(APP.tag)+'" maxlength="3" style="width:4.5em"></label><p class="small muted">Use a different letter on each device (a for the phone, d for the desktop), so their races never share a name.</p>');
-  h+='<p class="small muted">App '+esc(APP.version)+'</p>';
+  h+='<p class="small muted">App '+esc(APP.version)+'. Places '+OSMTXT+'</p>';
   const top=el.scrollTop;el.innerHTML=h;el.scrollTop=top;bindProf();markMenu();el.querySelectorAll('[data-det]').forEach(d=>d.ontoggle=()=>{APP.det[d.dataset.det]=d.open});
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;markMenu();renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
@@ -122,7 +122,7 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
     if(APP.ph)APP.ph.stop=true;appBusy('Updating…');APP.update.postMessage('skipWaiting');setTimeout(()=>location.reload(),8000)});
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openRace(b.dataset.open);closeDrawer()});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{APP.confirm='del:'+b.dataset.del;renderDrawer()});
-  el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r});['seen','draft','orders'].forEach(k=>lsDel('jljn-'+k+'-'+r))}catch(e){appErr(e,'The race could not be deleted')}
+  el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r});['seen','draft','orders','lv'].forEach(k=>lsDel('jljn-'+k+'-'+r))}catch(e){appErr(e,'The race could not be deleted')}
     await refreshRaces();if(r===APP.race)openRace(null)});
   const imp=$('apImport');if(imp)imp.onchange=()=>appImport(imp.files&&imp.files[0]);
   const tg=$('apTag');if(tg)tg.onchange=()=>{const v=tg.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,3);if(v){APP.tag=v;lsSet('jljn-app-tag',v)}tg.value=APP.tag}}
@@ -176,13 +176,14 @@ async function appInit(){
       const seen=w=>{if(w&&navigator.serviceWorker.controller){APP.update=w;markMenu();renderDrawer()}};
       seen(reg.waiting);reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')seen(w)})});
       let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&APP.update){rl=true;location.reload()}})}catch(e){}}
+  const plc=fetch('places.json').then(r=>r.json()).then(j=>{PLC=j}).catch(()=>{});     // the real places near each station (rules 25)
   fetch('photos.json').then(r=>r.json()).then(P=>{setTimeout(photosAuto,4000);const m={};for(const k in P){const x=P[k];m[k]={u:x[8]?'photos/st'+k+'.jpg':'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(x[0])+'?width=640',
       src:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(x[0]),by:x[1],lic:x[2],licurl:x[3],kind:x[4],title:x[5],w:x[6],h:x[7]}}APP.photos=m;ldbFire('c:photos')}).catch(()=>{});
   APP.worker=new Worker('worker.js');
   APP.worker.onmessage=e=>{const m=e.data;if(m.progress){APP.progress=m.progress;renderAll();renderDrawer();return}
     const p=APP.pending[m.id];if(!p)return;delete APP.pending[m.id];m.ok?p.res(m.result):p.rej(new Error(m.error))};
   APP.worker.onerror=e=>appErr(e.message||e,'The referee stopped');
-  try{await wcall('init');APP.ready=true;try{APP.prof=await wcall('profiles')}catch(e){}markMenu();APP.results=await wcall('results');ldbFire('c:results');await refreshRaces();
+  try{await wcall('init');APP.ready=true;try{APP.prof=await wcall('profiles')}catch(e){}markMenu();APP.results=await wcall('results');ldbFire('c:results');await refreshRaces();await plc;
     const last=lsGet('jljn-app-race');const pick=APP.races.find(r=>r.race===last)||APP.races.slice().sort((a,b)=>b.created-a.created)[0];
     await openRace(pick?pick.race:null)}
   catch(e){appErr(e,'The referee could not start')}
@@ -195,7 +196,7 @@ async function boot(){initMap();renderAll();
   db.collection('photos').onSnapshot(q=>{const m={};(q&&q.docs?q.docs:[]).forEach(d=>{const x=d.data();if(x&&x.st)Object.assign(m,x.st)});S.photos=m;renderDecideInner();renderSide()});
   db.collection('results').onSnapshot(q=>{S.results=(q&&q.docs?q.docs:[]).map(d=>d.data()).filter(r=>r&&r.race&&r.teams);renderSide();if(S.pub&&S.pub.phase==='finished')renderDecideInner()});
   appInit()}
-async function onPub(){const p=S.pub;if(p&&p.race!==S.race){S.race=p.race;S.key=null;S.V=null;S.plan=[];S.planT=null;S.sentNote=null;S.joinNote=null;
+async function onPub(){const p=S.pub;if(!p||p.race!==S.race){lpStop();S.lvDone=S.lvSent=null}if(p&&p.race!==S.race){S.race=p.race;S.key=null;S.V=null;S.plan=[];S.planT=null;S.sentNote=null;S.joinNote=null;
     S.keyB64=lsGet('jljn-key-'+p.race);if(S.keyB64){try{S.key=await aesKey(a2b(S.keyB64))}catch(e){S.key=null}}}
   await decryptView()}
 // race/jeff holds either the ciphertext itself (ct, before 19 Nov 2026) or the id of an uploaded file holding it (asset)
@@ -220,7 +221,7 @@ async function decryptView(){S.decErr=null;const j=S.jraw,mine=!!(j&&j.ct&&S.rac
   if(S.V&&(S.planT!==S.V.t||S.needSeen!==S.V.need||S.pickSig!==pkSig||again)){const keepDraft=S.planT===S.V.t&&S.V.need==='plan'&&S.needSeen!=='plan';if(!keepDraft)S.plan=[];S.sentNote=null;S.editSent=false;S.vote=[];S.keep=[];S.disc=[];S.respond=null;S.choose=null;S.routeRes=null;S.preview=null;S.selC=null;S.selH=null;S.reachHtml='';S.dest=null;S.destTxt='';S.fresh=true;
     if(S.V.need==='plan'&&S.V.plan&&S.V.plan.length)S.keepPlanOffer=true;else S.keepPlanOffer=false}
   if(S.V){S.planT=S.V.t;S.needSeen=S.V.need;S.pickSig=pkSig;S.oseqSeen=S.V.oseq||0}
-  const fresh=S.fresh;S.fresh=false;if(fresh)loadDraft();if(fresh&&S.V&&ME()){const m=ME();S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';S.stripFor=null}
+  const fresh=S.fresh;S.fresh=false;if(fresh){loadDraft();lpStart()}if(fresh&&S.V&&ME()){const m=ME();S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';S.stripFor=null}
   if(S.V&&S.view!==S.race){S.view=S.race;const m=ME();if(m)centerOn(m.at,700)}
   else if(S.V&&ME()){const m=ME();const x=SX(m.at),y=SY(m.at);if(x<VIEW.x||x>VIEW.x+VIEW.w||y<VIEW.y||y>VIEW.y+VIEW.h)setView({cx:x,cy:y,w:VIEW.w})}
   renderAll();if(fresh&&S.seenOne){const b=isWide()?0:document.querySelector('.brandrow').offsetHeight;window.scrollTo(0,b)}if(fresh)S.seenOne=true}
@@ -291,17 +292,18 @@ function sentSummary(){const b=S.sentBody;if(!b)return '';const s=sentSummary0()
   return b.plan_next&&b.plan_next.length?s+' Then your drafted plan ('+b.plan_next.length+' step'+(b.plan_next.length===1?'':'s')+') starts.':s}
 function sentSummary0(){const b=S.sentBody;if(!b)return '';const V=S.V;
   if(b.keep){const k=b.keep.length?b.keep.map(cname).join(', '):'nothing';return 'Keep '+k+(b.discard&&b.discard.length?'; discard '+b.discard.map(cname).join(', '):'')+'.'}
+  if(b.live)return ({go:'Carry on.',move:'Move on.',auto:'Run until it’s done.',stop:'Stop here.'})[b.live]||'';
   if(b.vote)return 'Vote to remove: '+b.vote.map(c=>CH[c]?CH[c].name:c).join('; ')+'.';
   if('respond' in b&&V&&V.need==='respond')return b.respond?'Play '+cname(b.respond)+(b.choose&&CH[b.choose]?' (choose “'+CH[b.choose].name+'”)':'')+'.':'No response.';
   if(b.plan){if(b.keep_plan)return 'Keep the rest of your current plan.';const sp=spendList(b.plan);if(sp.length)return sentPlanTxt(b.plan)+' Spends: '+sp.join(', ')+'.';return b.plan.length?b.plan.length+' step'+(b.plan.length===1?'':'s')+': '+b.plan.slice(0,4).map(st=>{try{return stepText(st)}catch(e){return st.op}}).join(' · ')+(b.plan.length>4?' …':''):'An empty plan.'}
   return ''}
 function sentPlanTxt(pl){return pl.length+' step'+(pl.length===1?'':'s')+': '+pl.slice(0,4).map(st=>{try{return stepText(st)}catch(e){return st.op}}).join(' · ')+(pl.length>4?' …':'')}
 function ordersSent(){const o=S.ordersDoc;return !!(o&&o.race===S.race&&S.V&&o.t===S.V.t&&o.seq>(S.V.oseq||0))}
-async function send(body){if(!myTurn()||!S.key||S.sending)return;S.sending=true;markSeen();renderAll();
+async function send(body){if(!myTurn()||!S.key||S.sending)return;S.sending=true;markSeen();if(body.live){S.lvSent=S.race+'|'+S.V.t+'|'+(S.V.oseq||0);S.lvSentB=body}renderAll();
   try{const seq=Math.max(S.V.oseq||0,(S.ordersDoc&&S.ordersDoc.race===S.race&&S.ordersDoc.seq)||0)+1;
     const full=Object.assign({seq,t:S.V.t,race:S.race},body);
     const blob=await aesEnc(S.key,full,'JLJN|'+S.race+'|orders');
     await S.db.doc('race/orders').set({race:S.race,seq,blob,t:S.V.t,at:Date.now()});
     S.sentNote=null;S.editSent=false;S.planReopened=false}
-  catch(e){S.sentNote='Sending failed: '+(e&&e.code||e&&e.message||e)}
+  catch(e){S.sentNote='Sending failed: '+(e&&e.code||e&&e.message||e);S.lvSent=null}
   S.sending=false;renderAll()}

@@ -39,7 +39,7 @@ from game import Game, Data, Rand, LEVELS  # noqa: E402
 import bot  # noqa: E402
 
 TAG = 'JLJN'
-ORDER_KEYS = ('plan', 'keep_plan', 'vote', 'keep', 'discard', 'respond', 'choose')
+ORDER_KEYS = ('plan', 'keep_plan', 'vote', 'keep', 'discard', 'respond', 'choose', 'live', 'to')
 
 
 def canon(o):
@@ -94,7 +94,14 @@ def main():
         check(getattr(D, 'deck2_sha', None) == commit['deck2_sha'], 'deck rework (deck2.json) matches the record published at the start')
     if commit.get('deck3_sha'):
         check(getattr(D, 'deck3_sha', None) == commit['deck3_sha'], 'doubled decks (deck3.json) match the record published at the start')
-    if commit.get('commit_fmt') == TAG + '5':
+    if commit.get('live_sha'):
+        check(getattr(D, 'live_sha', None) == commit['live_sha'], 'how attempts unfold (live.json) matches the record published at the start')
+        check(getattr(D, 'places_sha', None) == commit['places_sha'], 'real places (places.json) match the record published at the start')
+    if commit.get('commit_fmt') == TAG + '6':
+        c = sha('%s6|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' % (TAG, commit['data_sha'], commit['deck_sha'], commit['patch_sha'], commit['any_sha'],
+                                                                commit['deck2_sha'], commit['deck3_sha'], commit['live_sha'], commit['places_sha'],
+                                                                commit['engine_sha'], race, level, secret['salt'], secret['S']))
+    elif commit.get('commit_fmt') == TAG + '5':
         c = sha('%s5|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' % (TAG, commit['data_sha'], commit['deck_sha'], commit['patch_sha'], commit['any_sha'],
                                                           commit['deck2_sha'], commit['deck3_sha'], commit['engine_sha'], race, level,
                                                           secret['salt'], secret['S']))

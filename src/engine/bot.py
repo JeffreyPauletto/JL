@@ -7,7 +7,7 @@ import json
 import os
 
 from game import (Rand, DAY, T_START, T_END, LEEWAY, HOKKAIDO, HAND_MAX, VOTES, options_at, sites_in_pref,
-                  day_of, sunset, other, pref_fits)
+                  day_of, sunset, other, pref_fits, lv_total, lv_ps)
 from router import plan as rplan, pass_plan
 from worldlib import hav
 
@@ -223,6 +223,9 @@ class Ctx:
         """(cost, success prob, minutes needed, until) for attempting cid via option o at station s, arriving ta."""
         D, L = self.D, self.L
         c = D.chals[cid]
+        par = self.g.lv_par(cid, o[0])
+        if par:
+            return self.live_cost(cid, o, s, ta, end, par)
         site, access, att, p, label = o
         B = end - ta
         r = c['retry']
@@ -282,6 +285,29 @@ class Ctx:
         cost = (ta - self.t) + et + (1 - ps) * L['fail_pen'] - ps * val
         return cost, ps, need, min(end, ta + need)
 
+    def live_cost(self, cid, o, s, ta, end, par):
+        """chal_cost for a challenge that unfolds (rules 25): its expected time if played through, and the chance that the day
+        is long enough for it."""
+        r = self.g.lv_est(ME, cid, o, s, ta) if s == self.at else lv_total(self.D, par, cid, o, s, ta)
+        if r is None:
+            return None
+        et, first = r
+        if ta + first > end or s == self.at and not self.g.lv_fits(ME, cid, o, s, ta):
+            return None
+        cyc = {'visit': 40, 'trains': 15}.get(par['k'], par['att'] + par['w'])
+        ps = 1.0 if par['k'] == 'trains' and par['m'] != 'each' else lv_ps((end - ta - first + cyc) / (max(0, et - first) + cyc))
+        cost = (ta - self.t) + min(et, end - ta) + (1 - ps) * self.L['fail_pen'] - ps * self.card_v_draw(self.D.chals[cid]['reward'])
+        return cost, ps, first, end
+
+    def live_spot(self, cid, q, t):
+        """The least expected time for a challenge that unfolds, over the stations of prefecture q where it can be done."""
+        D = self.D
+        key = ('pmin', cid, q)
+        if key not in D._lvc:
+            v = [lv_total(D, self.g.lv_par(cid, o[0]), cid, o, s, t) for s in sites_in_pref(D, cid, q) or [] for o in options_at(D, cid, s)]
+            D._lvc[key] = min([x[0] for x in v if x], default=None)
+        return D._lvc[key]
+
     def card_v_draw(self, n):
         if n <= 0:
             return 0
@@ -330,6 +356,11 @@ class Ctx:
                 r = self.chal_cost(cid, o, s, self.t, self.t + 600)
                 if r and (best is None or r[0] < best):
                     best = r[0]
+            if self.g.lv_par(cid):
+                m = self.live_spot(cid, q, self.t)
+                if m is not None and (best is None or 40 + m - self.card_v_draw(D.chals[cid]['reward']) < best):
+                    best = 40 + m - self.card_v_draw(D.chals[cid]['reward'])
+                continue
             ss = sites_in_pref(D, cid, q)
             if ss:
                 c = D.chals[cid]
@@ -450,6 +481,34 @@ def respond(cx):
             if best:
                 return {'respond': c, 'choose': best[1]}
     return {'respond': None}
+
+
+def live(cx):
+    """A stop in the bot's own attempt (rules 25): carry on, move on, turn to another challenge here, or play an Unlock card."""
+    D, g, op = cx.D, cx.g, cx.v['opts']
+    left_today = cx.hi - cx.t
+
+    def cost(left):
+        ps = lv_ps(left_today / max(1, left))
+        return left + (1 - ps) * cx.L['fail_pen'] - ps * cx.card_v_draw(D.chals[op['c']]['reward'])
+    ways = ([(cost(op['go']['left']), 0, {'live': 'go'})] if op['go'] else []) + \
+        [(cost(m['left']), 1 + i, {'live': 'move', 'to': m['to']}) for i, m in enumerate(op['mv'])]
+    if not ways:
+        return {'live': 'stop'}
+    c0, _, o = min(ways, key=lambda x: x[:2])
+    t2 = cx.t + op['bk']
+    b = cx.best_option_at(cx.at, t2, cx.hi, [c for c in cx.v['board'] if c != op['c']]) if t2 < cx.hi - 20 else None
+    if b and b[1] == op['c']:
+        b = None
+    unl = [c for c in cx.hand if D.ctype(c)['kind'] == 'unlock' and g.play_check(ME, {'op': 'play', 'card': c}, cx.t) is None]
+    if unl and min(c0, b[0] if b else 1e9) > cx.L['unlock_th'] and t2 < cx.hi:
+        return {'live': 'stop', 'plan': [{'op': 'play', 'card': min(unl, key=cx.card_value)}]}
+    if b and b[0] + 10 < c0:
+        st = {'op': 'chal', 'c': b[1], 'site': b[2][0], 'until': int(b[3][3])}
+        if D.chals[b[1]].get('needs_card'):
+            st['eat'] = min(cx.hand, key=cx.card_value)
+        return {'live': 'stop', 'plan': [st]}
+    return o
 
 
 def curse_steps(cx):
@@ -1077,6 +1136,10 @@ def turn(g, level, key):
         o = pick(cx)
     elif need == 'respond':
         o = respond(cx)
+    elif need == 'live':
+        o = live(cx)
+        if o.get('plan') and g.validate(ME, o['plan'], cx.t + cx.v['opts']['bk'])[0]:
+            o = {'live': cx.v['opts']['best']} if cx.v['opts']['best'] != 'move' else {'live': 'move', 'to': cx.v['opts']['mv'][0]['to']}
     else:
         steps = make_plan(cx)
         errs, _ = g.validate(ME, steps, cx.t)

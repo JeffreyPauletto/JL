@@ -55,21 +55,64 @@ const SIDX={};function siteIdx(cid){if(SIDX[cid])return SIDX[cid];const ix=new M
 function officeWin(cid,site,day){const x=CH[cid].where.sites[site];const wd=new Date(Date.parse(C.DAY0+'T12:00:00Z')+day*864e5).getUTCDay();const we=wd===0||wd===6;
   if((x[7]==='wkd'&&we)||(x[7]==='we'&&!we))return null;return [day*DAY+x[5],day*DAY+x[6]]}
 const DAYS_TXT={all:'every day',wkd:'weekdays only',we:'weekends only'};
-function optionsAt(cid,s){const c=CH[cid],wh=c.where,out=[];
+// ---- attempts that unfold (rules 25; mirror of the live attempt helpers in engine/game.py). LV: how each challenge behaves
+// (data/live.json); PLC: the real places near each station (places.json, loaded before the page first draws).
+let PLC={types:{},at:{},through:{}};
+function liveOn(){return !!(S.pub&&S.pub.live)}
+function lvPar(cid,site){const p=liveOn()?LV[cid]:null;if(!p||!p.alt)return p||null;return Object.assign({},p,p.alt[site>=0?'site':String(site)]||{})}
+function wayMins(a,b){const la=(a[0]+b[0])/200000*0.017453292519943295,q=la*la,c=1-q/2*(1-q/12*(1-q/30*(1-q/56*(1-q/90))));
+  const dx=(a[1]-b[1])/100000*111.32*c,dy=(a[0]-b[0])/100000*110.95,km=Math.sqrt(dx*dx+dy*dy);return Math.max(2,Math.floor(Math.min(km*15.625,10+2.4*km)+0.5))}
+const NEARC=new Map();
+function placesNear(pl,s){const k=pl+'|'+s;let r=NEARC.get(k);if(r)return r;const T=PLC.types[pl]||[],xy=[Math.round(ST[s][2]*1e5),Math.round(ST[s][3]*1e5)];
+  r=((PLC.at[pl]||{})[s]||[]).map(i=>[i,wayMins(xy,[T[i][1],T[i][2]]),T[i][0],!!T[i][3]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);NEARC.set(k,r);return r}
+// where a visit can go: [[minutes from the station, known, [minutes to the others], key, name], ...] and the first one
+function lvNear(par,site,access,label,s){if(site<=-11){const pl=placesNear(par.pl,s).slice(0,4),T=PLC.types[par.pl];
+    return [pl.map(([i,m,nm,kn])=>[m,kn,pl.map(([k])=>i===k?0:wayMins([T[i][1],T[i][2]],[T[k][1],T[k][2]])),par.pl+':'+i,nm]),-11-site]}
+  return [[[access,site>=0,[],site>=0?'s'+site:'',site>=0?label:'']],0]}
+const PLTXT={temple:'temple','temple+':'well-known temple',shrine:'shrine','shrine+':'well-known shrine',inari:'Inari shrine',beach:'beach',cape:'cape',lighthouse:'lighthouse',waterfall:'waterfall',bath:'public bath',brewery:'sake brewery',viewpoint:'viewpoint',peak:'summit',garden:'garden',post:'post office',bowling:'bowling alley',arcade:'arcade',karaoke:'karaoke place',ferris:'Ferris wheel'};
+// the kind of real place a challenge needs, if it can only be done near one
+function lvPlace(cid){const lv=liveOn()?LV[cid]:null;return lv&&lv.pl&&!lv.gen&&CH[cid].where.kind!=='sites'?PLTXT[lv.pl]:''}
+const LV_WAITS=[43,66,88,111];
+function lvVisitLeft(par,near,j,seen){const h=Math.min(.95,par.h[near[j][1]?1:0]),here=par.att+near[j][0];let on=[];
+  if(seen.length<3)on=near.map((_,k)=>k).filter(k=>k!==j&&!seen.includes(k)&&near[j][2].length).map(k=>near[j][2][k]+lvVisitLeft(par,near,k,seen.concat([j])));
+  if(!near[j][2].length&&par.mv)on=[par.mv+(h*here+(1-h)*(LV_WAITS[1]+here))];const alt=on.length?Math.min(...on):1e9;
+  return h*here+(1-h)*LV_WAITS.reduce((a,x)=>a+Math.min(x+here,alt),0)/4}
+const CALLC=new Map();
+function lvCalls(s,what,day){const k=s+'|'+what+'|'+(isWe(day)?1:0);let r=CALLC.get(k);if(r)return r;r=[];
+  for(const [rid,i] of AT_ST[s]){const R=RT[rid];if((R[1]==='sk')!==(what==='sk')||['ferry','bus','brt'].includes(R[1]))continue;if(what==='dep'&&i===R[2].length-1)continue;
+    const off=i&&what!=='dep'?R[3][i]:R[4][i];for(const x of TRd(R,day))r.push([x+off,R[0],1])}
+  if(what==='sk')for(const [rid,off] of (PLC.through||{})[s]||[])for(const x of TRd(RT[rid],day))r.push([x+off,RT[rid][0],0]);
+  r.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0)||a[2]-b[2]);r=r.filter((x,i)=>!i||x[0]!==r[i-1][0]||x[1]!==r[i-1][1]||x[2]!==r[i-1][2]);CALLC.set(k,r);return r}
+function lvTrains(par,s,t){const base=dayOf(t)*DAY,out=[];let last=null;for(const [x,nm,sp] of lvCalls(s,par.what,dayOf(t))){if(base+x<t)continue;if(par.m==='count'&&last!==null&&x-last<3)continue;if(par.stop&&!sp)continue;last=x;out.push([base+x,nm,sp])}return out}
+// [expected minutes, least minutes] to do a challenge by option o from station s and be back, setting off at t; null: no train that counts any more today
+const LVTC=new Map();
+function lvTotal(cid,o,s,t){const par=lvPar(cid,o[0]),a=o[1],hi=dayOf(t)*DAY+C.T_END;
+  if(par.k==='trains'){const w=Math.max(1,a),L=lvTrains(par,s,t+w).filter(x=>x[0]<=hi);if(!L.length)return null;
+    if(par.m==='each'){let tot=0,q=1,tl=t+w;for(const x of L){tl=x[0];tot+=q*par.p*(x[0]-t-w);q*=1-par.p;if(q<0.02)break}return [w+a+tot+q*(tl-t-w+60),w+a+L[0][0]-t-w]}
+    const seen=new Set();let n=par.n;for(const x of L){if(par.m==='kinds'){if(seen.has(x[1]))continue;seen.add(x[1])}if(!--n)return [a+x[0]-t,a+x[0]-t]}return null}
+  if(par.k==='visit'){const key=cid+'|'+o[0]+'|'+a+'|'+s;let r=LVTC.get(key);if(!r){const [near,j]=lvNear(par,o[0],a,'',s);r=[a+lvVisitLeft(par,near,j,[]),2*a+par.att];LVTC.set(key,r)}
+    const T=shutTill(cid,o,s,t);if(T){const w=Math.max(t+a,T)-t+par.att+a;return [w,w]}return r}
+  const c=par.att+par.w;return [2*a+par.e,2*a+(par.k==='step'||par.k==='streak'?(par.K-(par.s0||[1]).length+1)*c-par.w:par.att)]}
+// a place you found shut earlier today: when it opens
+function shutTill(cid,o,s,t){const V=S.V;if(!V||!V.shut)return null;const par=lvPar(cid,o[0]);if(!par||par.k!=='visit')return null;const [near,j]=lvNear(par,o[0],o[1],o[4],s);
+  const T=V.shut[cid+'|'+(near[j][3]||'u0@'+s)+'|'+dayOf(t)];return T&&T>t+o[1]?T:null}
+function optionsAt(cid,s){const c=CH[cid],wh=c.where,out=[];const lv=liveOn()?LV[cid]:null;
+  if(lv&&lv.pl&&wh.kind!=='sites'){placesNear(lv.pl,s).slice(0,lv.tour?1:3).forEach(([i,m,nm,kn],j)=>out.push([-11-j,m,lv.att,lv.k==='visit'?lv.h[kn?1:0]:c.p,nm]));if(out.length||!lv.gen)return out}
   if(wh.kind==='sites'){(siteIdx(cid).get(s)||[]).forEach(i=>{const x=wh.sites[i];out.push([i,x[2],c.attempt,c.p,x[0]])});
     [['also',-1],['also2',-2]].forEach(([k,code])=>{if(wh[k]&&genericOk(wh[k],s)){const a=wh[k];out.push([code,a.access||0,a.attempt??c.attempt,a.p??c.p,'nearby'])}})}
   else if(wh.kind!=='ferry'&&genericOk(wh,s))out.push([-1,wh.access||0,c.attempt,c.p,'here']);
   return out}
 const PREF_OK={};
-function prefsFor(cid){if(PREF_OK[cid])return PREF_OK[cid];const set=new Set();const wh=CH[cid].where;
+function prefsFor(cid){const pk=cid+(liveOn()?'*':'');if(PREF_OK[pk])return PREF_OK[pk];const set=new Set();const wh=CH[cid].where;
   if(wh.kind==='ferry'){RT.forEach(r=>{if(r[1]!=='ferry')return;const st=r[2],ar=r[3],dp=r[4];   // a ferry ride of an hour or more ending there
     for(let i=0;i<st.length;i++)for(let j=i+1;j<st.length;j++)if(ar[j]-dp[i]>=60)set.add(spref(st[j]))})}
   else for(let s=0;s<NS;s++){const q=spref(s);if(!set.has(q)&&optionsAt(cid,s).length)set.add(q)}
-  return PREF_OK[cid]=set}
+  return PREF_OK[pk]=set}
 const RAILP=PREFS.filter(q=>ST.some(s=>s[4]===q));   // prefectures with stations (not Okinawa)
-function sitesInPref(cid,p){const wh=CH[cid].where;if(wh.kind!=='sites')return null;return [...new Set(wh.sites.filter(x=>x[4]===p).map(x=>x[3]))]}
+function sitesInPref(cid,p){const wh=CH[cid].where;if(lvPlace(cid)){const L=Object.keys(PLC.at[LV[cid].pl]||{}).map(Number).filter(s=>spref(s)===p);return L.length>8?null:L}if(wh.kind!=='sites')return null;return [...new Set(wh.sites.filter(x=>x[4]===p).map(x=>x[3]))]}
 function chalTimeCheck(cid,o,at,t,until){const c=CH[cid];const [site,access,att0]=o;let att=att0;const [lo,hi]=bounds(t);
   if(t<lo||t>=hi)return 'Challenges can only be attempted between 08:00 and 20:00.';const r=c.retry;
+  if(lvPar(cid,site)){const x=lvTotal(cid,o,at,t);if(!x)return 'No more trains that count call at '+sn(at)+' today.';const lim=Math.min(until||hi,hi);return t+x[1]>lim?'Not enough time '+(lim<hi?'before '+hm(lim):'left today')+' for "'+c.name+'" from '+sn(at)+' (needs at least '+dur(x[1])+').':null}
   if(r==='sunset'){const ss=dayOf(t)*DAY+sunset(ST[at][2],ST[at][3],dayOf(t));if(t+access>ss)return 'You cannot reach a sunset spot before sunset ('+hm(ss)+') today.';return null}
   if(r==='game'){const g=gameTime(site,dayOf(t));const nm=c.where.sites[site][0];if(g===null)return 'No game at '+nm+' today.';
     if(Math.max(t+access,g)>g+150||Math.max(t+access,g)+att+access>until)return 'You cannot make the '+nm+' game (starts '+hm(g)+').';return null}
@@ -77,7 +120,8 @@ function chalTimeCheck(cid,o,at,t,until){const c=CH[cid];const [site,access,att0
     const st0=Math.max(t+access,w[0]);if(st0+att>w[1]||st0+att+access>until)return 'You cannot reach the dam card office for '+nm+' while it is open ('+hm(w[0])+'-'+hm(w[1])+').';return null}
   if(r==='garden')att=10;if(r==='per_train')att=Math.max(3,Math.round(60/Math.max(0.5,ST[at][7])));
   if(t+access+att+access>until)return 'Not enough time left today for "'+c.name+'" from '+sn(at)+' (needs about '+dur(access*2+att)+').';return null}
-function expectMins(cid,o,at){const c=CH[cid];const [site,access,att0,p]=o;let att=att0;const r=c.retry;
+function expectMins(cid,o,at,t){const c=CH[cid];const [site,access,att0,p]=o;let att=att0;const r=c.retry;
+  if(lvPar(cid,site)){const x=lvTotal(cid,o,at,t!=null?t:S.proj&&S.proj.end?S.proj.end.t:600);return x?x[0]:null}
   if(r==='garden')return 2*access+10+0.45*6.5*6;if(r==='per_train')att=Math.max(3,Math.round(60/Math.max(0.5,ST[at][7])));
   if(r==='sunset'||r==='game')return null;if(r==='office')return 2*access+att;
   let wait=0;if(r.startsWith('wait')||r.startsWith('new_place'))wait=+r.split(' ')[1];

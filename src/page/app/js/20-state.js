@@ -1,15 +1,16 @@
 // ---------------------------------------------------------------- state
 const S={photos:{},photoSel:null,db:null,pub:null,jraw:null,ordersDoc:null,V:null,key:null,keyB64:null,race:null,decErr:null,results:[],
   plan:[],planT:null,addTab:'travel',sideTab:'news',showC:null,whereP:{},sending:false,sentNote:null,joinNote:null,dest:null,destTxt:'',useSk:true,
-  vote:[],keep:[],disc:[],respond:null,choose:null,cardParams:{},chalUntil:{},proj:null,view:null,routeRes:null};
+  vote:[],keep:[],disc:[],respond:null,choose:null,cardParams:{},chalUntil:{},chalAuto:{},lp:null,lvDone:null,lvArm:null,proj:null,view:null,routeRes:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff;return Object.assign({hand:[],pass:null,triple:null},t,(S.V&&S.V.mine)||{})};
+// S.lp: an attempt is being played back; then both teams are shown as they were at its clock (55-live.js)
+const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
 const SECRET=()=>!!(S.pub&&S.pub.hide_hands);
-const BOT=()=>S.pub&&S.pub.teams?S.pub.teams.claude:null;
+const BOT=()=>S.pub&&S.pub.teams?(S.lp?lpBot():S.pub.teams.claude):null;
 const myTurn=()=>!!(S.V&&S.V.need&&S.pub&&S.pub.phase==='running'&&S.pub.awaiting&&S.pub.awaiting.includes('jeff'));
 const ctype=card=>CT[card.split('#')[0]];
 const cname=card=>ctype(card)?ctype(card).name:card;
@@ -130,6 +131,9 @@ function passMins(pa){return pa?(pa.mins??(CT[pa.type].mins||0)):0}
 function newPass(old,card){const ty=ctype(card);
   if(stackOn()&&old&&old.t0==null&&ty.mins){const m0=passMins(old);if(m0)return {type:ty.id,card,t0:null,mins:m0+ty.mins,cards:(old.cards||[old.card]).concat([card])}}
   return {type:ty.id,card,t0:null}}
+// the time by which an attempt has to be over. When attempts unfold (rules 25), a time without “run until it’s done” is only
+// the time you want to be asked, not an end
+function chalLimit(st,cid,o,t){const hi=bounds(t)[1];return lvPar(cid,o[0])&&!st.auto?hi:Math.min(st.until||hi,hi)}
 function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
   let hand=me.hand.slice();if(V.need==='pick'&&S.keep)hand=hand.filter(c=>!(S.disc||[]).includes(c)).concat(S.keep.filter(c=>!(S.disc||[]).includes(c)));
   if(V.need==='respond'&&S.respond)hand=hand.filter(c=>c!==S.respond);
@@ -153,9 +157,9 @@ function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.a
       let opts=optionsAt(cid,at);if(appr&&!onBoard)opts=[[-1,30,10,0.5,'apprentice']];
       const o=opts.find(x=>x[0]===(st.site??-1));if(!o){E('"'+CH[cid].name+'" cannot be done from '+sn(at)+'.');return}
       if(CH[cid].needs_card&&!hand.length){E('you need a card to eat.');return}
-      if(!unc){const [lo,hi]=bounds(t);const e=chalTimeCheck(cid,o,at,t,Math.min(st.until||hi,hi));if(e){E(e);return}}
-      r.o=o;r.exp=expectMins(cid,o,at);U.add(here);unc=true;pass=(pass&&pass.t0!=null)?null:pass;
-      const em=r.exp!=null?r.exp:60;t=Math.min(st.until||bounds(t)[1],t+em);ready=t}
+      if(!unc){const e=chalTimeCheck(cid,o,at,t,chalLimit(st,cid,o,t));if(e){E(e);return}}
+      r.o=o;r.exp=expectMins(cid,o,at,t);U.add(here);unc=true;pass=(pass&&pass.t0!=null)?null:pass;
+      const em=Math.round(r.exp!=null?r.exp:60);t=Math.min(chalLimit(st,cid,o,t),t+em);ready=t}
     else if(st.op==='play'){const card=st.card;if(!hand.includes(card)){E('you do not hold '+cname(card)+'.');return}
       const e=playCheck(st,t,at,U,OU);if(e){E(e);return}hand.splice(hand.indexOf(card),1);const ty=ctype(card);
       if(ty.kind==='sk'){const old=pass;pass=newPass(pass,card);if(pass.mins!=null)r.passMins=pass.mins;

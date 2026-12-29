@@ -18,7 +18,7 @@ import os
 
 from router import Timetable, seg_ok, ride_ok, DAY, DAY0, is_we
 
-RULES_VERSION = 'jn-rules-24'      # what `ref.py new` starts; each race replays under its own committed version
+RULES_VERSION = 'jn-rules-25'      # what `ref.py new` starts; each race replays under its own committed version
 PLAYERS = ('claude', 'jeff')
 NAMES = {'claude': 'Claude bot', 'jeff': 'Jeff'}
 LEVELS = ('easy', 'medium', 'hard', 'hard_sk60')   # hard_sk60 (rules 22, 16 Dec 2026): Hard with a Shinkansen 60 card at the start
@@ -116,6 +116,15 @@ class Data:
         self.deck3_raw = open(d3, 'rb').read() if os.path.exists(d3) else None
         self.deck3 = json.loads(self.deck3_raw) if self.deck3_raw else None
         self.deck3_sha = hashlib.sha256(self.deck3_raw).hexdigest() if self.deck3_raw else None
+        lp, pl = os.path.join(dd, 'live.json'), os.path.join(dd, 'places.json')     # live attempts (rules 25): committed by format 6
+        self.live_raw = open(lp, 'rb').read() if os.path.exists(lp) else None
+        self.live_def = json.loads(self.live_raw)['ch'] if self.live_raw else None
+        self.live_sha = hashlib.sha256(self.live_raw).hexdigest() if self.live_raw else None
+        self.places_raw = open(pl, 'rb').read() if os.path.exists(pl) else None
+        self.places = json.loads(self.places_raw) if self.places_raw else {'types': {}, 'at': {}, 'through': {}}
+        self.places_sha = hashlib.sha256(self.places_raw).hexdigest() if self.places_raw else None
+        self.live = None        # the behaviours of the race in hand (state 'live'); None: attempts are rolled in one go
+        self._lvc = {}
         D = json.loads(self.deck_raw)
         self.ctypes = D['types']
         self._ctypes_base = dict(self.ctypes)
@@ -286,10 +295,17 @@ def generic_ok(D, blk, st):
 
 
 def options_at(D, cid, st):
-    """Ways to attempt challenge cid from station st: list of (site index or -1, access, attempt, p, label)."""
+    """Ways to attempt challenge cid from station st: list of (site index or -1, access, attempt, p, label). In a live race
+    (rules 25) a challenge tied to a kind of place offers the real ones near the station, as sites -11, -12, -13."""
     c = D.chals[cid]
     wh = c['where']
     out = []
+    lv = D.live.get(cid) if D.live else None
+    if lv and lv.get('pl') and wh['kind'] != 'sites':
+        for j, (_, mins, nm, kn) in enumerate(places_near(D, lv['pl'], st)[:1 if lv.get('tour') else 3]):
+            out.append((-11 - j, mins, lv['att'], lv['h'][1 if kn else 0] if 'h' in lv and lv['k'] == 'visit' else c['p'], nm))
+        if out or not lv.get('gen'):
+            return out
     if wh['kind'] == 'sites':
         for i in site_index(D, cid).get(st, ()):
             s = wh['sites'][i]
@@ -309,6 +325,15 @@ def sites_in_pref(D, cid, p):
     """Stations in prefecture p from which challenge cid can be attempted (sites only; None = generic)."""
     c = D.chals[cid]
     wh = c['where']
+    lv = D.live.get(cid) if D.live else None
+    if lv and lv.get('pl') and not lv.get('gen'):
+        key = ('sip', lv['pl'])
+        if key not in D._lvc:
+            ix = {}
+            for s in (D.places['at'].get(lv['pl']) or {}):
+                ix.setdefault(D.pref(int(s)), []).append(int(s))
+            D._lvc[key] = {q: sorted(v) for q, v in ix.items()}
+        return list(D._lvc[key].get(p, []))
     if wh['kind'] == 'sites':
         key = ('p', cid)
         ix = D._site_idx.get(key)
@@ -320,6 +345,271 @@ def sites_in_pref(D, cid, p):
             D._site_idx[key] = ix
         return list(ix.get(p, []))
     return None
+
+
+# ---------------------------------------------------------------- live attempts (rules 25, 29 Dec 2026)
+# Jeff's request: an attempt unfolds instead of being rolled in one go, and stops when there is something to decide. How a
+# challenge behaves is in the race's state ('live': challenge -> parameters, from data/live.json); a challenge not listed
+# there is rolled in one go, as before. Kinds:
+#   prac    practising: the next try works with chance min(cap, p0 + g x misses), and leaving loses that (g 0: always p0)
+#   step    waiting: stages 0..K; a look moves one stage up with chance a, one down with chance b; stage K is success
+#   streak  the same, but anything else than a step up falls back to stage 0
+#   spots   searching: at each spot the thing is there with chance h (a sign on arrival shifts that) and a try finds it
+#           with chance q if it is; moving on takes mv minutes
+#   visit   a place that is open with chance h; if it is shut, a note says when it opens again
+#   trains  the trains that call here: 'each' is a try with chance p, 'count' needs the n-th, 'kinds' n different ones
+# Only + - x / are used on floats here, so a phone and a computer always get the same result.
+LV_GAP = 30                                      # minutes a team is left to carry on before it is asked again
+LV_GOOD, LV_BAD = (0.35, 0.10), (0.10, 0.35)     # chance of a good / bad sign when it is there, when it is not
+LV_WAITS = (43, 66, 88, 111)                     # quarters of the wait before a shut place opens again
+LV_NEAR = 1.6                                    # two ways on are close enough to ask about when the slower takes less than this x the quicker
+
+
+def way_mins(a, b):
+    """Minutes between two points (lat, lon in 1/100,000 degree): on foot at 80 m a minute on streets 1.25 x the straight
+    line, or 10 minutes plus 2.4 a kilometre by bus or taxi when that is quicker (as for the dam offices)."""
+    la = (a[0] + b[0]) / 200000.0 * 0.017453292519943295
+    s = la * la
+    c = 1 - s / 2 * (1 - s / 12 * (1 - s / 30 * (1 - s / 56 * (1 - s / 90))))
+    dx, dy = (a[1] - b[1]) / 100000.0 * 111.32 * c, (a[0] - b[0]) / 100000.0 * 110.95
+    km = math.sqrt(dx * dx + dy * dy)
+    return max(2, int(min(km * 15.625, 10 + 2.4 * km) + 0.5))
+
+
+def st_xy(D, st):
+    return int(round(D.st[st]['lat'] * 100000)), int(round(D.st[st]['lon'] * 100000))
+
+
+def places_near(D, pt, st):
+    """The real places of type pt around station st: [(index, minutes, name, known)], nearest first (data/places.json)."""
+    key = ('pl', pt, st)
+    r = D._lvc.get(key)
+    if r is None:
+        T = D.places['types'].get(pt) or []
+        r = [(i, way_mins(st_xy(D, st), T[i][1:3]), T[i][0], bool(T[i][3])) for i in (D.places['at'].get(pt) or {}).get(str(st), ())]
+        r.sort(key=lambda x: (x[1], x[0]))
+        D._lvc[key] = r
+    return r
+
+
+def lv_int(p, x, k=1):
+    """p to the k-th power times x by repeated multiplication."""
+    for _ in range(k):
+        x *= p
+    return x
+
+
+def lv_ps(z):
+    """1 - e^-z, near enough, without the maths library."""
+    z = max(0.0, z)
+    return 1 - 1 / (1 + z * (1 + z / 2 * (1 + z / 3 * (1 + z / 4 * (1 + z / 5)))))
+
+
+def lv_p(par, x):
+    return min(par['cap'], par['p0'] + par['g'] * x)
+
+
+def lv_prac_left(par, x, m):
+    """Expected minutes from the start of the next try to success, x misses in."""
+    c = par['att'] + par['w']
+    s, tot = 1.0, 0.0
+    while True:
+        q = lv_p(par, x)
+        p = min(0.95, q * m)
+        if q >= par['cap'] or not par['g']:
+            return tot + s * c / p - par['w']
+        tot += s * c
+        s *= 1 - p
+        x += 1
+
+
+def lv_looks(par, m):
+    """Expected looks to success from each stage of a step or streak challenge."""
+    a, K = min(0.95, par['a'] * m), par['K']
+    if par['k'] == 'streak':
+        f = [0.0]
+        for _ in range(K):
+            f.append((f[-1] + 1) / a)
+        return [f[K] - f[s] for s in range(K)]
+    b = min(par['b'], 1 - a)
+    d = []
+    for s in range(K):
+        d.append((1 + (b * d[-1] if s else 0)) / a)
+    return [sum(d[s:]) for s in range(K)]
+
+
+def lv_belief(par, sg, x, q):
+    """Chance that it is at this spot, after the sign seen on arrival and x tries without luck."""
+    h = par['h']
+    lk = {1: LV_GOOD, -1: LV_BAD}.get(sg) or (1 - LV_GOOD[0] - LV_BAD[0], 1 - LV_GOOD[1] - LV_BAD[1])
+    y, n = lv_int(1 - q, h * lk[0], x), (1 - h) * lk[1]
+    return y / (y + n)
+
+
+def lv_stay(par, b, q, V, mv=None, depth=0):
+    """Searching: expected minutes from the start of a try at this spot, moving on (mv minutes away) whenever that is quicker."""
+    if mv is None:
+        mv = par['mv']
+    p = b * q
+    if depth > 40:
+        return par['att'] / max(p, 0.01)
+    b2 = b * (1 - q) / max(1e-9, 1 - p)
+    return par['att'] + (1 - p) * min(par['w'] + (lv_stay(par, b2, q, V, mv, depth + 1) if b2 * q > 0.004 else 1e9), mv + V)
+
+
+_LV_V = {}
+
+
+def lv_fresh_spot(par, m):
+    """Searching: expected minutes from arriving at a new spot to success."""
+    q, h, V = min(0.95, par['q'] * m), par['h'], 0.0
+    key = (q, h, par['att'], par['w'], par['mv'])
+    if key not in _LV_V:
+        _LV_V[key] = _lv_fresh_spot(par, q, h, V)
+    return _LV_V[key]
+
+
+def _lv_fresh_spot(par, q, h, V):
+    w = [(s, h * g + (1 - h) * n) for s, (g, n) in ((1, LV_GOOD), (-1, LV_BAD), (0, (1 - LV_GOOD[0] - LV_BAD[0], 1 - LV_GOOD[1] - LV_BAD[1])))]
+    for _ in range(80):
+        V2 = sum(pr * min(lv_stay(par, lv_belief(par, s, 0, q), q, V), par['mv'] + V) for s, pr in w)
+        if abs(V2 - V) < 0.01:
+            return V2
+        V = V2
+    return V
+
+
+def lv_visit_left(par, m, near, j, seen, back):
+    """Visiting: expected minutes from arriving at place j to being back at the station. near: [(minutes from the station,
+    known, [minutes to the others])]; seen: places already found shut."""
+    h = min(0.95, par['h'][1 if near[j][1] else 0] * m)
+    here = par['att'] + near[j][0]
+    on = [near[j][2][k] + lv_visit_left(par, m, near, k, seen + (j,), back) for k in range(len(near)) if k != j and k not in seen] \
+        if len(seen) < 3 else []
+    if not near[j][2] and par.get('mv'):                 # a place the map does not name: there is always another one
+        on = [par['mv'] + (h * here + (1 - h) * (LV_WAITS[1] + here))]
+    alt = min(on) if on else 1e9
+    return h * here + (1 - h) * sum(min(x + here, alt) for x in LV_WAITS) / len(LV_WAITS)
+
+
+def lv_tour(D, par, site, st, sp):
+    """Searching from one real place to the next ('tour'): (minutes on from spot sp - 1, minutes back to the station, name) of
+    spot sp; past the places the map knows, one that has to be found."""
+    if par.get('tour') and site <= -11:
+        pl, T = places_near(D, par['pl'], st)[:4], D.places['types'][par['pl']]
+        if sp < len(pl):
+            return way_mins(T[pl[sp - 1][0]][1:3], T[pl[sp][0]][1:3]) if sp else 0, pl[sp][1], pl[sp][2]
+        return par['mv'], pl[-1][1], ''
+    return par['mv'], None, ''
+
+
+def lv_near(D, par, site, access, label, st):
+    """Where a visit can go: ([(minutes from the station, known, [minutes to the others], key, name)], index of the first)."""
+    if site <= -11:
+        pl = places_near(D, par['pl'], st)[:4]
+        T = D.places['types'][par['pl']]
+        return [(m, kn, [0 if i == k else way_mins(T[i][1:3], T[k][1:3]) for k, _, _, _ in pl], '%s:%d' % (par['pl'], i), nm)
+                for i, m, nm, kn in pl], -11 - site
+    return [(access, site >= 0, [], 's%d' % site if site >= 0 else '', label if site >= 0 else '')], 0
+
+
+def lv_calls(D, st, what, day):
+    """The trains at station st on game day `day` (minutes from day 0), in order: [(time, name, stops here)].
+    'sk': Shinkansen, also those running through (data/places.json 'through'); 'all': other trains calling; 'dep': leaving."""
+    key = ('tr', st, what, is_we(day))
+    r = D._lvc.get(key)
+    if r is None:
+        r = []
+        for rid, i in D.tt.at.get(st, ()):
+            R = D.routes[rid]
+            if (R['kind'] == 'sk') != (what == 'sk') or R['kind'] in ('ferry', 'bus', 'brt'):
+                continue
+            if what == 'dep' and i == len(R['stops']) - 1:
+                continue
+            off = R['arr'][i] if i and what != 'dep' else R['dep'][i]
+            r += [(x + off, R['name'], True) for x in D.tt.tr(R, day)]
+        if what == 'sk':
+            for rid, off in (D.places.get('through') or {}).get(str(st), ()):
+                R = D.routes[rid]
+                r += [(x + off, R['name'], False) for x in D.tt.tr(R, day)]
+        r = sorted(set(r))
+        D._lvc[key] = r
+    base = day * DAY
+    return base, r
+
+
+def lv_train_iter(D, par, st, t):
+    """Trains from time t on, as (time, name, stops here)."""
+    base, r = lv_calls(D, st, par['what'], day_of(t))
+    i = bisect.bisect_left(r, (t - base,))
+    last = None
+    for x, nm, sp in r[i:]:
+        if par['m'] == 'count' and last is not None and x - last < 3:
+            continue                        # two trains crossing: the barriers stay down
+        if par.get('stop') and not sp:
+            continue                        # it has to stand at the platform
+        last = x
+        yield base + x, nm, sp
+
+
+def lv_trains_left(D, par, st, t, m, got=()):
+    """(expected minutes from t until the trains have done it, minutes until they can at the earliest), or None if no more
+    come today that could."""
+    first, tot, s, n = None, 0.0, 1.0, 0
+    names = set(got if par['m'] == 'kinds' else ())
+    need = par.get('n', 1) - (len(got) if par['m'] != 'each' else 0)
+    p = min(0.95, par.get('p', 1) * m)
+    tl = t
+    for x, nm, _ in lv_train_iter(D, par, st, t):
+        if x > day_of(t) * DAY + T_END:
+            break
+        tl = x
+        if par['m'] == 'each':
+            if first is None:
+                first = x - t
+            tot += s * p * (x - t)
+            s *= 1 - p
+            if s < 0.02:
+                break
+        else:
+            if par['m'] == 'kinds':
+                if nm in names:
+                    continue
+                names.add(nm)
+            need -= 1
+            if need == 0:
+                return float(x - t), x - t
+    if par['m'] != 'each' or first is None:
+        return None
+    return tot + s * (tl - t + 60), first
+
+
+def lv_total(D, par, cid, o, st, t, m=1):
+    """(expected minutes to do challenge cid by option o from station st and be back, minutes needed at the least) when the
+    team sets off at t with nothing done yet; None if no train it needs comes any more today."""
+    site, access = o[0], o[1]
+    k = par['k']
+    key = None if k == 'trains' else ('tot', cid, site, access, st, m)     # (an Apprentice challenge is further away)
+    r = D._lvc.get(key) if key else None
+    if r is None:
+        if k == 'prac':
+            r = 2 * access + lv_prac_left(par, 0, m), 2 * access + par['att']
+        elif k in ('step', 'streak'):
+            c, e, s0 = par['att'] + par['w'], lv_looks(par, m), par.get('s0') or [1]
+            r = (2 * access + sum(q * e[i] for i, q in enumerate(s0)) * c - par['w'],
+                 2 * access + (par['K'] - len(s0) + 1) * c - par['w'])
+        elif k == 'spots':
+            r = 2 * access + lv_fresh_spot(par, m), 2 * access + par['att']
+        elif k == 'visit':
+            near, j = lv_near(D, par, site, access, '', st)
+            r = access + lv_visit_left(par, m, near, j, (), access), 2 * access + par['att']
+        else:
+            w = max(1, access)                  # not the train that is just leaving
+            x = lv_trains_left(D, par, st, t + w, m)
+            r = None if x is None else (w + access + x[0], w + access + x[1])
+        if key:
+            D._lvc[key] = r
+    return r
 
 
 def rules_ver(rules):
@@ -335,6 +625,8 @@ class Game:
             apply_any(D, state.get('any_chals'))
             apply_extra(D, state.get('chal_extra'))
             apply_ptypes(D, state.get('ptypes_extra'))
+            if state.get('live') != D.live:
+                D.live, D._lvc = state.get('live'), {}
             D.tt.weave = bool(state.get('weave'))     # rule weave: the router and the plan check use the ride-level rule
 
     # ------------------------------------------------------------------ setup
@@ -375,6 +667,8 @@ class Game:
                 s['wait_opp'] = True         # rules 10 (18 Nov 2026): a wait may end early when the opponent unlocks a prefecture
             if D.patch:
                 s['chal_patch'] = D.patch
+            if ver >= 25 and D.live_def:
+                s['live'] = D.live_def       # rules 25 (29 Dec 2026, Jeff's request): attempts unfold and stop for a choice
             if ver >= 24:
                 s['rev_back'] = True         # rules 24 (28 Dec 2026): a reversed curse may be reversed again, as in the show
                 s['golden_wait'] = True      # rules 24: Golden Carriage also stops a team already waiting to board that train
@@ -736,6 +1030,27 @@ class Game:
                 extra['choose'] = ch
             P['orders'] = dict({'respond': r}, **extra)
             return True, [], []
+        if need == 'live':
+            w, op = orders.get('live'), P['opts'] or {}
+            if w not in ('go', 'move', 'auto', 'stop'):
+                return False, ['Choose how the attempt goes on.'], []
+            out = {'live': w}
+            if w in ('go', 'auto') and not op.get('go') and not (w == 'auto' and op.get('mv')):
+                return False, ['There is no time for that before 20:00.'], []
+            if w == 'move':
+                if not any(m['to'] == orders.get('to', 0) for m in op.get('mv') or []):
+                    return False, ['You cannot go there from here in time.'], []
+                out['to'] = orders.get('to', 0)
+            warns = []
+            if w == 'stop' and orders.get('plan') is not None:
+                if not isinstance(orders['plan'], list):
+                    return False, ['Unreadable plan.'], []
+                errs, warns = self.validate(pl, orders['plan'], P['decision_t'] + op.get('bk', 0))
+                if errs:
+                    return False, errs, warns
+                out['plan'] = orders['plan']
+            P['orders'] = out
+            return True, [], warns
         if orders.get('keep_plan'):
             if not P['plan']:
                 return False, ['There is no remaining plan to keep.'], []
@@ -768,6 +1083,9 @@ class Game:
             return
         if need == 'respond':
             self.do_respond(pl, t, o)
+            return
+        if need == 'live':
+            self.do_live(pl, t, o)
             return
         if not o.get('keep_plan'):
             P['plan'] = [dict(st) for st in o['plan']]
@@ -1249,9 +1567,15 @@ class Game:
             until = hi + LEEWAY
         self.end_pass(pl)
         mult = self.chance_mult(pl)
-        if mult != 1:
-            o = (o[0], o[1], o[2], round(min(0.95, o[3] * mult), 4), o[4])
-        res = self.sim_chal(pl, cid, o, t, until, st)
+        L = None
+        if self.lv_par(cid):
+            L = self.lv_start(pl, cid, o, t, st, mult)
+            what, t_end, L2 = self.lv_run(pl, cid, L, P['at'])
+            res = None if what == 'fail' and len(L2['ev']) == len(L['ev']) else (what == 'ok', t_end, L2['n'], {})
+        else:
+            if mult != 1:
+                o = (o[0], o[1], o[2], round(min(0.95, o[3] * mult), 4), o[4])
+            res = self.sim_chal(pl, cid, o, t, until, st)
         if res is None:
             return self.brk(pl, t, 'Not enough time left today for %s from here.' % c['name'])
         ok, t_end, n, detail = res
@@ -1260,14 +1584,26 @@ class Game:
         P['mode'] = 'chal'
         P['act'] = {'op': 'chal', 'c': cid, 'site': site, 'start': t, 'end': t_end, 'ok': ok, 'n': n, 'label': o[4],
                     'detail': detail, 'pref': D.pref(P['at']), 'access': o[1]}
-        P['tok'] += 1
         P['chal_n'] += 1
         if c.get('needs_card'):
             P['act']['eat'] = st.get('eat') if st.get('eat') in P['hand'] else P['hand'][0]
-        self.push(t_end, 4, pl, 'cend', {}, P['tok'])
+        if L:
+            P['act']['live'] = L
+            self.lv_leg(pl, (what, t_end, L2))
+        else:
+            P['tok'] += 1
+            if self.s.get('live'):
+                P['act']['p'] = o[3]
+                if ok:                       # rules 25: done when it is done, not once the team is back at the station
+                    P['act']['end'] = t_end = t_end - o[1]
+            self.push(t_end, 4, pl, 'cend', {}, P['tok'])
         self.announce(t, 'chal_start', '%s starts "%s" at %s (%s).' % (
             self.tag(pl), c['name'], D.sname(P['at']), o[4] if o[4] not in ('here', 'nearby') else D.pname(D.pref(P['at']))),
             pl=pl, cid=cid)
+        if self.s.get('live') and cid in self.s['board']:
+            oa = self.lv_going(other(pl))
+            if oa and oa['c'] == cid and cid not in self.P(other(pl))['apprentice']:
+                self.lv_poke(other(pl), t, 'rival', cid)      # both teams are at it now: the other one may think again
         return 'started'
 
     def chance_mult(self, pl):
@@ -1294,6 +1630,599 @@ class Game:
     def late_extra(self, pl):
         """Rules 23: minutes a Curse of the Late Start adds to the team's next morning."""
         return 60 * len(self.effects('late', pl))
+
+    # ---- live attempts (rules 25, 29 Dec 2026, Jeff's request)
+    def lv_par(self, cid, site=-1):
+        """How challenge cid behaves in a live race; None: it is rolled in one go. A named site or a second kind of place
+        ('alt') can have numbers of its own."""
+        par = (self.s.get('live') or {}).get(cid)
+        if par and par.get('alt'):
+            par = dict(par, **par['alt'].get('site' if site >= 0 else str(site), {}))
+        return par
+
+    def lv_start(self, pl, cid, o, t, st, mult, at=None):
+        """The state of a live attempt as the team sets off for the spot."""
+        P, D, R = self.P(pl), self.D, self.R
+        at = P['at'] if at is None else at
+        par, hi = self.lv_par(cid, o[0]), self.day_bounds(t)[1]
+        k, acc, rec = par['k'], o[1], None
+        if k == 'spots':                        # the spot it had got to, if it has searched here before today
+            rec = (P.get('srch') or {}).get('%s|%d|%d' % (cid, at, day_of(t)))
+            if rec and rec[0]:
+                acc = lv_tour(D, par, o[0], at, rec[0])[1] or acc
+        auto = bool(st.get('auto'))
+        until = min(int(st.get('until') or hi), hi)
+        L = {'t0': t, 't': t, 'tt': t + acc, 'bk': acc, 'n': 0, 'x': 0, 'm': mult, 'auto': auto, 'until': until if auto else hi,
+             'ask0': t + acc, 'gap': LV_GAP, 'ev': [[t, 'go', acc]], 'site': o[0], 'acc': o[1], 'lb': o[4]}
+        if not auto and until < hi:
+            L['chk'] = until                    # the team wants to be asked in time to be back by then
+        if k == 'step':
+            u, s = R.u('lv|%s|%s|%d|%d|s0' % (pl, cid, t, at)), 0
+            for s, q in enumerate(par.get('s0') or [1]):
+                if u < q:
+                    break
+                u -= q
+            L['st'] = s
+            L['ev'].append([L['tt'], 'at', s])
+        elif k == 'streak':
+            L['st'] = 0
+            L['ev'].append([L['tt'], 'at', 0])
+        elif k == 'spots':
+            L['sp'], L['x'] = rec[:2] if rec else (0, 0)
+            if L['x']:
+                L['x0'] = L['x']                # misses here from before
+            self.lv_arrive(cid, par, L, at)
+            if rec:
+                L.pop('new', None)              # it knows how it looks here
+        elif k == 'visit':
+            L['pl'], L['T'], L['seen'] = lv_near(D, par, o[0], o[1], o[4], at)[1], None, {}
+            for key, T in (P.get('shut') or {}).items():
+                c, pk, d = key.split('|')
+                if c == cid and int(d) == day_of(t):
+                    L['seen'][pk] = T
+        elif k == 'trains':
+            L['got'], L['tt'] = [], t + max(1, acc)
+        return L
+
+    def lv_fits(self, pl, cid, o, at, t):
+        """Is there time for anything at all to happen in an attempt set off on now?"""
+        L = self.lv_start(pl, cid, o, t, {'auto': True}, 1, at)
+        L.pop('new', None)
+        return self.lv_act(pl, cid, self.lv_par(cid, o[0]), L, at) is not None
+
+    def lv_arrive(self, cid, par, L, at):
+        """Searching: what a new spot looks like at first sight."""
+        day = day_of(L['t0'])
+        key = '%s|%d|%d|%d' % (cid, at, day, L['sp'])
+        g, b = (LV_GOOD[0], LV_BAD[0]) if self.R.u('sp|' + key) < par['h'] else (LV_GOOD[1], LV_BAD[1])
+        u = self.R.u('sg|' + key)
+        L['sg'] = 1 if u < g else -1 if u > 1 - b else 0
+        L['ev'].append([L['tt'], 'at', L['sp'], L['sg']])
+        if L['sg'] < 0 and not L['x']:
+            L['new'] = True
+
+    def lv_act(self, pl, cid, par, L, at):
+        """The next thing that happens. Returns 'ok' when the challenge is done, a word for anything else, or None when there
+        is no time left for it."""
+        k, m, tag = par['k'], L['m'], 'lv|%s|%s|%d|%d' % (pl, cid, L['t0'], at)
+        if k == 'visit':
+            return self.lv_visit(cid, par, L, at)
+        if k == 'trains':
+            for x, nm, sp in lv_train_iter(self.D, par, at, L['tt']):
+                if x + L['bk'] > L['until']:
+                    return None
+                if par['m'] == 'kinds' and nm in L['got']:
+                    continue
+                L['n'] += 1
+                L['t'], L['tt'] = x, x + 1
+                if par['m'] == 'each':
+                    p = min(0.95, par['p'] * m)
+                    hit = self.R.u('%s|%d' % (tag, L['n'])) < p
+                    L['ev'].append([x, 'tr', nm, int(sp), int(hit), round(p, 4)])
+                    return 'ok' if hit else 'miss'
+                L['got'].append(nm)
+                L['ev'].append([x, 'tr', nm, int(sp), 1])
+                return 'ok' if len(L['got']) >= par['n'] else 'up'
+            return None
+        e = L['tt'] + par['att']
+        if e + L['bk'] > L['until']:
+            return None
+        L['n'] += 1
+        L['t'], L['tt'] = e, e + par['w']
+        u = self.R.u('%s|%d' % (tag, L['n']))
+        if k == 'prac':
+            p = min(0.95, lv_p(par, L['x']) * m)
+            L['ev'].append([e, 'o' if u < p else 'x', round(p, 4)])
+            if u < p:
+                return 'ok'
+            L['x'] += 1
+            return 'miss'
+        if k in ('step', 'streak'):
+            a, s = min(0.95, par['a'] * m), L['st']
+            if u < a:
+                L['st'] = s + 1
+                L['ev'].append([e, 'o' if s + 1 == par['K'] else 's', s + 1])
+                return 'ok' if s + 1 == par['K'] else 'up'
+            if s and (k == 'streak' or u < a + min(par['b'], 1 - a)):
+                L['st'] = 0 if k == 'streak' else s - 1
+                L['ev'].append([e, 's', L['st']])
+                return 'down'
+            L['ev'].append([e, 'x', s])
+            return 'miss'
+        q = min(0.95, par['q'] * m)
+        p = lv_belief(par, L['sg'], L['x'], q) * q
+        there = self.R.u('sp|%s|%d|%d|%d' % (cid, at, day_of(L['t0']), L['sp'])) < par['h']
+        L['ev'].append([e, 'o' if there and u < q else 'x', round(p, 4)])
+        if there and u < q:
+            return 'ok'
+        L['x'] += 1
+        return 'miss'
+
+    def lv_visit(self, cid, par, L, at):
+        """Visiting: the place is open, or shut with a note saying when it opens again."""
+        near, _ = lv_near(self.D, par, L['site'], L['acc'], L['lb'], at)
+        t, pk = L['tt'], near[L['pl']][3] or 'u%d@%d' % (L.get('u', 0), at)
+        p = min(0.95, par['h'][1 if near[L['pl']][1] else 0] * L['m'])
+        if t + L['bk'] > L['until']:
+            return None
+        if L['T'] is None:
+            key, T = '%s|%s|%d' % (cid, pk, day_of(L['t0'])), L['seen'].get(pk)
+            if t < T if T is not None else self.R.u('pv|' + key) >= p:
+                if T is None:
+                    T = t + 30 + int(self.R.u('pw|' + key) * 90)
+                    T += -T % 5
+                known = pk in L['seen']
+                L['seen'][pk] = L['T'] = T
+                L['t'] = t
+                L['n'] += 1
+                L['ev'].append([t, 'shut', T, None if known else round(p, 4)])
+                return 'shut'
+        else:
+            t, p = max(t, L['T']), 1
+        e = t + par['att']
+        if e + L['bk'] > L['until']:
+            return None
+        L['n'] += 1
+        L['t'] = L['tt'] = e
+        L['ev'].append([e, 'o', round(p, 4)])
+        return 'ok'
+
+    def lv_move(self, cid, par, L, at, to=None):
+        """Searching or visiting: go on to the next spot or place."""
+        t, nm = L['t'], ''
+        if par['k'] == 'spots':
+            L['sp'] += 1
+            L['x'] = 0
+            L.pop('cold', None)
+            mins, back, nm = lv_tour(self.D, par, L['site'], at, L['sp'])
+            L['bk'] = L['bk'] if back is None else back
+        else:
+            near, _ = lv_near(self.D, par, L['site'], L['acc'], L['lb'], at)
+            if near[L['pl']][2]:
+                mins, nm = near[L['pl']][2][to], near[to][4]
+                L['pl'], L['bk'] = to, near[to][0]
+            else:
+                mins = par['mv']
+                L['u'] = L.get('u', 0) + 1
+            L['T'] = None
+        L['tt'] = t + mins
+        L['ev'].append([t, 'mv', mins, nm])
+        if par['k'] == 'spots':
+            self.lv_arrive(cid, par, L, at)
+
+    def lv_ways(self, cid, par, L, at):
+        """What the team can do from where it stands: (carry on, [move on ...]), each {'end': when the next try would be over,
+        'left': expected minutes until it is done and the team is back at the station, 'p': chance of that try}, or None."""
+        t, tt, m, k, bk = L['t'], L['tt'], L['m'], par['k'], L['bk']
+        go, mv = None, []
+        if k == 'prac':
+            go = {'end': tt + par['att'], 'left': tt - t + lv_prac_left(par, L['x'], m) + bk, 'p': min(0.95, lv_p(par, L['x']) * m)}
+        elif k in ('step', 'streak'):
+            e, c = lv_looks(par, m), par['att'] + par['w']
+            go = {'end': tt + par['att'], 'left': tt - t + e[L['st']] * c - par['w'] + bk, 'p': min(0.95, par['a'] * m)}
+        elif k == 'spots':
+            q, V = min(0.95, par['q'] * m), lv_fresh_spot(par, m)
+            b = lv_belief(par, L['sg'], L['x'], q)
+            w, back, nm = lv_tour(self.D, par, L['site'], at, L['sp'] + 1)
+            go = {'end': tt + par['att'], 'left': tt - t + lv_stay(par, b, q, V, w) + bk, 'p': b * q}
+            mv = [{'to': 0, 'mins': w, 'name': nm, 'end': t + w + par['att'], 'left': w + V + (bk if back is None else back), 'p': par['h'] * q,
+                   'back': bk if back is None else back}]
+        elif k == 'visit':
+            near, _ = lv_near(self.D, par, L['site'], L['acc'], L['lb'], at)
+            j = L['pl']
+            h = [min(0.95, par['h'][1 if x[1] else 0] * m) for x in near]
+            if L['T'] is not None:
+                e = max(t, L['T']) + par['att']
+                go = {'end': e, 'left': e - t + bk, 'p': 1}
+            if near[j][2]:
+                shut = tuple(i for i, x in enumerate(near) if i == j or t < L['seen'].get(x[3], 0))
+                for i, x in enumerate(near):
+                    if i in shut:
+                        continue
+                    w = near[j][2][i]
+                    kn = x[3] in L['seen']                   # shut earlier, open by now
+                    mv.append({'to': i, 'mins': w, 'name': x[4], 'end': t + w + par['att'], 'p': 1 if kn else h[i], 'back': x[0],
+                               'left': w + (par['att'] + x[0] if kn else lv_visit_left(par, m, near, i, shut, bk))})
+            elif par.get('mv'):
+                here = par['att'] + bk
+                mv.append({'to': 0, 'mins': par['mv'], 'name': '', 'end': t + par['mv'] + par['att'], 'p': h[0],
+                           'left': par['mv'] + h[0] * here + (1 - h[0]) * (LV_WAITS[1] + here)})
+        else:
+            r = lv_trains_left(self.D, par, at, tt, m, L['got'])
+            x = next(lv_train_iter(self.D, par, at, tt), None)
+            if x is not None:
+                go = {'end': x[0], 'left': tt - t + (r[0] if r else 720) + bk, 'p': min(0.95, par.get('p', 1) * m), 'name': x[1]}
+        if go and go['end'] + bk > L['until']:
+            go = None
+        return go, [x for x in mv if x['end'] + x.get('back', bk) <= L['until']]
+
+    def lv_why(self, pl, cid, par, L, at, r):
+        """Is there something to decide now? (reason, detail), or None to carry on. The team is asked when something has
+        happened elsewhere, when staying and moving on are close, and now and then when it has another good way out."""
+        if L['auto']:
+            return None
+        t, k, pk = L['t'], par['k'], L.get('pk')
+        go, mv = self.lv_ways(cid, par, L, at)
+        if not go and not mv:
+            return None
+        if pk and t >= pk[0]:
+            L.pop('pk')
+            return pk[1:]
+        if L.get('chk') is not None and max(L['tt'], t) + par.get('att', 1) + L['bk'] > L['chk']:
+            L.pop('chk')
+            return ['check', None]
+        b = min((x['left'] for x in mv), default=None)
+        if r == 'shut':
+            if go and mv and max(go['left'], b) < LV_NEAR * min(go['left'], b) or self.lv_other(pl, cid, L, at, min(x['left'] for x in [go] + mv if x)):
+                return ['shut', None]
+        elif r == 'sign':
+            if go and mv and max(go['left'], b) < LV_NEAR * min(go['left'], b):
+                return ['sign', None]
+        elif k == 'spots' and not L.get('cold') and go and mv and b < go['left'] < LV_NEAR * b:
+            L['cold'] = True
+            return ['cold', None]
+        if k == 'step' and r == 'down' and not L['st'] and t - L['ask0'] >= LV_GAP / 2:
+            return ['back', None]
+        if t - L['ask0'] >= 3 * LV_GAP:
+            return ['time', None]
+        if t - L['ask0'] >= L['gap'] and t >= L.get('look', 0):
+            if self.lv_other(pl, cid, L, at, min(x['left'] for x in [go] + mv if x)):
+                return ['time', None]
+            L['look'] = t + LV_GAP
+        if k == 'trains' and go and go['end'] - t > LV_GAP and go['end'] - L['ask0'] > LV_GAP:
+            return ['wait', None]
+        return None
+
+    def lv_other(self, pl, cid, L, at, left):
+        """Has the team another good way out of here: an Unlock card it could play, or another challenge it could do at this
+        station in not much more time than it still expects to need?"""
+        P, D, t = self.P(pl), self.D, L['t'] + L['bk']
+        hi = self.day_bounds(t)[1]
+        if any(D.ctype(c)['kind'] == 'unlock' and self.play_check(pl, {'op': 'play', 'card': c}, t) is None for c in P['hand']):
+            return True
+        for c in self.s['board']:
+            if c == cid or self.can_attempt(pl, c, t):
+                continue
+            for o in options_at(D, c, at):
+                if not self.chal_time_check(c, o, at, t, hi, pl):
+                    e = self.chal_mins(pl, c, o, at, t)
+                    if e is not None and L['bk'] + e < 1.3 * left:
+                        return True
+        return False
+
+    def lv_run(self, pl, cid, L, at, cut=None):
+        """Play the attempt on from state L. Returns (what, time, new state): 'ok' with the time it is done, 'fail' with the
+        time the team is back at the station, 'ask' with the time it stops for a choice, or (given `cut`) 'cut': the state at
+        that time."""
+        L, par = json.loads(json.dumps(L)), self.lv_par(cid, L['site'])
+        while True:
+            was = json.loads(json.dumps(L)) if cut is not None else None
+            r = None
+            if L.pop('new', None):              # a new spot that does not look promising
+                if cut is not None and L['tt'] > cut:
+                    return 'cut', cut, was
+                L['t'], r = L['tt'], 'sign'
+            else:
+                r = self.lv_act(pl, cid, par, L, at)
+                if cut is not None and (r is None or L['t'] > cut):
+                    return 'cut', cut, was
+                if r == 'ok':
+                    return 'ok', L['t'], L
+                if r is None:
+                    return 'fail', L['t'] + (L['bk'] if L['t'] > L['t0'] else 0), L
+            why = self.lv_why(pl, cid, par, L, at, r)
+            if why:
+                L['why'] = why
+                return 'ask', L['t'], L
+            if par['k'] in ('spots', 'visit') and not L.get('cold'):      # no question about it: take the quicker way on
+                go, mv = self.lv_ways(cid, par, L, at)
+                b = min(mv, key=lambda x: x['left']) if mv else None
+                if b and (go is None or b['left'] < go['left']):
+                    self.lv_move(cid, par, L, at, b['to'])
+                elif go is None:
+                    return 'fail', L['t'] + L['bk'], L
+
+    def lv_leg(self, pl, leg=None):
+        """Work out how the attempt goes on from here, up to its end or its next stop, and put that on the calendar."""
+        P = self.P(pl)
+        a = P['act']
+        what, te, a['next'] = leg or self.lv_run(pl, a['c'], a['live'], P['at'])
+        a['ok'], a['end'], a['n'] = what == 'ok', te, a['next']['n']
+        P['tok'] += 1
+        self.push(te, 4, pl, 'lask' if what == 'ask' else 'cend', {}, P['tok'])
+
+    def lv_keep(self, pl, a):
+        """What the team has found out here stays known for the day: spots searched, places found shut."""
+        P, L = self.P(pl), a['live']
+        d = day_of(L['t0'])
+        if 'sp' in L:
+            P.setdefault('srch', {})['%s|%d|%d' % (a['c'], P['at'], d)] = [L['sp'], L['x'], L['sg']]
+        for pk, T in (L.get('seen') or {}).items():
+            P.setdefault('shut', {})['%s|%s|%d' % (a['c'], pk, d)] = T
+
+    def ev_lask(self, t, pl, data):
+        """A live attempt stops: something has come up that the team can decide about."""
+        P = self.P(pl)
+        a = P['act']
+        a['live'] = a.pop('next')
+        self.lv_keep(pl, a)
+        P['need'], P['decision_t'], P['orders'] = 'live', t, None
+        P['reason'] = '"%s": carry on?' % self.D.chals[a['c']]['name']
+        P['opts'] = self.lv_opts(pl, t)
+        if pl not in self.s['awaiting']:
+            self.s['awaiting'].append(pl)
+
+    def lv_opts(self, pl, t):
+        """What a stop puts in front of the team: why it stopped, the ways on, and other challenges it could do from here."""
+        P, D = self.P(pl), self.D
+        a = P['act']
+        L, cid, at = a['live'], a['c'], P['at']
+        par = self.lv_par(cid, L['site'])
+        go, mv = self.lv_ways(cid, par, L, at)
+
+        def tidy(x):
+            return dict(x, left=int(x['left'] + 0.5), p=round(x['p'], 4))
+        ways = ([('go', go['left'])] if go else []) + [('move', x['left']) for x in mv]
+        o = {'kind': 'live', 'c': cid, 'why': L.get('why') or ['time', None], 'k': par['k'], 'n': L['n'], 'bk': L['bk'],
+             'go': tidy(go) if go else None, 'mv': [tidy(x) for x in sorted(mv, key=lambda x: (x['left'], x['to']))],
+             'best': min(ways, key=lambda x: x[1])[0] if ways else 'stop', 'alts': []}
+        hi = self.day_bounds(t)[1]
+        for c2 in list(self.s['board']) + [x for x in P['apprentice'] if x not in self.s['board']]:
+            if c2 == cid or self.can_attempt(pl, c2, t):
+                continue
+            opts = options_at(D, c2, at) if c2 in self.s['board'] else [(-1, 30, max(10, D.chals[c2]['attempt']), D.chals[c2]['p'], 'apprentice')]
+            best = None
+            for x in opts:
+                if self.chal_time_check(c2, x, at, t + L['bk'], hi, pl):
+                    continue
+                e = self.chal_mins(pl, c2, x, at, t + L['bk'])
+                if e is not None and (best is None or e < best[0]):
+                    best = (e, x)
+            if best:
+                o['alts'].append({'c': c2, 'site': best[1][0], 'mins': int(L['bk'] + best[0] + 0.5), 'acc': best[1][1],
+                                  'reward': D.chals[c2]['reward'], 'lb': best[1][4]})
+        o['alts'].sort(key=lambda x: (x['mins'], x['c']))
+        return o
+
+    def lv_est(self, pl, cid, o, at, t):
+        """lv_total with what team pl has found out at this station today: the spot it searched, the places it found shut."""
+        P, par, d = self.P(pl), self.lv_par(cid, o[0]), day_of(t)
+        r = lv_total(self.D, par, cid, o, at, t)
+        if r is None or par['k'] not in ('spots', 'visit'):
+            return r
+        if par['k'] == 'spots':
+            rec = (P.get('srch') or {}).get('%s|%d|%d' % (cid, at, d))
+            if not rec:
+                return r
+            q, V = min(0.95, par['q']), lv_fresh_spot(par, 1)
+            w, acc = lv_tour(self.D, par, o[0], at, rec[0] + 1)[0], (lv_tour(self.D, par, o[0], at, rec[0])[1] if rec[0] else None) or o[1]
+            return 2 * acc + min(lv_stay(par, lv_belief(par, rec[2], rec[1], q), q, V, w), w + V), 2 * acc + par['att']
+        if not P.get('shut'):
+            return r
+        near, j = lv_near(self.D, par, o[0], o[1], o[4], at)
+        T = P['shut'].get('%s|%s|%d' % (cid, near[j][3] or 'u0@%d' % at, d))
+        if T is None:
+            return r
+        w = max(t + o[1], T) - t + par['att'] + near[j][0]
+        return float(w), w
+
+    def chal_mins(self, pl, cid, o, at, t):
+        """Expected minutes for challenge cid by option o from station `at`, setting off at t, until back at the station."""
+        D, c = self.D, self.D.chals[cid]
+        if self.lv_par(cid):
+            r = self.lv_est(pl, cid, o, at, t)
+            return None if r is None else r[0]
+        site, access, att, p, _ = o
+        r = c['retry']
+        if r == 'garden':
+            return 2 * access + 28
+        if r == 'game':
+            g = self.game_time(site, day_of(t))
+            return None if g is None else max(t + access, g) - t + att + access
+        if r == 'office':
+            w = self.office_window(cid, site, day_of(t))
+            return None if w is None else max(t + access, w[0]) - t + att + access
+        if r == 'sunset':
+            return day_of(t) * DAY + sunset(D.st[at]['lat'], D.st[at]['lon'], day_of(t)) + 5 + access - t
+        if r == 'per_train':
+            att = max(3, round(60 / max(0.5, D.sk_tph[at])))
+        if r in ('once', 'new_station', 'once_here'):
+            return 2 * access + att
+        w = int(r.split()[1]) if r.startswith(('wait', 'new_place')) else 0
+        return 2 * access + att + (1 / max(p, 0.01) - 1) * (att + w)
+
+    def do_live(self, pl, t, o):
+        """The team's answer at a stop: carry on ('go'), move on ('move'), carry on without further stops ('auto'), or stop and
+        go back to the station ('stop', perhaps with a plan for afterwards)."""
+        P = self.P(pl)
+        a = P['act']
+        L, w = a['live'], o['live']
+        par, why = self.lv_par(a['c'], L['site']), L.pop('why', None) or ['time']
+        P['opts'], P['mode'] = None, 'chal'
+        L['ev'].append([t, 'ask', why[0], w])
+        if w == 'stop':
+            a.update({'ok': False, 'quit': True, 'end': t + L['bk'], 'n': L['n']})
+            P['plan'] = P['plan'][:1] + [dict(x) for x in o.get('plan') or []]
+            P['tok'] += 1
+            self.push(a['end'], 4, pl, 'cend', {}, P['tok'])
+            return
+        L['ask0'] = t
+        if why[0] == 'time':
+            L['gap'] = min(240, 2 * L['gap'])
+        to = o.get('to')
+        if w == 'auto':
+            L['auto'], L['until'] = True, self.day_bounds(t)[1]
+            L.pop('chk', None)
+            go, mv = self.lv_ways(a['c'], par, L, P['at'])
+            b = min(mv, key=lambda x: x['left']) if mv else None
+            if b and (go is None or b['left'] < go['left']):
+                w, to = 'move', b['to']
+        if w == 'move':
+            self.lv_move(a['c'], par, L, P['at'], to)
+        self.lv_leg(pl)
+
+    def lv_now(self, pl, t):
+        """The state of pl's live attempt at time t (the calendar already holds what comes after)."""
+        a = self.P(pl)['act']
+        if 'next' not in a:
+            return a['live']
+        return self.lv_run(pl, a['c'], a['live'], self.P(pl)['at'], cut=t)[2]
+
+    def lv_going(self, pl):
+        """pl's live attempt, if it is under way (not already on the way back)."""
+        P = self.P(pl)
+        a = P['act']
+        if P['mode'] != 'chal' or not a or 'live' not in a or a.get('quit') or a.get('lost') or a.get('gone'):
+            return None
+        return a
+
+    def lv_poke(self, pl, t, why, x):
+        """Something has happened elsewhere that bears on pl's live attempt: it stops for a choice after the try in hand."""
+        a = self.lv_going(pl)
+        if a is None or a['live']['auto'] or a['live'].get('pk') or 'next' not in a:
+            return
+        a['live']['pk'] = [t, why, x]
+        self.lv_leg(pl)
+
+    def lv_break(self, pl, t, why):
+        """The challenge is gone ('lost': the other team did it; 'gone': it left the board): the team walks back."""
+        P = self.P(pl)
+        a = P['act']
+        a['live'] = self.lv_now(pl, t)
+        a.pop('next', None)
+        if P['need'] == 'live' and pl in self.s['awaiting']:
+            self.s['awaiting'].remove(pl)
+            P['need'] = P['opts'] = P['orders'] = None
+        a['live']['ev'].append([t, why])
+        a.update({'ok': False, why: True, 'end': t + a['live']['bk'], 'n': a['live']['n']})
+        P['tok'] += 1
+        self.push(a['end'], 4, pl, 'cend', {}, P['tok'])
+
+    def lv_new_card(self, cid, t):
+        """A challenge has just come onto the board: a team in the middle of a live attempt hears of it if it can do it from
+        where it is, and sooner than what it is at."""
+        for q in PLAYERS:
+            a, P = self.lv_going(q), self.P(q)
+            if a is None or a['live']['auto'] or 'next' not in a or self.can_attempt(q, cid, t):
+                continue
+            L = self.lv_now(q, t)
+            go, mv = self.lv_ways(a['c'], self.lv_par(a['c'], L['site']), L, P['at'])
+            left = min([x['left'] for x in [go] + mv if x], default=None)
+            if left is None:
+                continue
+            left -= t - L['t']
+            hi = self.day_bounds(t)[1]
+            es = [self.chal_mins(q, cid, x, P['at'], t + L['bk']) for x in options_at(self.D, cid, P['at'])
+                  if not self.chal_time_check(cid, x, P['at'], t + L['bk'], hi, q)]
+            es = [e for e in es if e is not None]
+            if es and L['bk'] + min(es) < 0.8 * left:
+                self.lv_poke(q, t, 'fresh', cid)
+
+    def lv_done(self, pl, t, a):
+        """The attempt is over: what the team keeps of it (its log, for the screen and the race's diary)."""
+        P = self.P(pl)
+        L = a.get('live')
+        if L:
+            self.lv_keep(pl, a)
+            ev = L['ev']
+        else:
+            ev = [[a['start'], 'go', a['access']], [t - (0 if a['ok'] else a['access']), 'o' if a['ok'] else 'x', a.get('p')]]
+        r = {'c': a['c'], 'at': P['at'], 'lb': a['label'], 'site': a['site'], 't0': a['start'], 'end': t, 'ok': bool(a['ok']),
+             'n': a['n'], 'k': self.lv_par(a['c'])['k'] if L else 'once', 'ev': ev}
+        if L:
+            r.update({x: L[x] for x in ('m', 'x0') if x in L})
+        for w in ('quit', 'lost', 'gone'):
+            if a.get(w):
+                r[w] = True
+        P['last'] = r
+
+    def lv_luck(self, cid, a):
+        """For the season's records: how well a finished live attempt went. {'lt': the chance of being done this soon or
+        sooner, 'ut': of needing this many tries or more, 'exp': tries it takes on average or None, 'miss': tries that led nowhere}."""
+        L, par, m = a['live'], self.lv_par(cid, a['live']['site']), a['live']['m']
+        ev, k, n = L['ev'], par['k'], a['n']
+        r = {'k': k, 'exp': None, 'lt': None, 'ut': None,
+             'miss': sum(1 for i, e in enumerate(ev) if e[1] in ('x', 'shut') or e[1] == 'tr' and not e[4])}
+        if k in ('step', 'streak'):
+            A, K = min(0.95, par['a'] * m), par['K']
+            B = 1 - A if k == 'streak' else min(par['b'], 1 - A)
+            d = [0.0] * (K + 1)
+            for i, q in enumerate(par.get('s0') or [1]):
+                d[i] = q
+            r['exp'] = round(sum(q * e for q, e in zip(par.get('s0') or [1], lv_looks(par, m))), 1)
+            st = [e[2] for e in ev if e[1] in ('at', 's')]
+            r['miss'] += sum(1 for x, y in zip(st, st[1:]) if y < x)
+            was = 0.0
+            for _ in range(n):
+                was, z = d[K], [0.0] * (K + 1)
+                z[K] = d[K]
+                for i in range(K):
+                    z[i + 1] += d[i] * A
+                    if k == 'streak':
+                        z[0] += d[i] * B
+                    else:
+                        z[max(0, i - 1)] += d[i] * (B if i else 0)
+                        z[i] += d[i] * (1 - A - (B if i else 0))
+                d = z
+            r['lt'], r['ut'] = d[K], 1 - (was if a['ok'] else d[K])
+        else:
+            ps = [e[5] for e in ev if e[1] == 'tr' and len(e) > 5] if k == 'trains' else [e[-1] for e in ev if e[1] in ('x', 'o', 'shut') and e[-1] is not None and e[-1] < 1]
+            if ps:
+                no = 1.0
+                for q in ps[:-1]:
+                    no *= 1 - q
+                r['lt'], r['ut'] = 1 - no * (1 - ps[-1]), no if a['ok'] else no * (1 - ps[-1])
+            if k == 'prac':
+                r['exp'] = round((lv_prac_left(par, 0, m) + par['w']) / (par['att'] + par['w']), 1)
+        return r
+
+    def lv_record(self, pl, t, a):
+        """A finished live attempt as the season's luck records keep it (stats/hook.py)."""
+        P, D, L, c = self.P(pl), self.D, a['live'], self.D.chals[a['c']]
+        par, lv = self.lv_par(a['c'], L['site']), self.lv_luck(a['c'], a)
+        p = par.get('p') or (1 / lv['exp'] if lv['exp'] else next((e[-1] for e in L['ev'] if e[1] in ('x', 'o', 'shut') and e[-1]), None))
+        return {'pl': pl, 'cid': a['c'], 'name': c['name'], 't': a['start'], 'until': L['until'], 'at': P['at'], 'station': D.sname(P['at']),
+                'pref': D.pname(a['pref']), 'site': a['site'], 'access': a['access'], 'att': par['att'], 'p': p, 'label': a['label'],
+                'retry': c['retry'], 'reward': c.get('reward'), 'res': {'ok': bool(a['ok']), 'end': t, 'n': a['n']}, 'lv': lv,
+                'cut': bool(a.get('lost') or a.get('gone')), 'quit': bool(a.get('quit'))}
+
+    def lv_view(self, pl):
+        """pl's own attempt as far as it has got, for its view."""
+        P = self.P(pl)
+        a = P['act']
+        if P['mode'] != 'chal' or not a:
+            return None
+        r = {'c': a['c'], 'at': P['at'], 'lb': a['label'], 'site': a['site'], 't0': a['start'], 'acc': a['access'], 'k': 'once',
+             'ev': [[a['start'], 'go', a['access']]]}
+        if a.get('live'):
+            L = self.lv_now(pl, P['decision_t']) if self.lv_going(pl) else a['live']
+            par = self.lv_par(a['c'], L['site'])
+            r.update({x: L[x] for x in ('n', 'x', 'x0', 'm', 'auto', 'bk', 'st', 'sp', 'sg', 'T', 'got', 'chk') if x in L})
+            r.update({'k': par['k'], 'ev': L['ev']})
+            if par['k'] == 'visit':
+                r['near'] = [[x[0], x[1], x[4]] for x in lv_near(self.D, par, L['site'], L['acc'], L['lb'], P['at'])[0]]
+                r['pl'] = L['pl']
+        return r
 
     def sim_chal(self, pl, cid, o, t, until, st):
         """Roll the whole attempt now (sealed RNG). Returns (ok, end time, attempts, detail) or None."""
@@ -1358,7 +2287,7 @@ class Game:
             return None
         return False, tt - (0 if single else wait) + access, n, {}
 
-    def chal_time_check(self, cid, o, at, t, until):
+    def chal_time_check(self, cid, o, at, t, until, pl=None):
         """Is there time for at least one attempt? (No dice involved.)"""
         D = self.D
         c = D.chals[cid]
@@ -1366,6 +2295,16 @@ class Game:
         lo, hi = self.day_bounds(t)
         if t < lo or t >= hi:
             return 'Challenges can only be attempted between 08:00 and 20:00.'
+        par = self.lv_par(cid, o[0])
+        if par:
+            x = lv_total(D, par, cid, o, at, t)
+            if x is None:
+                return 'No more trains that count for "%s" call at %s today.' % (c['name'], D.sname(at))
+            if t + x[1] > hi:
+                return 'Not enough time left today for "%s" from %s (needs at least %s).' % (c['name'], D.sname(at), fmt_dur(x[1]))
+            if pl and not self.lv_fits(pl, cid, o, at, t):
+                return 'Not enough time left today for "%s" from %s.' % (c['name'], D.sname(at))
+            return None
         r = c['retry']
         if r == 'sunset':
             ss = day_of(t) * DAY + sunset(D.st[at]['lat'], D.st[at]['lon'], day_of(t))
@@ -1415,6 +2354,12 @@ class Game:
         P = self.P(pl)
         a = P['act']
         c = self.D.chals[a['c']]
+        if self.s.get('live'):
+            if 'next' in a:
+                a['live'] = a.pop('next')
+            if a['ok']:                      # the challenge is done here and now; the team still has to walk back
+                P['ready'] = max(P['ready'], t + (a['live']['bk'] if a.get('live') else a['access']))
+            self.lv_done(pl, t, a)
         P['act'] = None
         P['mode'] = 'idle'
         if P['plan'] and P['plan'][0].get('op') == 'chal':
@@ -1436,6 +2381,13 @@ class Game:
             self.complete(pl, t, a['c'], a['pref'])
         else:
             why = 'was completed first by %s' % self.tag(other(pl)) if a.get('lost') or (a['ok'] and not still) else 'failed'
+            if a.get('quit') or (a.get('gone') and a.get('live')):
+                n = '%d %s' % (a['n'], 'try' if a['n'] == 1 else 'tries')
+                self.note(pl, t, 'You gave up "%s" (%s).' % (c['name'], n) if a.get('quit') else
+                          '"%s" left the board; your attempt stops.' % c['name'], 'fail')
+                self.announce(t, 'chal_fail', '%s %s "%s" at %s.' % (self.tag(pl), 'gave up' if a.get('quit') else 'lost', c['name'],
+                                                                     self.D.sname(P['at'])), pl=pl, cid=a['c'])
+                return self.lv_after(pl, t)
             if a.get('gone'):
                 why = 'went back into the deck (rules change)'
             elif self.s.get('any_fix') and a['ok'] and not still and not a.get('lost'):
@@ -1448,6 +2400,12 @@ class Game:
             P['debt'] = int(math.ceil(t - self.day_bounds(t)[1]))
         if self.check_finish(pl, t):
             return
+        if self.settle(pl, t):
+            return
+        self.cont(pl, t)
+
+    def lv_after(self, pl, t):
+        """Back at the station after an attempt the team gave up (or whose challenge left the board): its next plan."""
         if self.settle(pl, t):
             return
         self.cont(pl, t)
@@ -1468,7 +2426,10 @@ class Game:
         P['done'][str(pref)] = cid
         O = self.P(other(pl))
         oa = O['act']
-        if on_board and O['mode'] == 'chal' and oa and oa['c'] == cid and cid not in O['apprentice']:
+        if on_board and O['mode'] == 'chal' and oa and oa['c'] == cid and cid not in O['apprentice'] and oa.get('live'):
+            if self.lv_going(other(pl)):
+                self.lv_break(other(pl), t, 'lost')
+        elif on_board and O['mode'] == 'chal' and oa and oa['c'] == cid and cid not in O['apprentice']:
             oa['ok'] = False
             oa['lost'] = True
             oa['end'] = t + oa['access']
@@ -1664,6 +2625,9 @@ class Game:
                 cards = self.response_cards(q, c, no_divine)
                 if cards:
                     s['pending'].append({'kind': 'board', 'pl': q, 't': t, 'cid': c, 'cards': cards})
+        if s.get('live'):
+            for c in new:
+                self.lv_new_card(c, t)
 
     def response_cards(self, q, cid, no_divine=False):
         P = self.P(q)
@@ -1855,6 +2819,8 @@ class Game:
 
     def resume_after_decision(self, pl, t, rs):
         P = self.P(pl)
+        if rs['prev_mode'] == 'chal' and P['mode'] == 'chal' and P['act'] and P['act'].get('live'):
+            return                           # rules 25: a live attempt went on (or was poked) meanwhile: keep it as it stands
         P['mode'] = rs['prev_mode']
         P['act'] = rs['prev_act']
         if P['mode'] == 'await':
@@ -1937,6 +2903,10 @@ class Game:
                 self.clear_forbid(c)
             self.announce(t, 'card', '%s reshuffled the challenge board.' % self.tag(pl), pl=pl)
             self.refill(t)
+            for q in PLAYERS:                # rules 25: an attempt at a challenge that has gone stops at once
+                qa = self.lv_going(q)
+                if qa and qa['c'] not in self.s['board'] and qa['c'] not in self.P(q)['apprentice']:
+                    self.lv_break(q, t, 'gone')
             P['plan'].pop(0)
             self.flush_pending()
             if pl in self.s['awaiting']:
@@ -2229,7 +3199,7 @@ class Game:
                         until = min(int(st.get('until') or hi), hi)
                     except (TypeError, ValueError):
                         until = hi
-                    e = self.chal_time_check(cid, o, at, t, until)
+                    e = self.chal_time_check(cid, o, at, t, until, pl)
                     if e:
                         errs.append('Step %d: %s' % (n, e))
                         break
@@ -2336,6 +3306,8 @@ class Game:
             d['clingy_leave'] = True         # Clingy Lover ends once the other team's ride leaves (likewise only when on)
         if s.get('weave'):
             d['weave'] = True                # the ride-level prefecture rule (likewise only when on)
+        if s.get('live'):
+            d['live'] = True                 # attempts unfold and stop for a choice (likewise only when on)
         if s.get('rev_back'):
             d['rev_back'] = True             # a reversed curse may be reversed again (likewise only when on)
         if s.get('deck3'):
@@ -2356,6 +3328,9 @@ class Game:
         v.update({'me': pl, 't': P['decision_t'], 'need': P['need'] if pl in self.s['awaiting'] else None,
                   'reason': P['reason'], 'plan': P['plan'], 'pick': P['pick'], 'opts': P['opts'], 'ready': P['ready'],
                   'log': P['log'], 'votes_mine': self.s['votes'].get(pl)})
+        if self.s.get('live'):
+            v['live'], v['last'] = self.lv_view(pl), P.get('last')
+            v['shut'], v['srch'] = P.get('shut') or {}, P.get('srch') or {}
         if self.hidden():
             v['teams'][pl].update({'hand': list(P['hand']), 'pass': P['pass'], 'triple': P['triple']})
             if P.get('lucky'):
