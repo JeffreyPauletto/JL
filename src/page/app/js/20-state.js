@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- state
-const S={photos:{},photoSel:null,db:null,pub:null,jraw:null,ordersDoc:null,V:null,key:null,keyB64:null,race:null,decErr:null,results:[],
+const S={finOpen:new Set(),photos:{},photoSel:null,db:null,pub:null,jraw:null,ordersDoc:null,V:null,key:null,keyB64:null,race:null,decErr:null,results:[],
   plan:[],planT:null,addTab:'travel',sideTab:'news',showC:null,whereP:{},sending:false,sentNote:null,joinNote:null,dest:null,destTxt:'',useSk:true,
   vote:[],keep:[],disc:[],respond:null,choose:null,cardParams:{},chalUntil:{},chalAuto:{},lp:null,lvDone:null,lvArm:null,proj:null,view:null,routeRes:null};
 const $=id=>document.getElementById(id);

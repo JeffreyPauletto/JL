@@ -3,7 +3,7 @@
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,achOf:{},achAsk:{},det:{},version:'__APPVER__'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,finOf:{},finAsk:{},det:{},version:'__APPVER__'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -32,8 +32,8 @@ async function runTurn(kind,doc){const race=doc.race;
   appBusy('');await refreshRaces();renderAll()}
 async function closeOut(race){appBusy('Checking the race and updating the Season records…');
   try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
-    APP.achOf[race]=r.ach||[];const nw=APP.achOf[race].filter(a=>a.n===1).map(a=>a.name);try{APP.prof=await wcall('profiles')}catch(e){}
-    if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')}
+    APP.finOf[race]=r.fin;const nw=r.fin.ach.filter(a=>!a.before.length).map(a=>a.name),nr=r.fin.rec.filter(x=>x.new).map(x=>x.title);try{APP.prof=await wcall('profiles')}catch(e){}
+    if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')+(nr.length?' New record'+(nr.length>1?'s':'')+': '+nr.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
 async function refreshRaces(){try{APP.races=await wcall('races')}catch(e){}renderDrawer()}
@@ -69,7 +69,7 @@ function bindProf(){const pr=$('apProf'),se=$('apSeas');
   if(go)go.onclick=()=>{const v=(inp.value||'').trim();APP.addForce=true;if(v)profAdd(APP.adding,v);else renderDrawer()};
   if(inp){inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}};inp.oninput=()=>{APP.addVal=inp.value}}
   if(no)no.onclick=()=>{APP.adding=null;APP.addErr=null;APP.addVal='';APP.addForce=true;renderDrawer()}}
-async function openRace(race){APP.race=race;lsSet('jljn-app-race',race||'');
+async function openRace(race){if(race!==APP.race)S.finOpen.clear();APP.race=race;lsSet('jljn-app-race',race||'');
   if(race){try{APP.orders[race]=JSON.parse(lsGet('jljn-orders-'+race)||'null')}catch(e){APP.orders[race]=null}
     APP.docs=await wcall('open_race',{race});
     const p=APP.docs.public;if(p&&p.phase==='finished'&&!(APP.races.find(x=>x.race===race)||{}).finished_out)setTimeout(()=>closeOut(race).then(refreshRaces),0)}

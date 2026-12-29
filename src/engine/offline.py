@@ -10,6 +10,7 @@ an offline race the same way as a refereed one. Not part of the committed engine
   rekey(race, doc)          the page's race/rekey doc -> ref.py rekey, export -> docs
   docs(race)                {'public': ..., 'jeff': {...ct...} or None, 'result': ... or None}
   finish(race)              after the race ends: reveal (audit bundle), luck record (att_<race>.json), season rebuild
+  fin_race(race)            what the finish screen shows of it: achievements and records, new and repeated
   season_html()             rebuild the Season Records page from every result + att file -> html
 """
 import contextlib, copy, glob, importlib.util, io, json, os, runpy, shutil, sys, time
@@ -145,8 +146,24 @@ def finish(race):
     att = os.path.join(STATS, 'att_%s.json' % race)
     if not os.path.exists(att):
         _hook(race, att)
+    b = _before()
+    if race not in b:                     # the races finished before this one: what counts as new or repeated goes by them
+        b[race] = sorted(r for r in _season_races() if r != race)
+        json.dump(b, open(os.path.join(STATS, 'before.json'), 'w'))
     html = season_html()
-    return {'secs': round(time.time() - t0, 2), 'html': html, 'ach': _ach_of(race)}
+    open(os.path.join(STATS, 'built.txt'), 'w').write(_stamp())
+    return {'secs': round(time.time() - t0, 2), 'html': html, 'fin': _fin_of(race)}
+
+
+def _season_races():
+    return [os.path.basename(f)[:-5] for f in glob.glob(os.path.join(STATS, 'db', 'results', '*.json'))]
+
+
+def _before():
+    try:
+        return json.load(open(os.path.join(STATS, 'before.json')))
+    except (OSError, ValueError):
+        return {}
 
 
 def _hook(race, out_path):
@@ -204,22 +221,33 @@ def verify(race):
     return out.getvalue().strip().split('\n')[-3:]
 
 
+_RECORDS = {}                                             # season folder -> what records.py had worked out when it last ran
+
+
+def _run_stats(scripts):
+    """Run stats scripts in the season's folder; returns the last one's names (records.py: also race_records)."""
+    cwd = os.getcwd()
+    os.chdir(STATS)
+    argv, sys.argv = sys.argv, ['stats']                  # build_stats.py reads a race list from argv[1] when given
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            for s in scripts:
+                G = runpy.run_path(s, run_name='__main__')
+                if s == 'records.py':
+                    _RECORDS[STATS] = G
+    finally:
+        sys.argv = argv
+        os.chdir(cwd)
+    return G
+
+
 def season_html():
     """stats/make.py without subprocesses: build_stats, compute, records in STATS, then the page."""
     for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
         shutil.copy(os.path.join(STATS_SRC, s), os.path.join(STATS, s))
     if not glob.glob(os.path.join(STATS, 'db', 'results', '*.json')):
         return _empty_season()
-    cwd = os.getcwd()
-    os.chdir(STATS)
-    try:
-        argv, sys.argv = sys.argv, ['stats']          # build_stats.py reads a race list from argv[1] when given
-        with contextlib.redirect_stdout(io.StringIO()):
-            for s in ('build_stats.py', 'compute.py', 'records.py', 'achievements.py'):
-                runpy.run_path(s, run_name='__main__')
-    finally:
-        sys.argv = argv
-        os.chdir(cwd)
+    _run_stats(('build_stats.py', 'compute.py', 'records.py', 'achievements.py'))
     data = json.load(open(os.path.join(STATS, 'page_data.json')))
     P = PAGE_SRC
     html = (open(os.path.join(P, 'head.html')).read() + open(os.path.join(P, 'body.html')).read() + '<script>\nconst DATA='
@@ -289,29 +317,40 @@ def ach_cached():
     return _cached('achievements.html')
 
 
-def _ach_of(race):
-    """The achievements earned in one race of the season STATS points at, new ones first, then the most precious; `n` counts how
-    often each had been earned by then, this race included (29 Dec 2026, Jeff's request: repeats as well as new ones)."""
-    p = os.path.join(STATS, 'achievements.json')
-    if not os.path.exists(p):
-        return []
-    out = []
-    for a in json.load(open(p))['achievements']:
-        i = next((i for i, e in enumerate(a['earned']) if e['race'] == race), None)
-        if i is not None:
-            out.append({'id': a['id'], 'name': a['name'], 'tier': a['tier'], 'group': a['group'], 'rule': a['rule'],
-                        'text': a['earned'][i]['text'], 'n': i + 1})
-    return sorted(out, key=lambda a: (a['n'] > 1, ('gold', 'silver', 'bronze').index(a['tier'])))
+def _fin_of(race):
+    """What the finish screen shows of a race of the season STATS points at (29 Dec 2026, Jeff's requests): `ach`, its achievements,
+    new ones first, then the most precious (`before`: the earlier races that earned the same one); `rec`, the season records it set
+    or equalled (records.py, race_records); `first`: no race finished before it. Earlier means finished earlier (before.json); races
+    closed out before app 1.11 go by when they were started."""
+    order = [r['race'] for r in json.load(open(os.path.join(STATS, 'season_stats.json')))['races']]
+    if race not in order:
+        return {'ach': [], 'rec': [], 'first': False}
+    bf = _before().get(race)
+    bf = order[:order.index(race)] if bf is None else [r for r in order if r in bf]
+    ach = []
+    for a in json.load(open(os.path.join(STATS, 'achievements.json')))['achievements']:
+        e = next((e for e in a['earned'] if e['race'] == race), None)
+        if e:
+            got = {x['race'] for x in a['earned']}
+            ach.append({k: a[k] for k in ('id', 'name', 'tier', 'group', 'rule')} | {'text': e['text'], 'before': [r for r in bf if r in got]})
+    ach.sort(key=lambda a: (len(a['before']) > 0, ('gold', 'silver', 'bronze').index(a['tier'])))
+    rec = []
+    if bf:
+        G = _RECORDS.get(STATS)
+        if G is None or [r['race'] for r in G['S']] != order:
+            G = _run_stats(('records.py',))
+        rec = G['race_records'](race, bf)
+    return {'ach': ach, 'rec': rec, 'first': not bf}
 
 
-def ach_race(race):
+def fin_race(race):
     """The same for a finished race opened again later, from its own season (brought up to date first after an app update)."""
     try:
         _use(*owner(race))
-        if not os.path.exists(os.path.join(STATS, 'db', 'results', race + '.json')):
-            return []
+        if race not in _season_races():
+            return None
         _cached('achievements.html')
-        return _ach_of(race)
+        return _fin_of(race)
     finally:
         _use(*_active())
 

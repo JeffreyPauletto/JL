@@ -40,7 +40,7 @@ function render(){
 function renderRecords(f){
   const R=DATA.records.filter(r=>f==='all'||r.kind===f);
   $('records').innerHTML=R.map(r=>'<div class="rec"><div class="top"><span class="t">'+esc(r.title)+'</span><span class="chip">'+(r.kind==='most'?'Most':'Least')+'</span></div>'+
-    r.items.map(i=>'<div class="line"><span class="v">'+esc(i.value)+'</span><span class="who">'+P(i.pl)+' <span class="mono muted small">'+esc(i.race)+'</span></span><span class="d">'+esc(i.detail)+'</span></div>').join('')+'</div>').join('');
+    r.items.slice(0,r.items.length>7?5:7).map(i=>'<div class="line"><span class="v">'+esc(i.value)+'</span><span class="who">'+P(i.pl)+' <span class="mono muted small">'+esc(i.race)+'</span></span><span class="d">'+esc(i.detail)+'</span></div>').join('')+(r.items.length>7?'<div class="line"><span class="d">Equalled '+(r.items.length-5)+' more times, last in '+esc(r.items[r.items.length-1].race)+'</span></div>':'')+'</div>').join('');
   [['fAll','all'],['fMost','most'],['fLeast','least']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',String(k===f)))}
 function luckChart(){const D=DATA.racel;const W=720,H=230,l=34,r=10,t=12,b=26;const mx=Math.ceil(Math.max(...D.flatMap(x=>[Math.abs(x.jeff),Math.abs(x.claude)])));
   const y=v=>t+(H-t-b)/2-(v/mx)*((H-t-b)/2);const gw=(W-l-r)/D.length;const bw=Math.min(22,gw*0.32);

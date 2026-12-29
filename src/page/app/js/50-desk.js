@@ -71,15 +71,33 @@ function bindJoin(){document.querySelectorAll('[data-join]').forEach(b=>b.onclic
 function finHtml(){const p=S.pub,r=p.result||{},me=ME(),bot=BOT();const out=S.results.some(x=>x.race===p.race);
   return headHtml(r.winner==='tie'?'Shared win: same train to Wakkanai':r.winner==='jeff'?'You win!':'The bot wins',
       [me.finished!=null?'You reached Wakkanai on '+esc(fmtT(me.finished))+'.':'You did not reach Wakkanai.',bot.finished!=null?'The bot '+(r.winner==='tie'?'was on the same train.':'arrived on '+esc(fmtT(bot.finished))+'.'):''].filter(Boolean).join(' '))+
-    finAchHtml(p.race,out)+
-    '<div class="act">'+(out?'<button class="btn primary" data-replay="'+esc(p.race)+'">Replay the race</button><button class="btn" id="finSeason">Season records</button><button class="btn" id="finAch">Achievements</button>':'<span class="muted">The replay appears once the race is closed out.</span>')+'<button class="btn" id="finNew">New race</button></div>'}
-// the achievements this race earned: the new ones in full, the ones earned before on a line each
+    '<div class="act">'+(out?'<button class="btn primary" data-replay="'+esc(p.race)+'">Replay the race</button>':'<span class="muted">The replay appears once the race is closed out.</span>')+'<button class="btn" id="finNew">New race</button></div>'+
+    finSumHtml(p.race,out)}
+// what the race earned (29 Dec 2026, Jeff's requests): its achievements and the season records it set or equalled, new ones first.
+// Each opens to say what it is and who had it before
 const ACHK={Racing:'走',Difficulty:'難',Speed:'速',Regions:'地',Challenges:'挑',Cards:'札',Season:'季'},ORDN=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' time';
-function finAchHtml(race,out){const L=APP.achOf[race];if(!L){if(out&&APP.ready&&!APP.achAsk[race]){APP.achAsk[race]=1;wcall('ach_race',{race}).then(r=>{APP.achOf[race]=r;if(S.pub&&S.pub.race===race&&!S.lp)renderDecideInner()}).catch(()=>{})}return ''}
-  if(!L.length)return '<p class="muted fa-none">No achievements in this race.</p>';const nw=L.filter(a=>a.n===1),ag=L.filter(a=>a.n>1);
-  const row=a=>'<li class="t-'+a.tier+'"><span class="fa-m" aria-hidden="true">'+(ACHK[a.group]||'')+'</span><div><b>'+esc(a.name)+'</b><span>'+esc(a.n===1?a.rule:cap1(a.text))+'</span></div><em>'+(a.n===1?a.tier.charAt(0).toUpperCase()+a.tier.slice(1):ORDN(a.n))+'</em></li>';
-  return (nw.length?'<h3 class="fa-h">New achievement'+(nw.length>1?'s':'')+'</h3><ul class="fa new">'+nw.map(row).join('')+'</ul>':'')+(ag.length?'<h3 class="fa-h">'+(nw.length?'Earned again':'Achievements earned again')+'</h3><ul class="fa">'+ag.map(row).join('')+'</ul>':'')}
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function finSumHtml(race,out){const F=APP.finOf[race];
+  if(!F){if(out&&APP.ready&&!APP.finAsk[race]){APP.finAsk[race]=1;wcall('fin_race',{race}).then(r=>{APP.finOf[race]=r||{ach:[],rec:[]};if(S.pub&&S.pub.race===race&&!S.lp)renderDecideInner()}).catch(()=>{})}return ''}
+  const nA=F.ach.filter(a=>!a.before.length),oA=F.ach.filter(a=>a.before.length),nR=F.rec.filter(r=>r.new),oR=F.rec.filter(r=>!r.new);
+  const list=(L,cls,f)=>L.length?'<ul class="fa'+cls+'">'+L.map(f).join('')+'</ul>':'';
+  const sec=(t,id,n,o,note,f)=>'<section class="fs"><div class="fs-h"><h3>'+t+'</h3><button class="lnk small" id="'+id+'">See all</button></div>'+(n.length||o.length?
+    (n.length?'<h4>New</h4>'+list(n,' new',f):'')+(o.length?'<h4>'+(t==='Records'?'Equalled':'Earned again')+'</h4>'+list(o,'',f):''):'<p class="muted">'+note+'</p>')+'</section>';
+  return sec('Achievements','finAch',nA,oA,'None in this race.',finAch)+sec('Records','finSeason',nR,oR,F.first?'The first race of a season sets them all. From the next one on, the ones a race sets or equals are listed here.':'None set or equalled in this race.',finRec)}
+// one line that opens: k its key, m the medal or marker, b the name, s the short line, e the word on the right, D the details
+function finRow(k,cls,m,b,s,e,D){const on=S.finOpen.has(k);return '<li class="'+cls+'"><button class="fa-r" data-fin="'+esc(k)+'" aria-expanded="'+on+'">'+m+'<span class="fa-t"><b>'+esc(b)+'</b><span>'+esc(s)+'</span></span><em>'+esc(e)+'</em></button>'+
+  '<dl class="fa-d"'+(on?'':' hidden')+'>'+D.filter(d=>d[1]).map(d=>'<div><dt>'+d[0]+'</dt><dd>'+esc(d[1])+'</dd></div>').join('')+'</dl></li>'}
+function finAch(a){const n=a.before.length+1,tier=cap1(a.tier);
+  return finRow('a:'+a.id,'t-'+a.tier,'<span class="fa-m" aria-hidden="true">'+(ACHK[a.group]||'')+'</span>',a.name,n===1?a.rule:cap1(a.text),n===1?tier:ORDN(n),
+    [['What it is',a.rule],['This race',cap1(a.text)],['Medal',tier+', '+a.group.toLowerCase()],['Earlier',n===1?'Never before':a.before.length<=8?'In '+andList(a.before):a.before.length+' times, first in '+a.before[0]+', last in '+a.before[a.before.length-1]]])}
+function finRec(r){const I=initials(),who=p=>p==='jeff'?'you':'the bot',whos=cap1(andList(r.pls.map(who))),P=r.prev,h=x=>who(x.pl)+' in '+x.race;
+  // the races behind a record, each named once
+  const seen=[...new Set(P.map(h))],led=seen.length<=5?andList(seen):h(P[0])+', and '+(seen.length-1)+' times since';
+  return finRow('r:'+r.title,'',r.pls.length>1?'<span class="fa-w two" aria-hidden="true"><i class="you">'+esc(I.you)+'</i><i class="bot">'+esc(I.bot)+'</i></span>':'<span class="fa-w" aria-hidden="true"><i class="'+(r.pls[0]==='jeff'?'you':'bot')+'">'+esc(r.pls[0]==='jeff'?I.you:I.bot)+'</i></span>',
+    r.title,whos+(r.new&&P.length?'. It was '+P[0].value:''),r.value,
+    [['What it is',r.about],['This race',whos+': '+r.value+(r.detail?' ('+r.detail+')':'')],r.new?['Before',P.length?P[0].value+', '+led:'Nobody had one']:['Also held',cap1(led)]])}
 function bindFin(){document.querySelectorAll('#decide [data-replay]').forEach(b=>b.onclick=()=>startReplay(b.dataset.replay));const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
+  document.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{const k=b.dataset.fin,on=!S.finOpen.has(k);if(on)S.finOpen.add(k);else S.finOpen.delete(k);b.setAttribute('aria-expanded',on);b.nextElementSibling.hidden=!on});
   on('finSeason',openSeason);on('finAch',openAch);on('finNew',()=>{if(APP.races.some(r=>r.phase!=='finished')){openDrawer();APP.confirm='new';renderDrawer()}else newRace()})}
 
 // ---------------------------------------------------------------- morning vote: tap a card to stamp it out

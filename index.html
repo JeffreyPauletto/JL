@@ -211,15 +211,18 @@ table.t td.wrap{white-space:normal;min-width:7em}
 .dhead p.wkl{margin-top:5px}
 .resp{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 .resp .jc{height:auto;min-height:var(--ch)}
-/* the end of a race: what it earned */
-.fa-h{margin-top:16px} .fa-none{margin-top:12px}
-.fa{list-style:none;margin:6px 0 0;padding:0}
-.fa li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center;padding:7px 0} .fa li+li{border-top:1px solid var(--line)}
+/* the end of a race: its achievements and records; each line opens */
+.fs{margin-top:20px} .fs-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:5px} .fs-h h3{font-size:18px} .fs>p{margin:10px 0 0}
+.fs h4{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.fa{list-style:none;margin:2px 0 0;padding:0} .fa li+li{border-top:1px solid var(--line)}
+.fa-r{display:grid;grid-template-columns:36px minmax(0,1fr) auto 10px;gap:2px 11px;align-items:center;width:100%;min-height:48px;padding:7px 0;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.fa-r::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);justify-self:center} .fa-r[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
 .fa-m{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:15px;line-height:1;color:var(--tier);background:color-mix(in srgb,var(--tier) 16%,var(--panel));border:2px solid var(--tier)}
 .fa .t-gold{--tier:var(--m-gold)} .fa .t-silver{--tier:var(--m-silver)} .fa .t-bronze{--tier:var(--m-bronze)}
-.fa b{display:block;font-weight:600;font-size:15px;line-height:1.3} .fa div span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
-.fa em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap} .fa.new em{color:var(--tier);font-weight:600}
-.fa.new li{padding:10px 0} .fa.new .fa-m{width:44px;height:44px;font-size:21px;border:3px double var(--tier)}
+.fa-w{display:flex;padding-left:3px} .fa-w i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:900;font-size:13px;line-height:1;color:var(--panel)} .fa-w .you{background:var(--you)} .fa-w .bot{background:var(--bot)} .fa-w.two{padding:0} .fa-w.two i{width:21px;height:21px;font-size:11px} .fa-w.two i+i{margin-left:-5px;box-shadow:0 0 0 2px var(--panel)}
+.fa-t b{display:block;font-weight:600;font-size:15px;line-height:1.3} .fa-t span{display:block;font-size:13px;line-height:1.35;color:var(--muted)} .fa-r[aria-expanded=true] .fa-t span{display:none}
+.fa em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap} .fa-w~em{color:var(--ink);font-weight:600;font-size:14px} .fa.new [class^=t-] em{color:var(--tier);font-weight:600}
+.fa-d{margin:0 0 12px;padding:0 0 0 47px;display:grid;gap:5px;font-size:14px;line-height:1.4} .fa-d div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px} .fa-d dt{color:var(--muted)} .fa-d dd{margin:0}
 .resp .item,.lvl{cursor:pointer}
 .resp .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 9px;align-items:start}
 .resp .item input{margin-top:2px}.resp .item span{grid-column:2}
@@ -877,7 +880,7 @@ function passSearch(src,t0,o,cfg,A0){const day=dayOf(t0);const started=cfg.t0!=n
 function legOf(st){const r=RT[st.r];return {r:st.r,k:st.k,d:st.d,b:st.b,a:st.a,from:r[2][st.b],to:r[2][st.a],dep:st.d*DAY+TRd(r,st.d)[st.k]+r[4][st.b],arr:st.d*DAY+TRd(r,st.d)[st.k]+r[3][st.a],kind:r[1],name:r[0]}}
 
 // ---------------------------------------------------------------- state
-const S={photos:{},photoSel:null,db:null,pub:null,jraw:null,ordersDoc:null,V:null,key:null,keyB64:null,race:null,decErr:null,results:[],
+const S={finOpen:new Set(),photos:{},photoSel:null,db:null,pub:null,jraw:null,ordersDoc:null,V:null,key:null,keyB64:null,race:null,decErr:null,results:[],
   plan:[],planT:null,addTab:'travel',sideTab:'news',showC:null,whereP:{},sending:false,sentNote:null,joinNote:null,dest:null,destTxt:'',useSk:true,
   vote:[],keep:[],disc:[],respond:null,choose:null,cardParams:{},chalUntil:{},chalAuto:{},lp:null,lvDone:null,lvArm:null,proj:null,view:null,routeRes:null};
 const $=id=>document.getElementById(id);
@@ -1270,7 +1273,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,achOf:{},achAsk:{},det:{},version:'1.10 (50e51bb15957)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,finOf:{},finAsk:{},det:{},version:'1.11 (a1708bbff78d)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -1299,8 +1302,8 @@ async function runTurn(kind,doc){const race=doc.race;
   appBusy('');await refreshRaces();renderAll()}
 async function closeOut(race){appBusy('Checking the race and updating the Season records…');
   try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
-    APP.achOf[race]=r.ach||[];const nw=APP.achOf[race].filter(a=>a.n===1).map(a=>a.name);try{APP.prof=await wcall('profiles')}catch(e){}
-    if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')}
+    APP.finOf[race]=r.fin;const nw=r.fin.ach.filter(a=>!a.before.length).map(a=>a.name),nr=r.fin.rec.filter(x=>x.new).map(x=>x.title);try{APP.prof=await wcall('profiles')}catch(e){}
+    if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')+(nr.length?' New record'+(nr.length>1?'s':'')+': '+nr.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
 async function refreshRaces(){try{APP.races=await wcall('races')}catch(e){}renderDrawer()}
@@ -1336,7 +1339,7 @@ function bindProf(){const pr=$('apProf'),se=$('apSeas');
   if(go)go.onclick=()=>{const v=(inp.value||'').trim();APP.addForce=true;if(v)profAdd(APP.adding,v);else renderDrawer()};
   if(inp){inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}};inp.oninput=()=>{APP.addVal=inp.value}}
   if(no)no.onclick=()=>{APP.adding=null;APP.addErr=null;APP.addVal='';APP.addForce=true;renderDrawer()}}
-async function openRace(race){APP.race=race;lsSet('jljn-app-race',race||'');
+async function openRace(race){if(race!==APP.race)S.finOpen.clear();APP.race=race;lsSet('jljn-app-race',race||'');
   if(race){try{APP.orders[race]=JSON.parse(lsGet('jljn-orders-'+race)||'null')}catch(e){APP.orders[race]=null}
     APP.docs=await wcall('open_race',{race});
     const p=APP.docs.public;if(p&&p.phase==='finished'&&!(APP.races.find(x=>x.race===race)||{}).finished_out)setTimeout(()=>closeOut(race).then(refreshRaces),0)}
@@ -1948,15 +1951,33 @@ function bindJoin(){document.querySelectorAll('[data-join]').forEach(b=>b.onclic
 function finHtml(){const p=S.pub,r=p.result||{},me=ME(),bot=BOT();const out=S.results.some(x=>x.race===p.race);
   return headHtml(r.winner==='tie'?'Shared win: same train to Wakkanai':r.winner==='jeff'?'You win!':'The bot wins',
       [me.finished!=null?'You reached Wakkanai on '+esc(fmtT(me.finished))+'.':'You did not reach Wakkanai.',bot.finished!=null?'The bot '+(r.winner==='tie'?'was on the same train.':'arrived on '+esc(fmtT(bot.finished))+'.'):''].filter(Boolean).join(' '))+
-    finAchHtml(p.race,out)+
-    '<div class="act">'+(out?'<button class="btn primary" data-replay="'+esc(p.race)+'">Replay the race</button><button class="btn" id="finSeason">Season records</button><button class="btn" id="finAch">Achievements</button>':'<span class="muted">The replay appears once the race is closed out.</span>')+'<button class="btn" id="finNew">New race</button></div>'}
-// the achievements this race earned: the new ones in full, the ones earned before on a line each
+    '<div class="act">'+(out?'<button class="btn primary" data-replay="'+esc(p.race)+'">Replay the race</button>':'<span class="muted">The replay appears once the race is closed out.</span>')+'<button class="btn" id="finNew">New race</button></div>'+
+    finSumHtml(p.race,out)}
+// what the race earned (29 Dec 2026, Jeff's requests): its achievements and the season records it set or equalled, new ones first.
+// Each opens to say what it is and who had it before
 const ACHK={Racing:'走',Difficulty:'難',Speed:'速',Regions:'地',Challenges:'挑',Cards:'札',Season:'季'},ORDN=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' time';
-function finAchHtml(race,out){const L=APP.achOf[race];if(!L){if(out&&APP.ready&&!APP.achAsk[race]){APP.achAsk[race]=1;wcall('ach_race',{race}).then(r=>{APP.achOf[race]=r;if(S.pub&&S.pub.race===race&&!S.lp)renderDecideInner()}).catch(()=>{})}return ''}
-  if(!L.length)return '<p class="muted fa-none">No achievements in this race.</p>';const nw=L.filter(a=>a.n===1),ag=L.filter(a=>a.n>1);
-  const row=a=>'<li class="t-'+a.tier+'"><span class="fa-m" aria-hidden="true">'+(ACHK[a.group]||'')+'</span><div><b>'+esc(a.name)+'</b><span>'+esc(a.n===1?a.rule:cap1(a.text))+'</span></div><em>'+(a.n===1?a.tier.charAt(0).toUpperCase()+a.tier.slice(1):ORDN(a.n))+'</em></li>';
-  return (nw.length?'<h3 class="fa-h">New achievement'+(nw.length>1?'s':'')+'</h3><ul class="fa new">'+nw.map(row).join('')+'</ul>':'')+(ag.length?'<h3 class="fa-h">'+(nw.length?'Earned again':'Achievements earned again')+'</h3><ul class="fa">'+ag.map(row).join('')+'</ul>':'')}
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function finSumHtml(race,out){const F=APP.finOf[race];
+  if(!F){if(out&&APP.ready&&!APP.finAsk[race]){APP.finAsk[race]=1;wcall('fin_race',{race}).then(r=>{APP.finOf[race]=r||{ach:[],rec:[]};if(S.pub&&S.pub.race===race&&!S.lp)renderDecideInner()}).catch(()=>{})}return ''}
+  const nA=F.ach.filter(a=>!a.before.length),oA=F.ach.filter(a=>a.before.length),nR=F.rec.filter(r=>r.new),oR=F.rec.filter(r=>!r.new);
+  const list=(L,cls,f)=>L.length?'<ul class="fa'+cls+'">'+L.map(f).join('')+'</ul>':'';
+  const sec=(t,id,n,o,note,f)=>'<section class="fs"><div class="fs-h"><h3>'+t+'</h3><button class="lnk small" id="'+id+'">See all</button></div>'+(n.length||o.length?
+    (n.length?'<h4>New</h4>'+list(n,' new',f):'')+(o.length?'<h4>'+(t==='Records'?'Equalled':'Earned again')+'</h4>'+list(o,'',f):''):'<p class="muted">'+note+'</p>')+'</section>';
+  return sec('Achievements','finAch',nA,oA,'None in this race.',finAch)+sec('Records','finSeason',nR,oR,F.first?'The first race of a season sets them all. From the next one on, the ones a race sets or equals are listed here.':'None set or equalled in this race.',finRec)}
+// one line that opens: k its key, m the medal or marker, b the name, s the short line, e the word on the right, D the details
+function finRow(k,cls,m,b,s,e,D){const on=S.finOpen.has(k);return '<li class="'+cls+'"><button class="fa-r" data-fin="'+esc(k)+'" aria-expanded="'+on+'">'+m+'<span class="fa-t"><b>'+esc(b)+'</b><span>'+esc(s)+'</span></span><em>'+esc(e)+'</em></button>'+
+  '<dl class="fa-d"'+(on?'':' hidden')+'>'+D.filter(d=>d[1]).map(d=>'<div><dt>'+d[0]+'</dt><dd>'+esc(d[1])+'</dd></div>').join('')+'</dl></li>'}
+function finAch(a){const n=a.before.length+1,tier=cap1(a.tier);
+  return finRow('a:'+a.id,'t-'+a.tier,'<span class="fa-m" aria-hidden="true">'+(ACHK[a.group]||'')+'</span>',a.name,n===1?a.rule:cap1(a.text),n===1?tier:ORDN(n),
+    [['What it is',a.rule],['This race',cap1(a.text)],['Medal',tier+', '+a.group.toLowerCase()],['Earlier',n===1?'Never before':a.before.length<=8?'In '+andList(a.before):a.before.length+' times, first in '+a.before[0]+', last in '+a.before[a.before.length-1]]])}
+function finRec(r){const I=initials(),who=p=>p==='jeff'?'you':'the bot',whos=cap1(andList(r.pls.map(who))),P=r.prev,h=x=>who(x.pl)+' in '+x.race;
+  // the races behind a record, each named once
+  const seen=[...new Set(P.map(h))],led=seen.length<=5?andList(seen):h(P[0])+', and '+(seen.length-1)+' times since';
+  return finRow('r:'+r.title,'',r.pls.length>1?'<span class="fa-w two" aria-hidden="true"><i class="you">'+esc(I.you)+'</i><i class="bot">'+esc(I.bot)+'</i></span>':'<span class="fa-w" aria-hidden="true"><i class="'+(r.pls[0]==='jeff'?'you':'bot')+'">'+esc(r.pls[0]==='jeff'?I.you:I.bot)+'</i></span>',
+    r.title,whos+(r.new&&P.length?'. It was '+P[0].value:''),r.value,
+    [['What it is',r.about],['This race',whos+': '+r.value+(r.detail?' ('+r.detail+')':'')],r.new?['Before',P.length?P[0].value+', '+led:'Nobody had one']:['Also held',cap1(led)]])}
 function bindFin(){document.querySelectorAll('#decide [data-replay]').forEach(b=>b.onclick=()=>startReplay(b.dataset.replay));const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
+  document.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{const k=b.dataset.fin,on=!S.finOpen.has(k);if(on)S.finOpen.add(k);else S.finOpen.delete(k);b.setAttribute('aria-expanded',on);b.nextElementSibling.hidden=!on});
   on('finSeason',openSeason);on('finAch',openAch);on('finNew',()=>{if(APP.races.some(r=>r.phase!=='finished')){openDrawer();APP.confirm='new';renderDrawer()}else newRace()})}
 
 // ---------------------------------------------------------------- morning vote: tap a card to stamp it out

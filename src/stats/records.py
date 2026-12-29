@@ -16,78 +16,112 @@ def hm(t): m = int(t) % DAY; return '%02d:%02d' % (m // 60, m % 60)
 def ft(t): return 'Day %d %s' % (int(t) // DAY + 1, hm(t))
 def dur(m):
     m = int(round(m)); return '%dh %02dm' % (m // 60, m % 60) if m >= 60 else '%d min' % m
-rows = [(r, pl, r['teams'][pl]) for r in S for pl in ('jeff', 'claude')]
-def rec(title, items, kind):
-    return {'title': title, 'kind': kind, 'items': items}
-def it(r, pl, value, detail): return {'race': r['race'], 'who': NAME[pl], 'pl': pl, 'value': value, 'detail': detail}
-R = []
-fin = [(r, pl, t) for r, pl, t in rows if t['finished'] is not None]
-f = min(fin, key=lambda x: x[2]['finished']); g = max(fin, key=lambda x: x[2]['finished'])
-R.append(rec('Fastest to Wakkanai', [it(r_, pl_, ft(t_['finished']), 'the season’s quickest finish') for r_, pl_, t_ in fin if t_['finished'] == f[2]['finished']], 'most'))
-R.append(rec('Slowest finish', [it(r_, pl_, ft(t_['finished']), 'still made it') for r_, pl_, t_ in fin if t_['finished'] == g[2]['finished']], 'least'))
-# margins
-mg = []
-for r in S:
-    a, b = r['teams']['jeff']['finished'], r['teams']['claude']['finished']
-    if a is not None and b is not None and a != b:
-        w = 'jeff' if a < b else 'claude'; mg.append((abs(a - b), r, w, None))
-    elif (a is None) != (b is None):
-        w = 'jeff' if a is not None else 'claude'; mg.append((None, r, w, 'the other team never finished'))
-big = [m for m in mg if m[0] is not None]
-if big:                     # a season of ties only has no margin (new profiles, 19 Dec 2026)
-    m = max(big, key=lambda x: x[0])
-    R.append(rec('Biggest winning margin', [it(m[1], m[2], dur(m[0]), 'ahead at Wakkanai')], 'most'))
-dnf = [(r, pl) for r, pl, t in rows if t['finished'] is None]
-if dnf: R.append(rec('Did not finish', [it(r, pl, 'DNF', '%d prefectures when the race ended' % r['teams'][pl]['unlocked']) for r, pl in dnf], 'least'))
-x = max(rows, key=lambda x: (x[2]['unlocked'], x[0]['race'])); y = min(rows, key=lambda x: (x[2]['unlocked'], x[0]['race']))
-R.append(rec('Most prefectures in a race', [it(r, pl, '%d' % t['unlocked'], 'unlocked') for r, pl, t in rows if t['unlocked'] == x[2]['unlocked']], 'most'))
-R.append(rec('Fewest prefectures in a race', [it(r, pl, '%d' % t['unlocked'], 'unlocked') for r, pl, t in rows if t['unlocked'] == y[2]['unlocked']], 'least'))
-bd = max(rows, key=lambda x: (x[2]['best_day'][1], -x[2]['best_day'][0]))
-R.append(rec('Most prefectures unlocked in one day', [it(r, pl, '%d' % t['best_day'][1], 'on Day %d' % (t['best_day'][0] + 1)) for r, pl, t in rows if t['best_day'][1] == bd[2]['best_day'][1]], 'most'))
-hk = [(r, pl, t) for r, pl, t in rows if t['hokkaido'] is not None]
-h = min(hk, key=lambda x: x[2]['hokkaido'])
-hi_ = [(r, pl, t) for r, pl, t in rows if t.get('hk_in')]
-hi1 = min(t['hk_in'][0] for r, pl, t in hi_)
-R.append(rec('Earliest into Hokkaido', [it(r, pl, ft(t['hk_in'][0]), 'arrived at %s' % D.sname(t['hk_in'][1]))
-                                        for r, pl, t in hi_ if t['hk_in'][0] == hi1], 'most'))
-R.append(rec('Earliest Hokkaido unlock', [it(h[0], h[1], ft(h[2]['hokkaido']), 'Hokkaido unlocked')], 'most'))
-dr = max(rows, key=lambda x: x[2]['drought'][0])
-dd = dr[2]['drought']
-R.append(rec('Longest drought between unlocks', [it(dr[0], dr[1], dur(dd[0]), 'of playing time (08:00–20:00), %s to %s, ended by %s' % (ft(dd[1]), ft(dd[2][0]), D.pname(dd[2][1])))], 'least'))
-# travel
-k = max(rows, key=lambda x: x[2]['km']); k2 = min(rows, key=lambda x: x[2]['km'])
-R.append(rec('Most ground covered', [it(k[0], k[1], '%s km' % format(k[2]['km'], ','), 'straight-line km between stops, summed')], 'most'))
-R.append(rec('Least ground covered', [it(k2[0], k2[1], '%s km' % format(k2[2]['km'], ','), 'straight-line km between stops')], 'least'))
-dk = max(rows, key=lambda x: x[2]['max_daykm'][1])
-R.append(rec('Biggest travel day', [it(dk[0], dk[1], '%d km' % dk[2]['max_daykm'][1], 'on Day %d' % (dk[2]['max_daykm'][0] + 1))], 'most'))
-lr = max(rows, key=lambda x: x[2]['longest'][0]); L = lr[2]['longest']
-R.append(rec('Longest single ride', [it(lr[0], lr[1], dur(L[0]), '%s, %s → %s (%d km)' % (L[1], L[2], L[3], L[5]))], 'most'))
-sk = max(rows, key=lambda x: x[2]['sk_min']); sk2 = min(rows, key=lambda x: x[2]['sk_min'])
-R.append(rec('Most Shinkansen', [it(sk[0], sk[1], dur(sk[2]['sk_min']), 'on bullet trains')], 'most'))
-R.append(rec('Least Shinkansen', [it(r, pl, dur(t['sk_min']) if t['sk_min'] else 'none', 'on bullet trains') for r, pl, t in rows if t['sk_min'] == sk2[2]['sk_min']], 'least'))
-rd = max(rows, key=lambda x: x[2]['rides']); rd2 = min(rows, key=lambda x: x[2]['rides'])
-R.append(rec('Most trains boarded', [it(rd[0], rd[1], '%d' % rd[2]['rides'], 'rides')], 'most'))
-R.append(rec('Fewest trains boarded', [it(rd2[0], rd2[1], '%d' % rd2[2]['rides'], 'rides')], 'least'))
-st = max(rows, key=lambda x: x[2]['stations'])
-R.append(rec('Most stations passed through', [it(st[0], st[1], '%d' % st[2]['stations'], 'different stations')], 'most'))
-# challenges
-ca = max(rows, key=lambda x: x[2]['chal_n'])
-R.append(rec('Most challenge attempts', [it(ca[0], ca[1], '%d' % ca[2]['chal_n'], '%d completed' % ca[2]['chal_ok'])], 'most'))
-rate = lambda t: t['chal_ok'] / max(1, t['chal_n'])
-cb = max(rows, key=lambda x: (rate(x[2]), x[2]['chal_n'])); cw = min(rows, key=lambda x: (rate(x[2]), -x[2]['chal_n']))
-R.append(rec('Best challenge success rate', [it(cb[0], cb[1], '%d%%' % round(100 * rate(cb[2])), '%d of %d' % (cb[2]['chal_ok'], cb[2]['chal_n']))], 'most'))
-R.append(rec('Worst challenge success rate', [it(cw[0], cw[1], '%d%%' % round(100 * rate(cw[2])), '%d of %d' % (cw[2]['chal_ok'], cw[2]['chal_n']))], 'least'))
-AA = [a for a in A if a['mins'] > 0]
-lo = max(AA, key=lambda a: a['mins'])
-R.append(rec('Longest single attempt', [{'race': lo['race'], 'who': NAME[lo['pl']], 'pl': lo['pl'], 'value': dur(lo['mins']), 'detail': '“%s” at %s, %s' % (lo['name'], lo['station'], 'completed' if lo['done'] else 'failed')}], 'least'))
-qk = min((a for a in AA if a['done']), key=lambda a: a['mins'])
-R.append(rec('Quickest completion', [{'race': qk['race'], 'who': NAME[qk['pl']], 'pl': qk['pl'], 'value': dur(qk['mins']), 'detail': '“%s” at %s' % (qk['name'], qk['station'])}], 'most'))
-mt = max((a for a in A if not a['cut']), key=lambda a: a['n'])
-R.append(rec('Most tries in one attempt', [{'race': mt['race'], 'who': NAME[mt['pl']], 'pl': mt['pl'], 'value': '%d tries' % mt['n'], 'detail': '“%s” at %s (%s), %s' % (mt['name'], mt['station'], '%d expected' % round(mt['lv']['exp']) if mt.get('lv') and mt['lv'].get('exp') else '%d%% a try' % round((mt['p'] or 0) * 100), 'completed' if mt['done'] else 'failed')}], 'least'))
-# card unlocks
-cu = max(rows, key=lambda x: sum(v for k, v in x[2]['how'].items() if k != 'challenge'))
-nc = sum(v for k, v in cu[2]['how'].items() if k != 'challenge')
-R.append(rec('Most prefectures unlocked without a challenge', [it(cu[0], cu[1], '%d' % nc, ', '.join('%d %s' % (v, {'card': 'card at a station', 'train card': 'on a train', 'mirror': 'by Magic Mirror'}.get(k, k)) for k, v in cu[2]['how'].items() if k != 'challenge'))], 'most'))
+
+
+def build(S, A):
+    """The season's records from its races S and attempts A: [{title, kind, about, items: [{race, who, pl, value, detail}]}].
+    Every holder is listed, in race order: equalling a record counts (29 Dec 2026, for the summary after a race)."""
+    rows = [(r, pl, r['teams'][pl]) for r in S for pl in ('jeff', 'claude')]
+    R = []
+
+    def rec(title, kind, about, items):
+        if items:
+            R.append({'title': title, 'kind': kind, 'about': about, 'items': items})
+
+    def it(r, pl, value, detail):
+        return {'race': r['race'], 'who': NAME[pl], 'pl': pl, 'value': value, 'detail': detail}
+
+    def best(title, kind, about, pick, key, value, detail, of=None):
+        """The rows with the highest (pick=max) or lowest (min) key; a row whose key is None does not compete."""
+        c = [(key(t), r, pl, t) for r, pl, t in (rows if of is None else of) if key(t) is not None]
+        if c:
+            m = pick(x[0] for x in c)
+            rec(title, kind, about, [it(r, pl, value(t), detail(t)) for k, r, pl, t in c if k == m])
+
+    fin = lambda t: t['finished']
+    best('Fastest to Wakkanai', 'most', 'The earliest finish: at Wakkanai with Hokkaido unlocked.', min, fin, lambda t: ft(t['finished']), lambda t: 'the season’s quickest finish')
+    best('Slowest finish', 'least', 'The latest finish of a team that made it.', max, fin, lambda t: ft(t['finished']), lambda t: 'still made it')
+    mg = []
+    for r in S:
+        a, b = r['teams']['jeff']['finished'], r['teams']['claude']['finished']
+        if a is not None and b is not None and a != b:     # a season of ties only has no margin (new profiles, 19 Dec 2026)
+            mg.append((abs(a - b), r, 'jeff' if a < b else 'claude'))
+    rec('Biggest winning margin', 'most', 'The longest time between the winner and the other team at Wakkanai.',
+        [it(r, w, dur(m), 'ahead at Wakkanai') for m, r, w in mg if m == max(x[0] for x in mg)])
+    rec('Did not finish', 'least', 'Teams that had not reached Wakkanai when the race ended.',
+        [it(r, pl, 'DNF', '%d prefectures when the race ended' % t['unlocked']) for r, pl, t in rows if t['finished'] is None])
+    unl = lambda t: t['unlocked']
+    best('Most prefectures in a race', 'most', 'Prefectures unlocked from start to finish, Hokkaido included.', max, unl, lambda t: '%d' % t['unlocked'], lambda t: 'unlocked')
+    best('Fewest prefectures in a race', 'least', 'Prefectures unlocked from start to finish, Hokkaido included.', min, unl, lambda t: '%d' % t['unlocked'], lambda t: 'unlocked')
+    best('Most prefectures unlocked in one day', 'most', 'By one team between two mornings.', max, lambda t: t['best_day'][1], lambda t: '%d' % t['best_day'][1], lambda t: 'on Day %d' % (t['best_day'][0] + 1))
+    best('Earliest into Hokkaido', 'most', 'The first stop in Hokkaido of any train or ferry, unlocked or not.', min, lambda t: t['hk_in'][0] if t.get('hk_in') else None,
+         lambda t: ft(t['hk_in'][0]), lambda t: 'arrived at %s' % D.sname(t['hk_in'][1]))
+    best('Earliest Hokkaido unlock', 'most', 'The moment Hokkaido was unlocked, by a challenge or a card.', min, lambda t: t['hokkaido'], lambda t: ft(t['hokkaido']), lambda t: 'Hokkaido unlocked')
+    best('Longest drought between unlocks', 'least', 'The longest stretch of playing time (08:00–20:00) without unlocking a prefecture.', max, lambda t: t['drought'][0], lambda t: dur(t['drought'][0]),
+         lambda t: 'of playing time (08:00–20:00), %s to %s, ended by %s' % (ft(t['drought'][1]), ft(t['drought'][2][0]), D.pname(t['drought'][2][1])))
+    # travel
+    km = lambda t: t['km']
+    kmt = lambda t: '%s km' % format(t['km'], ',')
+    best('Most ground covered', 'most', 'Straight lines between the stops of every ride, added up.', max, km, kmt, lambda t: 'straight-line km between stops, summed')
+    best('Least ground covered', 'least', 'Straight lines between the stops of every ride, added up.', min, km, kmt, lambda t: 'straight-line km between stops')
+    best('Biggest travel day', 'most', 'The most ground covered in one day.', max, lambda t: t['max_daykm'][1], lambda t: '%d km' % t['max_daykm'][1], lambda t: 'on Day %d' % (t['max_daykm'][0] + 1))
+    best('Longest single ride', 'most', 'The longest time on one train or ferry without changing.', max, lambda t: t['longest'][0], lambda t: dur(t['longest'][0]),
+         lambda t: '%s, %s → %s (%d km)' % (t['longest'][1], t['longest'][2], t['longest'][3], t['longest'][5]))
+    sk, skt = (lambda t: t['sk_min']), (lambda t: dur(t['sk_min']) if t['sk_min'] else 'none')
+    best('Most Shinkansen', 'most', 'Time spent on bullet trains.', max, sk, skt, lambda t: 'on bullet trains')
+    best('Least Shinkansen', 'least', 'Time spent on bullet trains.', min, sk, skt, lambda t: 'on bullet trains')
+    rd = lambda t: t['rides']
+    best('Most trains boarded', 'most', 'Rides on trains, ferries and link buses, changes included.', max, rd, lambda t: '%d' % t['rides'], lambda t: 'rides')
+    best('Fewest trains boarded', 'least', 'Rides on trains, ferries and link buses, changes included.', min, rd, lambda t: '%d' % t['rides'], lambda t: 'rides')
+    best('Most stations passed through', 'most', 'Different stations where a train the team was on stopped.', max, lambda t: t['stations'], lambda t: '%d' % t['stations'], lambda t: 'different stations')
+    # challenges
+    best('Most challenge attempts', 'most', 'Challenges started, completed or not.', max, lambda t: t['chal_n'], lambda t: '%d' % t['chal_n'], lambda t: '%d completed' % t['chal_ok'])
+    rate = lambda t: t['chal_ok'] / max(1, t['chal_n'])
+    rt, rd_ = (lambda t: '%d%%' % round(100 * rate(t))), (lambda t: '%d of %d' % (t['chal_ok'], t['chal_n']))
+    best('Best challenge success rate', 'most', 'Challenges completed out of those started. At the same rate, more challenges win.', max, lambda t: (rate(t), t['chal_n']), rt, rd_)
+    best('Worst challenge success rate', 'least', 'Challenges completed out of those started. At the same rate, more challenges count as worse.', min, lambda t: (rate(t), -t['chal_n']), rt, rd_)
+
+    def att(title, kind, about, pick, of, key, value, detail):
+        if of:
+            m = pick(key(a) for a in of)
+            rec(title, kind, about, [{'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'value': value(a), 'detail': detail(a)} for a in of if key(a) == m])
+    AA = [a for a in A if a['mins'] > 0]
+    end = lambda a: 'completed' if a['done'] else 'failed'
+    att('Longest single attempt', 'least', 'The longest time spent on one challenge, getting there and back included.', max, AA, lambda a: a['mins'], lambda a: dur(a['mins']), lambda a: '“%s” at %s, %s' % (a['name'], a['station'], end(a)))
+    att('Quickest completion', 'most', 'The shortest time from starting a challenge to being back at the station with it done.', min, [a for a in AA if a['done']], lambda a: a['mins'], lambda a: dur(a['mins']), lambda a: '“%s” at %s' % (a['name'], a['station']))
+    att('Most tries in one attempt', 'least', 'Tries at one challenge without leaving.', max, [a for a in A if not a['cut']], lambda a: a['n'], lambda a: '%d tries' % a['n'],
+        lambda a: '“%s” at %s (%s), %s' % (a['name'], a['station'], '%d expected' % round(a['lv']['exp']) if a.get('lv') and a['lv'].get('exp') else '%d%% a try' % round((a['p'] or 0) * 100), end(a)))
+    # card unlocks
+    how = lambda t: {k: v for k, v in t['how'].items() if k != 'challenge'}
+    best('Most prefectures unlocked without a challenge', 'most', 'With Unlock cards, at a station or on a train, or through a Magic Mirror.', max, lambda t: sum(how(t).values()) or None, lambda t: '%d' % sum(how(t).values()),
+         lambda t: ', '.join('%d %s' % (v, {'card': 'card at a station', 'train card': 'on a train', 'mirror': 'by Magic Mirror'}.get(k, k)) for k, v in how(t).items()))
+    return R
+
+
+# details that only repeat what the record is
+PLAIN = {'the season’s quickest finish', 'still made it', 'ahead at Wakkanai', 'unlocked', 'Hokkaido unlocked', 'on bullet trains', 'rides',
+         'different stations', 'straight-line km between stops, summed', 'straight-line km between stops'}
+
+
+def race_records(race, before):
+    """The records a race set or equalled, against the races finished before it: [{title, about, kind, pls, value, detail, new,
+    prev: [{race, who, pl, value}]}], one entry a record: new ones first, then the player's own, then those fewest hold. prev: who held it (new) or holds it too (equalled)."""
+    sub = lambda keep: build([r for r in S if r['race'] in keep], [a for a in A if a['race'] in keep])
+    old = {r['title']: r['items'] for r in sub(set(before))}
+    out = []
+    for r in sub(set(before) | {race}):
+        mine = [i for i in r['items'] if i['race'] == race]
+        if not mine or r['title'] == 'Did not finish':
+            continue
+        others = [i for i in r['items'] if i['race'] != race]
+        prev = others or old.get(r['title'], [])
+        out.append({'title': r['title'], 'about': r['about'], 'kind': r['kind'], 'pls': sorted({i['pl'] for i in mine}, reverse=True),
+                    'value': mine[0]['value'], 'detail': '' if mine[0]['detail'] in PLAIN else mine[0]['detail'], 'new': not others,
+                    'prev': [{k: i[k] for k in ('race', 'who', 'pl', 'value')} for i in prev]})
+    return sorted(out, key=lambda r: (not r['new'], 'jeff' not in r['pls'], 0 if r['new'] else len(r['prev'])))
+
+
+R = build(S, A)
 # luck: attempts
 def odds(a): return '1 in %s' % (('%.0f' % a['odds']) if a['odds'] >= 10 else ('%.1f' % a['odds']))
 def adesc(a):
