@@ -4,9 +4,10 @@ const PX=lon=>(lon-128.5)*KX,PY=lat=>(46.2-lat)*KY;
 const SX=i=>PX(ST[i][3]),SY=i=>PY(ST[i][2]);
 const FULL={x:-10,y:-10,w:(146.3-128.5)*KX+20,h:(46.2-30.8)*KY+20};
 let VIEW=Object.assign({},FULL);
-function setView(v){const svg=$('mapSvg');const r=svg.getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;
+function setView(v){setBox(v);drawDynamic()}
+function setBox(v){const svg=$('mapSvg');const r=svg.getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;
   let w=Math.max(30,Math.min(v.w,Math.max(FULL.w,FULL.h*asp)*1.3)),h=w/asp;VIEW={x:v.cx-w/2,y:v.cy-h/2,w,h};
-  svg.setAttribute('viewBox',[VIEW.x,VIEW.y,VIEW.w,VIEW.h].map(x=>x.toFixed(1)).join(' '));drawDynamic()}
+  svg.setAttribute('viewBox',[VIEW.x,VIEW.y,VIEW.w,VIEW.h].map(x=>x.toFixed(2)).join(' '))}
 function fitAll(){const svg=$('mapSvg');const r=svg.getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;
   const w=Math.max(FULL.w,FULL.h*asp);setView({cx:FULL.x+FULL.w/2,cy:FULL.y+FULL.h/2,w})}
 // a trip that runs off the map: zoom out just enough to show all of it
@@ -49,7 +50,8 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   svg.style.setProperty('--bd',zl<1?'3 2.5':zl<2.5?'5 3':'7 4');
   const inView=(x,y,m)=>x>=VIEW.x-m&&x<=VIEW.x+VIEW.w+m&&y>=VIEW.y-m&&y<=VIEW.y+VIEW.h+m;
   const boxIn=b=>b[0]>=VIEW.x&&b[2]<=VIEW.x+VIEW.w&&b[1]>=VIEW.y&&b[3]<=VIEW.y+VIEW.h;
-  const RPS=S.replay?rpState():null;   // replay: everything on the map as it was at the replay's time
+  const RPS=S.replay?rpState():null,TV=tvOn();   // travelling: the teams are drawn by drawMove
+     // replay: everything on the map as it was at the replay's time
   const uA=p=>RPS?RPS.U.jeff.has(p):!!(me&&me.unlocked.includes(p)),uB=p=>RPS?RPS.U.claude.has(p):!!(bot&&bot.unlocked.includes(p));
   document.querySelectorAll('#gStatic .pf').forEach(el=>{const p=+el.dataset.p;const a=uA(p),b=uB(p);
     el.setAttribute('class','pf'+(a&&b?' both':a?' you':b?' bot':''))});
@@ -67,10 +69,10 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   // trails and plans
   if(RPS)for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const d=RPS.path[pl];if(d)h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}
   else for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const tm=pl==='claude'?bot:me;if(!tm)continue;const tr=tm.trail||[];
-    if(tr.length>1){let d='';tr.forEach((x,q)=>{d+=(q?'L':'M')+SX(x[1]).toFixed(1)+','+SY(x[1]).toFixed(1)});h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}}
-  if(!RPS&&S.proj&&S.proj.recs.length){let d='';let first=true;for(const r of S.proj.recs){if(r.leg){const R=RT[r.leg.r];for(let i=r.leg.b;i<=r.leg.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}}
+    if(tr.length>1){const d=trailPath(pl,tr);h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}}
+  if(!RPS&&!S.lp&&S.proj&&S.proj.recs.length){let d='';let first=true;for(const r of S.proj.recs){if(r.leg){const R=RT[r.leg.r];for(let i=r.leg.b;i<=r.leg.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}}
     if(d)h+='<path class="planp" d="'+d+'" stroke-width="'+U(4.5).toFixed(2)+'" stroke-dasharray="'+U(9).toFixed(1)+' '+U(5).toFixed(1)+'"/>'}
-  if(!RPS&&S.preview&&tool==='travel'){let d='';let first=true;for(const L of S.preview){const R=RT[L.r];for(let i=L.b;i<=L.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}
+  if(!RPS&&!S.lp&&S.preview&&tool==='travel'){let d='';let first=true;for(const L of S.preview){const R=RT[L.r];for(let i=L.b;i<=L.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}
     if(d)h+='<path class="planp" d="'+d+'" stroke-width="'+U(3.5).toFixed(2)+'" opacity=".55"/>'}
   if(!RPS&&tool==='route'&&S.rpPrev&&S.rpPrev.length){let d='';let last=null;for(const L of S.rpPrev){const R=RT[L.r];for(let i=L.b;i<=L.a;i++){const s=R[2][i];d+=(i===L.b&&s!==last?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1)}last=L.to}
     if(d)h+='<path class="rpph" d="'+d+'" stroke-width="'+U(3).toFixed(2)+'"/><path class="rpp" d="'+d+'" stroke-width="'+U(4.6).toFixed(2)+'" stroke-dasharray="0.01 '+U(7.5).toFixed(1)+'"/>'}
@@ -83,7 +85,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   const dot=(x,y,cls,txt)=>{take([x-U(10),y-U(10),x+U(10),y+U(10)]);marks.push('<circle class="mk '+cls+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+U(9).toFixed(2)+'" stroke-width="'+U(2).toFixed(2)+'"/><text class="mkt" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+U(11).toFixed(2)+'">'+esc(txt)+'</text>')};
   const rideLabs=[];
   if(RPS)for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const P=RPS.pos[pl];dot(P.x+(pl==='claude'?-1:1)*U(5),P.y,cls,txt)}
-  else for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const tm=pl==='claude'?bot:me;if(!tm)continue;
+  else if(!TV)for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const tm=pl==='claude'?bot:me;if(!tm)continue;
     let s=tm.at;const w=tm.where;let x=SX(s),y=SY(s);const off=(pl==='claude'?-1:1)*U(5);
     if(w&&w.mode==='ride'&&w.r!=null){
       // on a train: placed where the timetable has it at the game time on screen, between the two stops it is between,
@@ -98,7 +100,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   if(showDest){const x=SX(S.dest),y=SY(S.dest);take([x-U(8),y-U(8),x+U(8),y+U(8)]);
     marks.unshift('<circle cx="'+x+'" cy="'+y+'" r="'+U(7).toFixed(2)+'" fill="none" stroke="var(--plan)" stroke-width="'+U(2.5).toFixed(2)+'"/>');mh+=lab(S.dest,' dest')}
   const labs=new Map();if(RPS){for(const pl of ['claude','jeff'])if(!RPS.pos[pl].ride)labs.set(RPS.pos[pl].st,pl==='jeff'?U(5):-U(5))}
-  else{if(S.proj&&S.proj.end&&S.proj.recs.length)labs.set(S.proj.end.at,0);if(bot&&!(bot.where&&bot.where.mode==='ride'))labs.set(bot.at,-U(5));if(me&&!(me.where&&me.where.mode==='ride'))labs.set(me.at,U(5));if(showDest)labs.delete(S.dest)}
+  else if(!TV){if(!S.lp&&S.proj&&S.proj.end&&S.proj.recs.length)labs.set(S.proj.end.at,0);if(bot&&!(bot.where&&bot.where.mode==='ride'))labs.set(bot.at,-U(5));if(me&&!(me.where&&me.where.mode==='ride'))labs.set(me.at,U(5));if(showDest)labs.delete(S.dest)}
   for(const [s,off] of labs)mh+=lab(s,'',off);
   for(const [x,y,t,pf] of rideLabs)mh+=put(x,y,t,11.5,'',U(14),pf);
   mh+=marks.join('');
@@ -138,15 +140,17 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   {const q=Math.max(0.5,Math.min(1,ppu/0.62)),r1=U(zl>=2.2?5.2:3.6*q),r2=U(zl>=2.2?2.1:1.4*q);for(const i of SKST){const x=SX(i),y=SY(i);if(!inView(x,y,0))continue;
     sh+='<circle class="skdot" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r1.toFixed(2)+'" stroke-width="'+(zl>=2.2?2.4:(1.8*q).toFixed(2))+'"/><circle class="skdot in" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r2.toFixed(2)+'"/>'}}
   $('gDyn').innerHTML=h+sh+qh+ph+mh}
+// a team's rides along the stops of each train (kept until it has made another one)
+const TRP={};function trailPath(pl,tr){const k=(S.race||'')+'|'+tr.length+'|'+tr[tr.length-1][0];if(!TRP[pl]||TRP[pl].k!==k)TRP[pl]={k,d:rpPath(rpTrack({trail:tr}),1e12)};return TRP[pl].d}
 // the game time the live map shows: your view's decision time, or the race clock
 function liveT(){return S.lp?S.lp.t:S.V&&S.V.t!=null?Math.max(S.V.t,(S.pub&&S.pub.now)||0):((S.pub&&S.pub.now)||0)}
 // a team on a ride: where its train is at time T (the replay's interpolation between consecutive timetabled stops)
 function livePos(w,T){const tk=rpTrack({trail:[[0,w.from,null],[0,w.to,[w.r,w.k,w.d,w.b,w.a]]]});return rpPos(tk,T)}
-function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000" width="12000" height="12000" fill="var(--sea)"/><g id="gStatic"></g><g id="gDyn"></g>';
+function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000" width="12000" height="12000" fill="var(--sea)"/><g id="gStatic"></g><g id="gDyn"></g><g id="gMove"></g>';
   drawStatic();fitAll();
   const ptrs=new Map();let drag=null,pinch=null;
   const mid=()=>{const a=[...ptrs.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
-  svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
+  svg.addEventListener('pointerdown',e=>{mapHeld();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
     if(ptrs.size===2){const m=mid();const r=svg.getBoundingClientRect();pinch={d0:Math.max(m.d,1),v:Object.assign({},VIEW),ax:VIEW.x+(m.x-r.left)/r.width*VIEW.w,ay:VIEW.y+(m.y-r.top)/r.height*VIEW.h};drag=null}
     else if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,v:Object.assign({},VIEW),moved:false}});
   svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=svg.getBoundingClientRect();
@@ -158,8 +162,9 @@ function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000
   const up=e=>{ptrs.delete(e.pointerId);svg.classList.remove('drag');if(drag&&!drag.moved&&!pinch&&e.type==='pointerup')mapClick(e);
     if(ptrs.size<2)pinch=null;drag=null};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-  svg.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY>0?1.2:1/1.2;const q=toMap(e);
+  svg.addEventListener('wheel',e=>{e.preventDefault();mapHeld();const f=e.deltaY>0?1.2:1/1.2;const q=toMap(e);
     const w=VIEW.w*f;const cx=q.x-(q.x-(VIEW.x+VIEW.w/2))*f,cy=q.y-(q.y-(VIEW.y+VIEW.h/2))*f;setView({cx,cy,w})},{passive:false});
+  document.querySelector('#map .zoomers').addEventListener('click',mapHeld,true);document.querySelector('#map .mapctl').addEventListener('click',mapHeld,true);
   $('zIn').onclick=()=>setView({cx:VIEW.x+VIEW.w/2,cy:VIEW.y+VIEW.h/2,w:VIEW.w/1.5});
   $('zOut').onclick=()=>setView({cx:VIEW.x+VIEW.w/2,cy:VIEW.y+VIEW.h/2,w:VIEW.w*1.5});
   $('zAll').onclick=fitAll;$('zMe').onclick=()=>{const m=ME();if(m)centerOn(m.at,260)};$('zBot').onclick=()=>{const b=BOT();if(b)centerOn(b.at,260)};

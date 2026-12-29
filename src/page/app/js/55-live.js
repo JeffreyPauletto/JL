@@ -8,41 +8,38 @@ const cap0=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const FRAC=[[.4,'2 in 5'],[.5,'1 in 2'],[.6,'3 in 5'],[.667,'2 in 3'],[.75,'3 in 4'],[.8,'4 in 5'],[.9,'9 in 10']];
 function lvOdds(p){if(p>=.96)return 'almost certain';if(p<.36)return '1 in '+Math.max(3,Math.round(1/Math.max(p,.002)));return FRAC.reduce((a,b)=>Math.abs(b[0]-p)<Math.abs(a[0]-p)?b:a)[1]}
 function lvBelief(par,sg,x,q){const g=[.35,.10],b=[.10,.35],k=sg>0?g:sg<0?b:[1-g[0]-b[0],1-g[1]-b[1]];const y=par.h*k[0]*Math.pow(1-q,x),n=(1-par.h)*k[1];return y/(y+n)}
-// ---- where the bot is at time T, from its public rides
-function botTrack(){const b=S.pub.teams.claude;if(!b)return null;const tr=b.trail.slice(),w=b.where||{};if(w.mode==='ride'&&w.r!=null)tr.push([0,w.to,[w.r,w.k,w.d,w.b,w.a]]);return rpTrack({trail:tr})}
-function botAt(tk,T){const b=S.pub.teams.claude,P=rpPos(tk,T),nw=botNews();let w={mode:'idle',at:P.st};
-  if(P.ride){const [r,k,d,x,a]=P.ride.x;w={mode:'ride',from:P.ride.from,to:P.ride.to,dep:P.ride.dep,arr:P.ride.arr,name:P.ride.name,r,k,d,b:x,a}}
-  const later=nw.filter(e=>e.t>T&&(e.kind==='chal_ok'||e.kind==='card'&&/unlocked/.test(e.text))).length;
-  return Object.assign({},b,{at:P.st,where:w,trail:b.trail.filter(e=>!e[0]||e[0]<=T),unlocked:b.unlocked.slice(0,Math.max(0,b.unlocked.length-later)),finished:b.finished!=null&&b.finished<=T?b.finished:null})}
-function lpBot(){const L=S.lp;if(!L.tk)return S.pub.teams.claude;if(!L.bc||L.bt!==L.t){L.bt=L.t;L.bc=botAt(L.tk,L.t)}return L.bc}
-function lpMe(m){const A=S.lp.A,p=spref(A.at),T=S.lp.t;return Object.assign(m,{at:A.at,where:{mode:'chal',c:A.c,at:A.at},trail:(m.trail||[]).filter(e=>!e[0]||e[0]<=A.t0),finished:null,
-  unlocked:A.ok&&T<A.end?m.unlocked.filter(x=>x!==p):m.unlocked})}
+// ---- both teams at the playback's clock, from their rides (teamAt, 56-travel.js)
+function lpBot(){const L=S.lp;if(!L.tk)return S.pub.teams.claude;if(!L.bc||L.bt!==L.t){L.bt=L.t;L.bc=teamAt(S.pub.teams.claude,L.tk,L.t,'claude')}return L.bc}
+function lpMe(m){const A=S.lp.A,T=S.lp.t;if(!A)return teamAt(m,S.lp.mk,T,'jeff');const p=spref(A.at),late=lateUnl('jeff',Math.max(T,A.end||0));return Object.assign(m,{at:A.at,where:{mode:'chal',c:A.c,at:A.at},trail:(m.trail||[]).filter(e=>!e[0]||e[0]<=A.t0),finished:null,
+  unlocked:m.unlocked.filter(x=>!late.has(x)&&!(A.ok&&T<A.end&&x===p))})}
 function botTxt(b){const w=b.where||{},me=ME();if(b.finished!=null)return 'Reached Wakkanai at '+hm(b.finished);
   if(w.mode==='ride')return 'On the '+(w.name||'train')+' to '+sn(w.to)+', there at '+hm(w.arr);
-  return b.at===me.at?'Here, at your station':w.mode==='night'?'Asleep at '+sn(b.at):'At '+sn(b.at)}
+  return b.at===me.at&&(me.where||{}).mode!=='ride'?'Here, at your station':w.mode==='night'?'Asleep at '+sn(b.at):'At '+sn(b.at)}
 // ---- what has happened since this device last showed the attempt
 // the choice has been sent and the referee is at it (S.lvSent: which stop it was for)
 function lvWaiting(){return !!(S.V&&(S.sending||ordersSent())&&S.lvSent===S.race+'|'+S.V.t+'|'+(S.V.oseq||0))}
-function lvMarkSeen(done){const V=S.V;if(!V||!liveOn())return;const A=V.live||V.last;lsSet('jljn-lv-'+S.race,JSON.stringify({t:V.t,k:A?A.t0+'|'+A.c:'',n:A?A.ev.length:0,o:V.oseq||0,dn:done?1:0}))}
-function lvUnseen(){const V=S.V;if(!V||!liveOn())return [];let a=null;try{a=JSON.parse(lsGet('jljn-lv-'+S.race)||'null')}catch(e){}if(!a||a.t>V.t)return [];
+function lvMarkSeen(done){const V=S.V;if(!V)return;const A=V.live||V.last;lsSet('jljn-lv-'+S.race,JSON.stringify({t:V.t,k:A?A.t0+'|'+A.c:'',n:A?A.ev.length:0,o:V.oseq||0,dn:done?1:0}))}
+function lvUnseen(a){const V=S.V;if(!V||!liveOn()||!a||a.t>V.t)return [];
   const out=[];for(const A of [V.last,V.live]){if(!A||!A.ev||!A.ev.length||A.quit)continue;const n=a.k===A.t0+'|'+A.c?a.n:A.t0>=a.t?0:A.ev.length;
     if(n<A.ev.length)out.push({A,n,end:A===V.live?V.t:A.end,live:A===V.live})}return out}
 function lpStart(){lpStop();S.lvDone=S.lvArm=null;S.lvMore=false;let a=null;try{a=JSON.parse(lsGet('jljn-lv-'+S.race)||'null')}catch(e){}
   if(a&&S.V&&S.V.last&&a.dn&&a.o===(S.V.oseq||0)&&a.t===S.V.t){S.lvDone=S.V.last;return}          // reopened at the same decision
-  const q=lvUnseen(),z=q[q.length-1];lvMarkSeen(!!z&&!z.live);if(!z)return;if(!z.live)S.lvDone=z.A;
-  if(document.hidden||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;S.lp={segs:q,i:0,tk:botTrack(),t:q[0].A.t0,A:q[0].A};lpSeg()}
-function lpStop(){if(S.lp&&S.lp.raf)cancelAnimationFrame(S.lp.raf);S.lp=null}
+  const q=lvUnseen(a),z=q[q.length-1];if(!S.V||!S.pub||!S.pub.teams)return;lvMarkSeen(!!z&&!z.live);if(z&&!z.live)S.lvDone=z.A;
+  if(document.hidden||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;const segs=lpTimeline(a,q),x=segs[0];if(!x)return;
+  S.lp={segs,i:0,tk:teamTrack(S.pub.teams.claude),mk:teamTrack(ME0()),t:x.tv?x.from:x.A.t0,x:x.tv?x.from:x.A.t0,A:x.A||null,mv:[]};lpSeg()}
+function lpStop(){if(S.lp&&S.lp.raf)cancelAnimationFrame(S.lp.raf);S.lp=null;viewStop();drawMove()}
 // every try gets a moment of its own, long waits a little more; all of it together at most about nine seconds
-function lpSeg(){const L=S.lp,x=L.segs[L.i],ev=x.A.ev;L.A=x.A;L.from=x.n?ev[x.n-1][0]:x.A.t0;L.to=Math.max(L.from,x.end);
+function lpSeg(){if(S.lp.segs[S.lp.i].tv){tvSeg();return}const L=S.lp,x=L.segs[L.i],ev=x.A.ev;L.A=x.A;L.from=x.n?ev[x.n-1][0]:x.A.t0;L.to=Math.max(L.from,x.end);
   const ts=[...new Set(ev.slice(x.n).map(e=>e[0]))].filter(t=>t>L.from&&t<L.to).concat([L.to]);let at=0,p=L.from;L.tl=[[0,p]];
   for(const t of ts){at+=Math.min(950,Math.max(380,300+14*(t-p)));L.tl.push([at,t]);p=t}
   const q=Math.min(1,8200/at);L.tl.forEach(y=>{y[0]*=q});L.ms=at*q+650;L.s=performance.now();L.t=L.from;L.k=-1;L.raf=requestAnimationFrame(lpTick)}
 function lpClock(L,e){const T=L.tl;for(let i=1;i<T.length;i++)if(e<T[i][0])return Math.floor(T[i-1][1]+(T[i][1]-T[i-1][1])*(e-T[i-1][0])/(T[i][0]-T[i-1][0]));return L.to}
-function lpTick(){const L=S.lp;if(!L)return;const e=L.skip?L.ms:performance.now()-L.s,t=lpClock(L,e),k=L.A.ev.filter(x=>x[0]<=t).length;
+function lpTick(){const L=S.lp;if(!L||!L.A)return;const e=L.skip?L.ms:performance.now()-L.s,t=lpClock(L,e),k=L.A.ev.filter(x=>x[0]<=t).length;
   if(t!==L.t||k!==L.k){const more=k!==L.k;L.t=t;L.k=k;lpPaint(more)}
   if(e<L.ms){L.raf=requestAnimationFrame(lpTick);return}
-  if(L.i<L.segs.length-1){L.i++;L.skip=false;lpSeg();renderDecideInner();return}
-  S.lp=null;S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d)}
+  if(L.i<L.segs.length-1){L.i++;L.skip=false;L.raf=0;lpSeg();renderDecideInner();return}
+  lpEnd()}
+function lpEnd(){const v=tvBack(ME0().at);S.lp=null;drawMove();S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d);if(v)viewTo(v,320)}
 function lpPaint(more){const L=S.lp,b=document.querySelector('#stats .bclock b'),el=$('lvEl');if(b)b.textContent=hm(L.t);if(el)el.textContent=lvEl(L.A,L.t);
   if(!$('lvRun')){renderDecideInner()}else if(more||L.A.k==='step'||L.A.k==='streak'){$('lvRun').innerHTML=lvRun(L.A,L.t);const s=$('lvSay'),x=lvSay(L.A,L.t);if(s.textContent!==x)s.textContent=x;$('lvOdds').innerHTML=lvOddsHtml(L.A,L.t)}
   const now=botTxt(BOT());if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}

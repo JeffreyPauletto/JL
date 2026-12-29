@@ -60,6 +60,7 @@ h2{font-size:22px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .chip{font-family:var(--mono);font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
 .new{position:absolute;top:8px;right:8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:var(--sk);color:#fff;border-radius:4px;padding:1px 6px}
+.new.again{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 .locked{background:var(--panel2)}
 .locked .name{color:var(--muted)}
 .btn{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -88,7 +89,7 @@ h2{font-size:22px}
     <p class="note" id="lockNote">Each one is hidden until you earn it. Press the button to see what they are and your best so far.</p>
     <div class="grid" id="locked"></div>
   </section>
-  <p class="note">Only <span class="who">you</span> can earn achievements here; the bot never does. They are worked out from every finished race in the season (the same data as the Season records), so an achievement can be earned again in a later race; the chips list each race it was earned in. “New” marks the ones earned in the latest race.</p>
+  <p class="note">Only <span class="who">you</span> can earn achievements here; the bot never does. They are worked out from every finished race in the season (the same data as the Season records), so an achievement can be earned again in a later race; the chips list each race it was earned in. “New” marks the ones first earned in the latest race, “Again” the ones it repeated.</p>
 </main>
 <script>
 const ACH=/*ACH_DATA*/;
@@ -106,10 +107,10 @@ got.sort(byGroup);
 function card(a,reveal){
   const tc='t-'+a.tier, T=a.tier[0].toUpperCase()+a.tier.slice(1);
   if(a.earned.length){
-    const isNew=a.earned.some(e=>e.race===last);
+    const isNew=a.earned[0].race===last,again=!isNew&&a.earned.some(e=>e.race===last);
     const chips=a.earned.map(e=>'<span class="chip" title="'+esc(e.text)+'">'+esc(e.race)+'</span>').join('');
     const first=a.earned[0];
-    return '<div class="card '+tc+'">'+(isNew?'<span class="new">New</span>':'')+'<div class="medal" aria-hidden="true">'+(KANJI[a.group]||'★')+'</div><div class="body">'
+    return '<div class="card '+tc+'">'+(isNew?'<span class="new">New</span>':again?'<span class="new again">Again</span>':'')+'<div class="medal" aria-hidden="true">'+(KANJI[a.group]||'★')+'</div><div class="body">'
       +'<div class="tier">'+T+' · '+esc(a.group)+'</div><div class="name">'+esc(a.name)+'</div><div class="rule">'+esc(a.rule)+'</div>'
       +'<div class="meta">First in '+esc(first.race)+(first.text?': '+esc(first.text):'')+(a.earned.length>1?' · '+a.earned.length+' times':'')+'</div>'
       +'<div class="chips">'+chips+'</div></div></div>';

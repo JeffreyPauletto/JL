@@ -20,9 +20,9 @@ async def main():
         await g.route('**/photos/**',lambda r:r.abort()); await g.goto('http://localhost:%d/'%PORT); await idle(g)
         await g.evaluate("newRace()"); await g.wait_for_timeout(400); await idle(g); await g.wait_for_timeout(200); await g.tap('[data-join=easy]'); await g.wait_for_timeout(300); await idle(g)
         f=await g.evaluate(FIND); print('ride',f); assert f
-        await g.evaluate("sendPlanNow()"); await g.wait_for_timeout(300); await idle(g); await g.wait_for_function("S.V&&myTurn()&&!ordersSent()"); print('there ',await g.evaluate(INFO))
+        await g.evaluate("sendPlanNow()"); await g.wait_for_timeout(300); await idle(g); await g.wait_for_function("S.V&&myTurn()&&!ordersSent()&&!S.lp"); print('there ',await g.evaluate(INFO))
         await g.evaluate("openTool('chal',true)"); await g.wait_for_timeout(500); await g.evaluate("document.querySelector('[data-addc]:enabled').click()"); await g.wait_for_timeout(200); print('drafted',await g.evaluate(INFO)); await g.screenshot(path='/tmp/ui/late.png')
-        await g.evaluate("sendPlanNow()"); await g.wait_for_timeout(300); await idle(g); await g.wait_for_function("S.V&&myTurn()&&!ordersSent()"); r=await g.evaluate(INFO); print('next  ',r); print('PASS' if r[2]=='vote' and r[0].startswith('D2') else 'FAIL','the night passes')
-        await g.evaluate("""async()=>{S.vote=S.pub.board.filter(c=>!(S.V.plan||[]).some(s=>s.c===c)).slice(0,3);renderDecide();$('sendVote').click()}"""); await g.wait_for_timeout(300); await idle(g); await g.wait_for_function("S.V&&myTurn()&&!ordersSent()"); print('then  ',await g.evaluate(INFO),await g.evaluate("(S.V.log||[]).slice(-3).map(e=>fmtS(e.t)+' '+e.msg)"))
+        await g.evaluate("sendPlanNow()"); await g.wait_for_timeout(300); await idle(g); await g.wait_for_function("S.V&&myTurn()&&!ordersSent()&&!S.lp"); r=await g.evaluate(INFO); print('next  ',r); print('PASS' if r[2]=='vote' and r[0].startswith('D2') else 'FAIL','the night passes')
+        await g.evaluate("""async()=>{S.vote=S.pub.board.filter(c=>!(S.V.plan||[]).some(s=>s.c===c)).slice(0,3);renderDecide();$('sendVote').click()}"""); await g.wait_for_timeout(300); await idle(g); await g.wait_for_function("S.V&&myTurn()&&!ordersSent()&&!S.lp"); print('then  ',await g.evaluate(INFO),await g.evaluate("(S.V.log||[]).slice(-3).map(e=>fmtS(e.t)+' '+e.msg)"))
         print('errors',errs); await b.close()
 asyncio.run(main())

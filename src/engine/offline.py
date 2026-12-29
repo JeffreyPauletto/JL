@@ -146,7 +146,7 @@ def finish(race):
     if not os.path.exists(att):
         _hook(race, att)
     html = season_html()
-    return {'secs': round(time.time() - t0, 2), 'html': html, 'ach_new': ach_first(race)}
+    return {'secs': round(time.time() - t0, 2), 'html': html, 'ach': _ach_of(race)}
 
 
 def _hook(race, out_path):
@@ -289,12 +289,31 @@ def ach_cached():
     return _cached('achievements.html')
 
 
-def ach_first(race):
-    """Names of the achievements first earned in this race (shown when the race is closed out)."""
+def _ach_of(race):
+    """The achievements earned in one race of the season STATS points at, new ones first, then the most precious; `n` counts how
+    often each had been earned by then, this race included (29 Dec 2026, Jeff's request: repeats as well as new ones)."""
     p = os.path.join(STATS, 'achievements.json')
     if not os.path.exists(p):
         return []
-    return [a['name'] for a in json.load(open(p))['achievements'] if a['first'] == race]
+    out = []
+    for a in json.load(open(p))['achievements']:
+        i = next((i for i, e in enumerate(a['earned']) if e['race'] == race), None)
+        if i is not None:
+            out.append({'id': a['id'], 'name': a['name'], 'tier': a['tier'], 'group': a['group'], 'rule': a['rule'],
+                        'text': a['earned'][i]['text'], 'n': i + 1})
+    return sorted(out, key=lambda a: (a['n'] > 1, ('gold', 'silver', 'bronze').index(a['tier'])))
+
+
+def ach_race(race):
+    """The same for a finished race opened again later, from its own season (brought up to date first after an app update)."""
+    try:
+        _use(*owner(race))
+        if not os.path.exists(os.path.join(STATS, 'db', 'results', race + '.json')):
+            return []
+        _cached('achievements.html')
+        return _ach_of(race)
+    finally:
+        _use(*_active())
 
 
 def results():

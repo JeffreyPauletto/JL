@@ -33,6 +33,7 @@
   /* cards */
   --paper:#FFFFFF; --paper-edge:#C4CDD6; --paper-shade:rgba(19,24,32,.16);
   --i-any:#2E3A4E; --i-slot:#2E3A4E; --i-urban:#6B3FA0; --i-rural:#2C7A3F; --i-coastal:#0B7587; --i-sites:#B4470B; --i-sk:#C8102E; --i-ferry:#0B7587;
+  --m-gold:#8F6C0B; --m-silver:#66717F; --m-bronze:#A2622E;
   --k-sk:#C8102E; --k-unlock:#1C7A50; --k-util:#F0B429; --k-util-ink:#3A2700; --k-curse:#382161; --k-curse-ink:#E9DCFF;
   --display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",system-ui,sans-serif;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -50,6 +51,7 @@
   --board:#070B14; --board2:#141D31;
   --paper:#1D232D; --paper-edge:#3A4453; --paper-shade:rgba(0,0,0,.5);
   --i-any:#B9C4D6; --i-slot:#B9C4D6; --i-urban:#C3A1EC; --i-rural:#7DCB8D; --i-coastal:#5CC4D3; --i-sites:#FF9C6B; --i-sk:#FF6F81; --i-ferry:#5CC4D3;
+  --m-gold:#E2BA45; --m-silver:#B3BCC8; --m-bronze:#D9935A;
   --k-sk:#B80F2B; --k-unlock:#1A6B47; --k-util:#D99E1E; --k-util-ink:#2B1D00; --k-curse:#43296F; --k-curse-ink:#EBDFFF}}
 :root[data-theme="dark"]{color-scheme:dark;
   --bg:#0B0F15; --panel:#151A22; --panel2:#1C222C; --ink:#E7EAEF; --muted:#98A2B1; --line:#2A323E;
@@ -61,6 +63,7 @@
   --board:#070B14; --board2:#141D31;
   --paper:#1D232D; --paper-edge:#3A4453; --paper-shade:rgba(0,0,0,.5);
   --i-any:#B9C4D6; --i-slot:#B9C4D6; --i-urban:#C3A1EC; --i-rural:#7DCB8D; --i-coastal:#5CC4D3; --i-sites:#FF9C6B; --i-sk:#FF6F81; --i-ferry:#5CC4D3;
+  --m-gold:#E2BA45; --m-silver:#B3BCC8; --m-bronze:#D9935A;
   --k-sk:#B80F2B; --k-unlock:#1A6B47; --k-util:#D99E1E; --k-util-ink:#2B1D00; --k-curse:#43296F; --k-curse-ink:#EBDFFF}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -208,6 +211,15 @@ table.t td.wrap{white-space:normal;min-width:7em}
 .dhead p.wkl{margin-top:5px}
 .resp{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 .resp .jc{height:auto;min-height:var(--ch)}
+/* the end of a race: what it earned */
+.fa-h{margin-top:16px} .fa-none{margin-top:12px}
+.fa{list-style:none;margin:6px 0 0;padding:0}
+.fa li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center;padding:7px 0} .fa li+li{border-top:1px solid var(--line)}
+.fa-m{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:15px;line-height:1;color:var(--tier);background:color-mix(in srgb,var(--tier) 16%,var(--panel));border:2px solid var(--tier)}
+.fa .t-gold{--tier:var(--m-gold)} .fa .t-silver{--tier:var(--m-silver)} .fa .t-bronze{--tier:var(--m-bronze)}
+.fa b{display:block;font-weight:600;font-size:15px;line-height:1.3} .fa div span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.fa em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap} .fa.new em{color:var(--tier);font-weight:600}
+.fa.new li{padding:10px 0} .fa.new .fa-m{width:44px;height:44px;font-size:21px;border:3px double var(--tier)}
 .resp .item,.lvl{cursor:pointer}
 .resp .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 9px;align-items:start}
 .resp .item input{margin-top:2px}.resp .item span{grid-column:2}
@@ -264,6 +276,18 @@ table.t td.wrap{white-space:normal;min-width:7em}
 .lv-way.arm{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--panel2)}
 .lv-way.quiet{grid-column:auto;border-color:transparent;background:none;color:var(--muted);padding:4px 2px;min-height:40px} .lv-way.quiet b{font-size:13.5px} .lv-way.quiet+.lv-way.quiet{text-align:right}
 .lv.done{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+/* travelling: the train, how far along it is, the next stop */
+.mvp{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75} .mvp.you{stroke:var(--you)} .mvp.bot{stroke:var(--bot)}
+#gMove{pointer-events:none}
+.tv .lv-h{grid-template-columns:auto minmax(0,1fr)}
+.tv-ic{width:58px;height:58px;border-radius:14px;background:var(--panel2);display:grid;place-items:center} .tv-ic .ico{font-size:30px}
+.tv-run{min-height:58px;padding:16px 14px 10px;background:var(--panel2);border-radius:10px}
+.tv-line{position:relative;height:5px;margin:0 7px;border-radius:3px;background:var(--line)}
+.tv-line i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--you)}
+.tv-line b{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--panel);border:1.5px solid var(--muted)}
+.tv-line b.end{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-width:2.5px;border-color:var(--ink)}
+.tv-line em{position:absolute;top:50%;left:0;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;background:var(--you);border:2.5px solid var(--panel);box-shadow:0 1px 3px rgba(10,16,30,.3)}
+.tv-ends{display:flex;justify-content:space-between;gap:16px;margin-top:9px;font-size:12.5px;color:var(--muted)} .tv-ends span:last-child{text-align:right}
 .lvopts{display:grid;gap:0}
 .lvopt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
 .lvopt+.lvopt{border-top:1px solid var(--line)} .lvopt:first-child{padding-top:0}
@@ -861,8 +885,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-// S.lp: an attempt is being played back; then both teams are shown as they were at its clock (55-live.js)
-const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null,apprentice:[],once:[],tried:{},debt:0},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
+// S.lp: what happened since the last decision is being played back; then both teams are shown as they were at its clock (55-live.js,
+// 56-travel.js). ME0: you as you are now, playback or not
+const ME=()=>{const m=ME0();return m&&S.lp?lpMe(m):m};
+const ME0=()=>{if(!(S.pub&&S.pub.teams))return null;return Object.assign({hand:[],pass:null,triple:null,apprentice:[],once:[],tried:{},debt:0},S.pub.teams.jeff,(S.V&&S.V.mine)||{})};
 // hidden attempts (rules 26, 29 Dec 2026, Jeff's request): while a race runs, neither team is told what the other is attempting. The
 // referee leaves it out of the public document, and your own attempts, news and curses come with your sealed view. scrubPub does the
 // same to a document of an older race (its attempts were public): the page never learns of the bot's
@@ -1048,9 +1074,10 @@ const PX=lon=>(lon-128.5)*KX,PY=lat=>(46.2-lat)*KY;
 const SX=i=>PX(ST[i][3]),SY=i=>PY(ST[i][2]);
 const FULL={x:-10,y:-10,w:(146.3-128.5)*KX+20,h:(46.2-30.8)*KY+20};
 let VIEW=Object.assign({},FULL);
-function setView(v){const svg=$('mapSvg');const r=svg.getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;
+function setView(v){setBox(v);drawDynamic()}
+function setBox(v){const svg=$('mapSvg');const r=svg.getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;
   let w=Math.max(30,Math.min(v.w,Math.max(FULL.w,FULL.h*asp)*1.3)),h=w/asp;VIEW={x:v.cx-w/2,y:v.cy-h/2,w,h};
-  svg.setAttribute('viewBox',[VIEW.x,VIEW.y,VIEW.w,VIEW.h].map(x=>x.toFixed(1)).join(' '));drawDynamic()}
+  svg.setAttribute('viewBox',[VIEW.x,VIEW.y,VIEW.w,VIEW.h].map(x=>x.toFixed(2)).join(' '))}
 function fitAll(){const svg=$('mapSvg');const r=svg.getBoundingClientRect();const asp=r.width&&r.height?r.width/r.height:1.2;
   const w=Math.max(FULL.w,FULL.h*asp);setView({cx:FULL.x+FULL.w/2,cy:FULL.y+FULL.h/2,w})}
 // a trip that runs off the map: zoom out just enough to show all of it
@@ -1093,7 +1120,8 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   svg.style.setProperty('--bd',zl<1?'3 2.5':zl<2.5?'5 3':'7 4');
   const inView=(x,y,m)=>x>=VIEW.x-m&&x<=VIEW.x+VIEW.w+m&&y>=VIEW.y-m&&y<=VIEW.y+VIEW.h+m;
   const boxIn=b=>b[0]>=VIEW.x&&b[2]<=VIEW.x+VIEW.w&&b[1]>=VIEW.y&&b[3]<=VIEW.y+VIEW.h;
-  const RPS=S.replay?rpState():null;   // replay: everything on the map as it was at the replay's time
+  const RPS=S.replay?rpState():null,TV=tvOn();   // travelling: the teams are drawn by drawMove
+     // replay: everything on the map as it was at the replay's time
   const uA=p=>RPS?RPS.U.jeff.has(p):!!(me&&me.unlocked.includes(p)),uB=p=>RPS?RPS.U.claude.has(p):!!(bot&&bot.unlocked.includes(p));
   document.querySelectorAll('#gStatic .pf').forEach(el=>{const p=+el.dataset.p;const a=uA(p),b=uB(p);
     el.setAttribute('class','pf'+(a&&b?' both':a?' you':b?' bot':''))});
@@ -1111,10 +1139,10 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   // trails and plans
   if(RPS)for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const d=RPS.path[pl];if(d)h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}
   else for(const [pl,cls] of [['claude','bot'],['jeff','you']]){const tm=pl==='claude'?bot:me;if(!tm)continue;const tr=tm.trail||[];
-    if(tr.length>1){let d='';tr.forEach((x,q)=>{d+=(q?'L':'M')+SX(x[1]).toFixed(1)+','+SY(x[1]).toFixed(1)});h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}}
-  if(!RPS&&S.proj&&S.proj.recs.length){let d='';let first=true;for(const r of S.proj.recs){if(r.leg){const R=RT[r.leg.r];for(let i=r.leg.b;i<=r.leg.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}}
+    if(tr.length>1){const d=trailPath(pl,tr);h+='<path class="trail '+cls+'" d="'+d+'" stroke-width="'+U(3.2).toFixed(2)+'"/>'}}
+  if(!RPS&&!S.lp&&S.proj&&S.proj.recs.length){let d='';let first=true;for(const r of S.proj.recs){if(r.leg){const R=RT[r.leg.r];for(let i=r.leg.b;i<=r.leg.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}}
     if(d)h+='<path class="planp" d="'+d+'" stroke-width="'+U(4.5).toFixed(2)+'" stroke-dasharray="'+U(9).toFixed(1)+' '+U(5).toFixed(1)+'"/>'}
-  if(!RPS&&S.preview&&tool==='travel'){let d='';let first=true;for(const L of S.preview){const R=RT[L.r];for(let i=L.b;i<=L.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}
+  if(!RPS&&!S.lp&&S.preview&&tool==='travel'){let d='';let first=true;for(const L of S.preview){const R=RT[L.r];for(let i=L.b;i<=L.a;i++){const s=R[2][i];d+=(first?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1);first=false}}
     if(d)h+='<path class="planp" d="'+d+'" stroke-width="'+U(3.5).toFixed(2)+'" opacity=".55"/>'}
   if(!RPS&&tool==='route'&&S.rpPrev&&S.rpPrev.length){let d='';let last=null;for(const L of S.rpPrev){const R=RT[L.r];for(let i=L.b;i<=L.a;i++){const s=R[2][i];d+=(i===L.b&&s!==last?'M':'L')+SX(s).toFixed(1)+','+SY(s).toFixed(1)}last=L.to}
     if(d)h+='<path class="rpph" d="'+d+'" stroke-width="'+U(3).toFixed(2)+'"/><path class="rpp" d="'+d+'" stroke-width="'+U(4.6).toFixed(2)+'" stroke-dasharray="0.01 '+U(7.5).toFixed(1)+'"/>'}
@@ -1127,7 +1155,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   const dot=(x,y,cls,txt)=>{take([x-U(10),y-U(10),x+U(10),y+U(10)]);marks.push('<circle class="mk '+cls+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+U(9).toFixed(2)+'" stroke-width="'+U(2).toFixed(2)+'"/><text class="mkt" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+U(11).toFixed(2)+'">'+esc(txt)+'</text>')};
   const rideLabs=[];
   if(RPS)for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const P=RPS.pos[pl];dot(P.x+(pl==='claude'?-1:1)*U(5),P.y,cls,txt)}
-  else for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const tm=pl==='claude'?bot:me;if(!tm)continue;
+  else if(!TV)for(const [pl,cls,txt] of [['claude','bot',LT.bot],['jeff','you',LT.you]]){const tm=pl==='claude'?bot:me;if(!tm)continue;
     let s=tm.at;const w=tm.where;let x=SX(s),y=SY(s);const off=(pl==='claude'?-1:1)*U(5);
     if(w&&w.mode==='ride'&&w.r!=null){
       // on a train: placed where the timetable has it at the game time on screen, between the two stops it is between,
@@ -1142,7 +1170,7 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   if(showDest){const x=SX(S.dest),y=SY(S.dest);take([x-U(8),y-U(8),x+U(8),y+U(8)]);
     marks.unshift('<circle cx="'+x+'" cy="'+y+'" r="'+U(7).toFixed(2)+'" fill="none" stroke="var(--plan)" stroke-width="'+U(2.5).toFixed(2)+'"/>');mh+=lab(S.dest,' dest')}
   const labs=new Map();if(RPS){for(const pl of ['claude','jeff'])if(!RPS.pos[pl].ride)labs.set(RPS.pos[pl].st,pl==='jeff'?U(5):-U(5))}
-  else{if(S.proj&&S.proj.end&&S.proj.recs.length)labs.set(S.proj.end.at,0);if(bot&&!(bot.where&&bot.where.mode==='ride'))labs.set(bot.at,-U(5));if(me&&!(me.where&&me.where.mode==='ride'))labs.set(me.at,U(5));if(showDest)labs.delete(S.dest)}
+  else if(!TV){if(!S.lp&&S.proj&&S.proj.end&&S.proj.recs.length)labs.set(S.proj.end.at,0);if(bot&&!(bot.where&&bot.where.mode==='ride'))labs.set(bot.at,-U(5));if(me&&!(me.where&&me.where.mode==='ride'))labs.set(me.at,U(5));if(showDest)labs.delete(S.dest)}
   for(const [s,off] of labs)mh+=lab(s,'',off);
   for(const [x,y,t,pf] of rideLabs)mh+=put(x,y,t,11.5,'',U(14),pf);
   mh+=marks.join('');
@@ -1182,15 +1210,17 @@ function drawDynamic(){if(!STATIC_DONE)return;const me=ME(),bot=BOT();const svg=
   {const q=Math.max(0.5,Math.min(1,ppu/0.62)),r1=U(zl>=2.2?5.2:3.6*q),r2=U(zl>=2.2?2.1:1.4*q);for(const i of SKST){const x=SX(i),y=SY(i);if(!inView(x,y,0))continue;
     sh+='<circle class="skdot" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r1.toFixed(2)+'" stroke-width="'+(zl>=2.2?2.4:(1.8*q).toFixed(2))+'"/><circle class="skdot in" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r2.toFixed(2)+'"/>'}}
   $('gDyn').innerHTML=h+sh+qh+ph+mh}
+// a team's rides along the stops of each train (kept until it has made another one)
+const TRP={};function trailPath(pl,tr){const k=(S.race||'')+'|'+tr.length+'|'+tr[tr.length-1][0];if(!TRP[pl]||TRP[pl].k!==k)TRP[pl]={k,d:rpPath(rpTrack({trail:tr}),1e12)};return TRP[pl].d}
 // the game time the live map shows: your view's decision time, or the race clock
 function liveT(){return S.lp?S.lp.t:S.V&&S.V.t!=null?Math.max(S.V.t,(S.pub&&S.pub.now)||0):((S.pub&&S.pub.now)||0)}
 // a team on a ride: where its train is at time T (the replay's interpolation between consecutive timetabled stops)
 function livePos(w,T){const tk=rpTrack({trail:[[0,w.from,null],[0,w.to,[w.r,w.k,w.d,w.b,w.a]]]});return rpPos(tk,T)}
-function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000" width="12000" height="12000" fill="var(--sea)"/><g id="gStatic"></g><g id="gDyn"></g>';
+function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000" width="12000" height="12000" fill="var(--sea)"/><g id="gStatic"></g><g id="gDyn"></g><g id="gMove"></g>';
   drawStatic();fitAll();
   const ptrs=new Map();let drag=null,pinch=null;
   const mid=()=>{const a=[...ptrs.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
-  svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
+  svg.addEventListener('pointerdown',e=>{mapHeld();ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
     if(ptrs.size===2){const m=mid();const r=svg.getBoundingClientRect();pinch={d0:Math.max(m.d,1),v:Object.assign({},VIEW),ax:VIEW.x+(m.x-r.left)/r.width*VIEW.w,ay:VIEW.y+(m.y-r.top)/r.height*VIEW.h};drag=null}
     else if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,v:Object.assign({},VIEW),moved:false}});
   svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=svg.getBoundingClientRect();
@@ -1202,8 +1232,9 @@ function initMap(){const svg=$('mapSvg');svg.innerHTML='<rect x="-5000" y="-5000
   const up=e=>{ptrs.delete(e.pointerId);svg.classList.remove('drag');if(drag&&!drag.moved&&!pinch&&e.type==='pointerup')mapClick(e);
     if(ptrs.size<2)pinch=null;drag=null};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-  svg.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY>0?1.2:1/1.2;const q=toMap(e);
+  svg.addEventListener('wheel',e=>{e.preventDefault();mapHeld();const f=e.deltaY>0?1.2:1/1.2;const q=toMap(e);
     const w=VIEW.w*f;const cx=q.x-(q.x-(VIEW.x+VIEW.w/2))*f,cy=q.y-(q.y-(VIEW.y+VIEW.h/2))*f;setView({cx,cy,w})},{passive:false});
+  document.querySelector('#map .zoomers').addEventListener('click',mapHeld,true);document.querySelector('#map .mapctl').addEventListener('click',mapHeld,true);
   $('zIn').onclick=()=>setView({cx:VIEW.x+VIEW.w/2,cy:VIEW.y+VIEW.h/2,w:VIEW.w/1.5});
   $('zOut').onclick=()=>setView({cx:VIEW.x+VIEW.w/2,cy:VIEW.y+VIEW.h/2,w:VIEW.w*1.5});
   $('zAll').onclick=fitAll;$('zMe').onclick=()=>{const m=ME();if(m)centerOn(m.at,260)};$('zBot').onclick=()=>{const b=BOT();if(b)centerOn(b.at,260)};
@@ -1239,7 +1270,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,fin:null,det:{},version:'1.9 (255d56455d39)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,achOf:{},achAsk:{},det:{},version:'1.10 (50e51bb15957)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -1266,10 +1297,9 @@ async function runTurn(kind,doc){const race=doc.race;
   catch(e){S.lvSent=null;if(kind==='orders'&&APP.orders[race]&&APP.orders[race].seq===doc.seq){APP.orders[race]=null;lsSet('jljn-orders-'+race,'');ldbFire('race/orders')}
     appErr(e,kind==='orders'?'The referee could not run your orders':kind==='join'?'The race could not start':'The new key was not accepted')}
   appBusy('');await refreshRaces();renderAll()}
-async function closeOut(race){appBusy('Race over. Checking it and updating the Season records…');
+async function closeOut(race){appBusy('Checking the race and updating the Season records…');
   try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
-    const nw=r.ach_new||[];try{APP.prof=await wcall('profiles')}catch(e){}
-    APP.fin={race,ach:nw};
+    APP.achOf[race]=r.ach||[];const nw=APP.achOf[race].filter(a=>a.n===1).map(a=>a.name);try{APP.prof=await wcall('profiles')}catch(e){}
     if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
@@ -1457,9 +1487,9 @@ async function decryptView(){S.decErr=null;const j=S.jraw,mine=!!(j&&j.ct&&S.rac
   if(S.V&&(S.planT!==S.V.t||S.needSeen!==S.V.need||S.pickSig!==pkSig||again)){const keepDraft=S.planT===S.V.t&&S.V.need==='plan'&&S.needSeen!=='plan';if(!keepDraft)S.plan=[];S.sentNote=null;S.editSent=false;S.vote=[];S.keep=[];S.disc=[];S.respond=null;S.choose=null;S.routeRes=null;S.preview=null;S.selC=null;S.selH=null;S.reachHtml='';S.dest=null;S.destTxt='';S.fresh=true;
     if(S.V.need==='plan'&&S.V.plan&&S.V.plan.length)S.keepPlanOffer=true;else S.keepPlanOffer=false}
   if(S.V){S.planT=S.V.t;S.needSeen=S.V.need;S.pickSig=pkSig;S.oseqSeen=S.V.oseq||0}
-  const fresh=S.fresh;S.fresh=false;if(fresh){loadDraft();lpStart()}if(fresh&&S.V&&ME()){const m=ME();S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';S.stripFor=null}
-  if(S.V&&S.view!==S.race){S.view=S.race;const m=ME();if(m)centerOn(m.at,700)}
-  else if(S.V&&ME()){const m=ME();const x=SX(m.at),y=SY(m.at);if(x<VIEW.x||x>VIEW.x+VIEW.w||y<VIEW.y||y>VIEW.y+VIEW.h)setView({cx:x,cy:y,w:VIEW.w})}
+  const first=S.V&&S.view!==S.race;if(first){S.view=S.race;const m=ME0();if(m)centerOn(m.at,700)}
+  const fresh=S.fresh;S.fresh=false;if(fresh){loadDraft();lpStart()}if(fresh&&S.V&&ME0()){const m=ME0();S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';S.stripFor=null}
+  if(!first&&S.V&&ME()&&!tvOn()){const m=ME();const x=SX(m.at),y=SY(m.at);if(x<VIEW.x||x>VIEW.x+VIEW.w||y<VIEW.y||y>VIEW.y+VIEW.h)setView({cx:x,cy:y,w:VIEW.w})}
   renderAll();if(fresh&&S.seenOne){const b=isWide()?0:document.querySelector('.brandrow').offsetHeight;window.scrollTo(0,b)}if(fresh)S.seenOne=true}
 
 // what you have drafted but not sent (plan, vote, card choice) survives a reload: phones close apps in the background
@@ -1882,7 +1912,7 @@ function renderDecideInner(){const el=$('decide');const p=S.pub,V=S.V;const put=
   if(p.phase==='setup'){put(renderJoin());bindJoin();return}
   if(!S.key){put('<h2>Restore your key</h2><p style="margin-top:4px">Your private view is sealed with the key from when you joined. Paste your recovery code under Recovery code below.</p>');return}
   if(!V){put('<h2>Waiting for your view…</h2>'+(S.decErr?'<div class="note bad">'+esc(S.decErr)+'</div>':''));return}
-  if(S.lp){put(lvHtml(S.lp.A,S.lp.t,'run'));lvBind();return}
+  if(S.lp){put(S.lp.A?lvHtml(S.lp.A,S.lp.t,'run'):tvHtml());lvBind();return}
   if(p.phase==='finished'){put(finHtml());bindFin();return}
   if(V.need==='live'&&V.live&&myTurn()){put(lvHtml(V.live,V.t,lvWaiting()?'sent':'ask')+(lvWaiting()?'':errsHtml(V)+(S.sentNote?'<div class="note" style="margin-top:10px">'+esc(S.sentNote)+'</div>':'')));lvBind();return}
   if(!myTurn()){put(headHtml('The referee is working',ordersSent()?'Running your orders.':'Waiting for the next decision.')+renderPlanSummary());return}
@@ -1915,11 +1945,17 @@ function renderJoin(){const p=S.pub;const lv=p.level==='choose'?LEVELS:LEVELS.fi
     '<div class="stack">'+lv.map(([k,n,d])=>'<div class="item lvl"><div><h3>'+n+'</h3><p class="small muted">'+esc(d)+'</p></div><button class="btn add" data-join="'+k+'">Race</button></div>').join('')+'</div>'+
     (S.joinNote?'<div class="note" style="margin-top:10px">'+esc(S.joinNote)+'</div>':'')}
 function bindJoin(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>joinRace(b.dataset.join))}
-function finHtml(){const p=S.pub,r=p.result||{},me=ME(),bot=BOT();const out=S.results.some(x=>x.race===p.race);const F=APP.fin&&APP.fin.race===p.race?APP.fin:null;
+function finHtml(){const p=S.pub,r=p.result||{},me=ME(),bot=BOT();const out=S.results.some(x=>x.race===p.race);
   return headHtml(r.winner==='tie'?'Shared win: same train to Wakkanai':r.winner==='jeff'?'You win!':'The bot wins',
       [me.finished!=null?'You reached Wakkanai on '+esc(fmtT(me.finished))+'.':'You did not reach Wakkanai.',bot.finished!=null?'The bot '+(r.winner==='tie'?'was on the same train.':'arrived on '+esc(fmtT(bot.finished))+'.'):''].filter(Boolean).join(' '))+
-    (F&&F.ach.length?'<div class="note" style="margin-top:12px"><b>New achievement'+(F.ach.length>1?'s':'')+':</b> '+F.ach.map(esc).join(', ')+'</div>':'')+
+    finAchHtml(p.race,out)+
     '<div class="act">'+(out?'<button class="btn primary" data-replay="'+esc(p.race)+'">Replay the race</button><button class="btn" id="finSeason">Season records</button><button class="btn" id="finAch">Achievements</button>':'<span class="muted">The replay appears once the race is closed out.</span>')+'<button class="btn" id="finNew">New race</button></div>'}
+// the achievements this race earned: the new ones in full, the ones earned before on a line each
+const ACHK={Racing:'走',Difficulty:'難',Speed:'速',Regions:'地',Challenges:'挑',Cards:'札',Season:'季'},ORDN=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' time';
+function finAchHtml(race,out){const L=APP.achOf[race];if(!L){if(out&&APP.ready&&!APP.achAsk[race]){APP.achAsk[race]=1;wcall('ach_race',{race}).then(r=>{APP.achOf[race]=r;if(S.pub&&S.pub.race===race&&!S.lp)renderDecideInner()}).catch(()=>{})}return ''}
+  if(!L.length)return '<p class="muted fa-none">No achievements in this race.</p>';const nw=L.filter(a=>a.n===1),ag=L.filter(a=>a.n>1);
+  const row=a=>'<li class="t-'+a.tier+'"><span class="fa-m" aria-hidden="true">'+(ACHK[a.group]||'')+'</span><div><b>'+esc(a.name)+'</b><span>'+esc(a.n===1?a.rule:cap1(a.text))+'</span></div><em>'+(a.n===1?a.tier.charAt(0).toUpperCase()+a.tier.slice(1):ORDN(a.n))+'</em></li>';
+  return (nw.length?'<h3 class="fa-h">New achievement'+(nw.length>1?'s':'')+'</h3><ul class="fa new">'+nw.map(row).join('')+'</ul>':'')+(ag.length?'<h3 class="fa-h">'+(nw.length?'Earned again':'Achievements earned again')+'</h3><ul class="fa">'+ag.map(row).join('')+'</ul>':'')}
 function bindFin(){document.querySelectorAll('#decide [data-replay]').forEach(b=>b.onclick=()=>startReplay(b.dataset.replay));const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
   on('finSeason',openSeason);on('finAch',openAch);on('finNew',()=>{if(APP.races.some(r=>r.phase!=='finished')){openDrawer();APP.confirm='new';renderDrawer()}else newRace()})}
 
@@ -1970,41 +2006,38 @@ const cap0=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const FRAC=[[.4,'2 in 5'],[.5,'1 in 2'],[.6,'3 in 5'],[.667,'2 in 3'],[.75,'3 in 4'],[.8,'4 in 5'],[.9,'9 in 10']];
 function lvOdds(p){if(p>=.96)return 'almost certain';if(p<.36)return '1 in '+Math.max(3,Math.round(1/Math.max(p,.002)));return FRAC.reduce((a,b)=>Math.abs(b[0]-p)<Math.abs(a[0]-p)?b:a)[1]}
 function lvBelief(par,sg,x,q){const g=[.35,.10],b=[.10,.35],k=sg>0?g:sg<0?b:[1-g[0]-b[0],1-g[1]-b[1]];const y=par.h*k[0]*Math.pow(1-q,x),n=(1-par.h)*k[1];return y/(y+n)}
-// ---- where the bot is at time T, from its public rides
-function botTrack(){const b=S.pub.teams.claude;if(!b)return null;const tr=b.trail.slice(),w=b.where||{};if(w.mode==='ride'&&w.r!=null)tr.push([0,w.to,[w.r,w.k,w.d,w.b,w.a]]);return rpTrack({trail:tr})}
-function botAt(tk,T){const b=S.pub.teams.claude,P=rpPos(tk,T),nw=botNews();let w={mode:'idle',at:P.st};
-  if(P.ride){const [r,k,d,x,a]=P.ride.x;w={mode:'ride',from:P.ride.from,to:P.ride.to,dep:P.ride.dep,arr:P.ride.arr,name:P.ride.name,r,k,d,b:x,a}}
-  const later=nw.filter(e=>e.t>T&&(e.kind==='chal_ok'||e.kind==='card'&&/unlocked/.test(e.text))).length;
-  return Object.assign({},b,{at:P.st,where:w,trail:b.trail.filter(e=>!e[0]||e[0]<=T),unlocked:b.unlocked.slice(0,Math.max(0,b.unlocked.length-later)),finished:b.finished!=null&&b.finished<=T?b.finished:null})}
-function lpBot(){const L=S.lp;if(!L.tk)return S.pub.teams.claude;if(!L.bc||L.bt!==L.t){L.bt=L.t;L.bc=botAt(L.tk,L.t)}return L.bc}
-function lpMe(m){const A=S.lp.A,p=spref(A.at),T=S.lp.t;return Object.assign(m,{at:A.at,where:{mode:'chal',c:A.c,at:A.at},trail:(m.trail||[]).filter(e=>!e[0]||e[0]<=A.t0),finished:null,
-  unlocked:A.ok&&T<A.end?m.unlocked.filter(x=>x!==p):m.unlocked})}
+// ---- both teams at the playback's clock, from their rides (teamAt, 56-travel.js)
+function lpBot(){const L=S.lp;if(!L.tk)return S.pub.teams.claude;if(!L.bc||L.bt!==L.t){L.bt=L.t;L.bc=teamAt(S.pub.teams.claude,L.tk,L.t,'claude')}return L.bc}
+function lpMe(m){const A=S.lp.A,T=S.lp.t;if(!A)return teamAt(m,S.lp.mk,T,'jeff');const p=spref(A.at),late=lateUnl('jeff',Math.max(T,A.end||0));return Object.assign(m,{at:A.at,where:{mode:'chal',c:A.c,at:A.at},trail:(m.trail||[]).filter(e=>!e[0]||e[0]<=A.t0),finished:null,
+  unlocked:m.unlocked.filter(x=>!late.has(x)&&!(A.ok&&T<A.end&&x===p))})}
 function botTxt(b){const w=b.where||{},me=ME();if(b.finished!=null)return 'Reached Wakkanai at '+hm(b.finished);
   if(w.mode==='ride')return 'On the '+(w.name||'train')+' to '+sn(w.to)+', there at '+hm(w.arr);
-  return b.at===me.at?'Here, at your station':w.mode==='night'?'Asleep at '+sn(b.at):'At '+sn(b.at)}
+  return b.at===me.at&&(me.where||{}).mode!=='ride'?'Here, at your station':w.mode==='night'?'Asleep at '+sn(b.at):'At '+sn(b.at)}
 // ---- what has happened since this device last showed the attempt
 // the choice has been sent and the referee is at it (S.lvSent: which stop it was for)
 function lvWaiting(){return !!(S.V&&(S.sending||ordersSent())&&S.lvSent===S.race+'|'+S.V.t+'|'+(S.V.oseq||0))}
-function lvMarkSeen(done){const V=S.V;if(!V||!liveOn())return;const A=V.live||V.last;lsSet('jljn-lv-'+S.race,JSON.stringify({t:V.t,k:A?A.t0+'|'+A.c:'',n:A?A.ev.length:0,o:V.oseq||0,dn:done?1:0}))}
-function lvUnseen(){const V=S.V;if(!V||!liveOn())return [];let a=null;try{a=JSON.parse(lsGet('jljn-lv-'+S.race)||'null')}catch(e){}if(!a||a.t>V.t)return [];
+function lvMarkSeen(done){const V=S.V;if(!V)return;const A=V.live||V.last;lsSet('jljn-lv-'+S.race,JSON.stringify({t:V.t,k:A?A.t0+'|'+A.c:'',n:A?A.ev.length:0,o:V.oseq||0,dn:done?1:0}))}
+function lvUnseen(a){const V=S.V;if(!V||!liveOn()||!a||a.t>V.t)return [];
   const out=[];for(const A of [V.last,V.live]){if(!A||!A.ev||!A.ev.length||A.quit)continue;const n=a.k===A.t0+'|'+A.c?a.n:A.t0>=a.t?0:A.ev.length;
     if(n<A.ev.length)out.push({A,n,end:A===V.live?V.t:A.end,live:A===V.live})}return out}
 function lpStart(){lpStop();S.lvDone=S.lvArm=null;S.lvMore=false;let a=null;try{a=JSON.parse(lsGet('jljn-lv-'+S.race)||'null')}catch(e){}
   if(a&&S.V&&S.V.last&&a.dn&&a.o===(S.V.oseq||0)&&a.t===S.V.t){S.lvDone=S.V.last;return}          // reopened at the same decision
-  const q=lvUnseen(),z=q[q.length-1];lvMarkSeen(!!z&&!z.live);if(!z)return;if(!z.live)S.lvDone=z.A;
-  if(document.hidden||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;S.lp={segs:q,i:0,tk:botTrack(),t:q[0].A.t0,A:q[0].A};lpSeg()}
-function lpStop(){if(S.lp&&S.lp.raf)cancelAnimationFrame(S.lp.raf);S.lp=null}
+  const q=lvUnseen(a),z=q[q.length-1];if(!S.V||!S.pub||!S.pub.teams)return;lvMarkSeen(!!z&&!z.live);if(z&&!z.live)S.lvDone=z.A;
+  if(document.hidden||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;const segs=lpTimeline(a,q),x=segs[0];if(!x)return;
+  S.lp={segs,i:0,tk:teamTrack(S.pub.teams.claude),mk:teamTrack(ME0()),t:x.tv?x.from:x.A.t0,x:x.tv?x.from:x.A.t0,A:x.A||null,mv:[]};lpSeg()}
+function lpStop(){if(S.lp&&S.lp.raf)cancelAnimationFrame(S.lp.raf);S.lp=null;viewStop();drawMove()}
 // every try gets a moment of its own, long waits a little more; all of it together at most about nine seconds
-function lpSeg(){const L=S.lp,x=L.segs[L.i],ev=x.A.ev;L.A=x.A;L.from=x.n?ev[x.n-1][0]:x.A.t0;L.to=Math.max(L.from,x.end);
+function lpSeg(){if(S.lp.segs[S.lp.i].tv){tvSeg();return}const L=S.lp,x=L.segs[L.i],ev=x.A.ev;L.A=x.A;L.from=x.n?ev[x.n-1][0]:x.A.t0;L.to=Math.max(L.from,x.end);
   const ts=[...new Set(ev.slice(x.n).map(e=>e[0]))].filter(t=>t>L.from&&t<L.to).concat([L.to]);let at=0,p=L.from;L.tl=[[0,p]];
   for(const t of ts){at+=Math.min(950,Math.max(380,300+14*(t-p)));L.tl.push([at,t]);p=t}
   const q=Math.min(1,8200/at);L.tl.forEach(y=>{y[0]*=q});L.ms=at*q+650;L.s=performance.now();L.t=L.from;L.k=-1;L.raf=requestAnimationFrame(lpTick)}
 function lpClock(L,e){const T=L.tl;for(let i=1;i<T.length;i++)if(e<T[i][0])return Math.floor(T[i-1][1]+(T[i][1]-T[i-1][1])*(e-T[i-1][0])/(T[i][0]-T[i-1][0]));return L.to}
-function lpTick(){const L=S.lp;if(!L)return;const e=L.skip?L.ms:performance.now()-L.s,t=lpClock(L,e),k=L.A.ev.filter(x=>x[0]<=t).length;
+function lpTick(){const L=S.lp;if(!L||!L.A)return;const e=L.skip?L.ms:performance.now()-L.s,t=lpClock(L,e),k=L.A.ev.filter(x=>x[0]<=t).length;
   if(t!==L.t||k!==L.k){const more=k!==L.k;L.t=t;L.k=k;lpPaint(more)}
   if(e<L.ms){L.raf=requestAnimationFrame(lpTick);return}
-  if(L.i<L.segs.length-1){L.i++;L.skip=false;lpSeg();renderDecideInner();return}
-  S.lp=null;S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d)}
+  if(L.i<L.segs.length-1){L.i++;L.skip=false;L.raf=0;lpSeg();renderDecideInner();return}
+  lpEnd()}
+function lpEnd(){const v=tvBack(ME0().at);S.lp=null;drawMove();S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d);if(v)viewTo(v,320)}
 function lpPaint(more){const L=S.lp,b=document.querySelector('#stats .bclock b'),el=$('lvEl');if(b)b.textContent=hm(L.t);if(el)el.textContent=lvEl(L.A,L.t);
   if(!$('lvRun')){renderDecideInner()}else if(more||L.A.k==='step'||L.A.k==='streak'){$('lvRun').innerHTML=lvRun(L.A,L.t);const s=$('lvSay'),x=lvSay(L.A,L.t);if(s.textContent!==x)s.textContent=x;$('lvOdds').innerHTML=lvOddsHtml(L.A,L.t)}
   const now=botTxt(BOT());if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}
@@ -2109,6 +2142,101 @@ function lvHow(cid,site){const p=lvPar(cid,site==null?-1:site);if(!p)return '';c
   if(p.k==='spots')return '<b>Searching.</b> You can’t know whether it is there at all. Every miss makes that less likely, and then it is time for the next spot'+(p.tour?'':', about '+m(p.mv)+' on')+'.';
   if(p.k==='trains')return '<b>Waiting for trains</b>, at the times they call here'+(p.m==='each'?': '+lvOdds(p.p)+' per train.':'.');
   return '<b>Visiting.</b> '+(p.pl?'It may be shut when you get there; then a note says when it opens.':'It may not work out just when you get there; then you learn when it will.')}
+
+// ---------------------------------------------------------------- travelling (29 Dec 2026, Jeff's request: "so it feels more like movement and
+// less like teleporting"). What happened since this device last showed the race is played back in order: your rides at the replay's
+// slow speed, with both teams moving on the map, and the attempts between them as in 55-live.js. S.lp.segs holds attempts
+// {A,n,end,live} and stretches of travel {tv,from,to}. During travel S.lp.A is null, S.lp.x the exact time, S.lp.t its minute.
+// Game minutes a second: the replay's Slow on your trains (but never under TV_MIN ms for one), its Normal while only the bot moves,
+// faster when nobody does.
+const TV_IDLE=300,TV_MIN=600;
+const tvOn=()=>!!(S.lp&&!S.lp.A&&!S.replay);
+function teamTrack(b){if(!b)return null;const tr=b.trail.slice(),w=b.where||{};if(w.mode==='ride'&&w.r!=null)tr.push([0,w.to,[w.r,w.k,w.d,w.b,w.a]]);return rpTrack({trail:tr})}
+// which prefectures a team has unlocked after time T, from the news: they are not shown yet
+const PF_LONG=Object.keys(PF).map(Number).sort((a,b)=>pn(b).length-pn(a).length);
+function lateUnl(pl,T){const out=new Set(),after=(s,k)=>{const i=s.indexOf(k);if(i>=0){const r=s.slice(i+k.length),p=PF_LONG.find(p=>r.startsWith(pn(p)));if(p!=null)out.add(p)}};
+  for(const e of NEWS()){if(!(e.t>T))continue;const x=e.text||'';
+    if(e.kind==='chal_ok'){if(e.pl===pl&&e.pref!=null)out.add(e.pref)}else if(e.kind==='card'&&e.pl===pl)after(x,'unlocked ');
+    else if(e.kind==='curse'&&/Magic Mirror: .* also unlocks /.test(x)&&(/Magic Mirror: Claude bot also/.test(x)?'claude':'jeff')===pl)after(x,' also unlocks ')}
+  return out}
+const rideNow=P=>{const [r,k,d,b,a]=P.ride.x;return {mode:'ride',from:P.ride.from,to:P.ride.to,dep:P.ride.dep,arr:P.ride.arr,name:P.ride.name,r,k,d,b,a}};
+// a team as it was at time T
+function teamAt(b,tk,T,pl){const P=rpPos(tk,T),late=lateUnl(pl,T),m=((T%DAY)+DAY)%DAY;
+  return Object.assign({},b,{at:P.st,where:P.ride?rideNow(P):{mode:m<C.T_START||m>=C.T_END?'night':'idle',at:P.st},trail:b.trail.filter(e=>!e[0]||e[0]<=T),
+    unlocked:b.unlocked.filter(p=>!late.has(p)),finished:b.finished!=null&&b.finished<=T?b.finished:null})}
+// ---- what to play: the attempts not shown yet (q), and the travel before, between and after them. a: when this device last looked
+function lpTimeline(a,q){const V=S.V,me=ME0(),t1=S.pub.phase==='finished'&&me.finished!=null?me.finished:V.t;if(!a||a.t>t1)return q;
+  const mk=teamTrack(me),tk=teamTrack(S.pub.teams.claude),out=[];let p=a.t;
+  const moves=(t,x,y)=>t.rides.filter(r=>r.dep<y&&r.arr>x);
+  // worth showing: you are on a train in it, or the bot moves on the part of the map you are looking at
+  const seen=(x,y)=>moves(mk,x,y).length||moves(tk,x,y).some(r=>r.pts.some(s=>s[0]>=x&&s[0]<=y&&onMap(s[1])));
+  const add=(x,y)=>{if(y>x&&seen(x,y))out.push({tv:1,from:x,to:y})};
+  for(const x of q){add(p,x.n?x.A.ev[x.n-1][0]:x.A.t0);out.push(x);p=Math.max(p,x.end)}
+  add(p,t1);return out}
+const onMap=s=>{const x=SX(s),y=SY(s);return x>=VIEW.x&&x<=VIEW.x+VIEW.w&&y>=VIEW.y&&y<=VIEW.y+VIEW.h};
+// comfortably on the map: clear of its edges and of the buttons at the top
+const wellOn=(x0,y0,x1,y1)=>x0>=VIEW.x+VIEW.w*.1&&x1<=VIEW.x+VIEW.w*.9&&y0>=VIEW.y+VIEW.h*.2&&y1<=VIEW.y+VIEW.h*.88;
+// ---- one stretch of travel
+function tvSeg(){const L=S.lp,x=L.segs[L.i];Object.assign(L,{A:null,x:x.from,t:Math.floor(x.from),last:0,hold:0,key:'',mv:L.mk.rides.filter(r=>r.dep<x.to&&r.arr>x.from)});L.bt=null;
+  const v=L.held?null:tvFrame(L.mv,x.from,x.to);const go=()=>{if(S.lp===L&&L.segs[L.i]===x&&!L.raf)L.raf=requestAnimationFrame(tvTick)};
+  drawDynamic();drawMove();if(v){if(L.w0==null)L.w0=VIEW.w;viewTo(v,420,go)}else go()}
+// the view that shows the whole trip; null when the present one already does
+function tvFrame(rides,t0,t1){const p=[];for(const r of rides)r.pts.forEach((s,j)=>{const nx=r.pts[j+1],pv=r.pts[j-1];if((!nx||nx[0]>=t0)&&(!pv||pv[0]<=t1))p.push(s[1])});if(!p.length)return null;
+  const X=p.map(SX),Y=p.map(SY),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);if(wellOn(x0,y0,x1,y1))return null;
+  const w=Math.max(VIEW.w,(x1-x0)/.78,(y1-y0)/.66*VIEW.w/VIEW.h),h=w*VIEW.h/VIEW.w;return {cx:(x0+x1)/2,cy:(y0+y1)/2-h*.04,w}}
+// how fast the clock runs at time T, and the moment the pace changes next
+function tvPace(L,T,to){const my=L.mv.find(r=>r.dep<=T&&T<r.arr);if(my)return [Math.min(RP_SPEEDS[0][1],(my.arr-my.dep)*1000/TV_MIN),my.arr];
+  const nx=L.mv.find(r=>r.dep>T),e=nx?nx.dep:to;if(e-T<=30)return [RP_SPEEDS[0][1],e];
+  const P=rpPos(L.tk,T);if(P.ride&&onMap(P.st))return [RP_SPEEDS[1][1],Math.min(e,P.ride.arr)];const bn=L.tk.rides.find(r=>r.dep>T);return [TV_IDLE,Math.min(e,bn?bn.dep:e)]}
+function tvTick(now){const L=S.lp;if(!L||L.A)return;L.raf=0;const x=L.segs[L.i];
+  if(L.skip){L.x=x.to;L.hold=1e9}
+  else if(L.last&&L.x<x.to){let left=Math.min(100,now-L.last)/1000;for(let g=0;left>1e-6&&L.x<x.to&&g<8;g++){const [v,e]=tvPace(L,L.x,x.to),lim=Math.min(e,x.to),d=Math.min(left,(lim-L.x)/v);L.x=d<left?lim:L.x+d*v;left-=Math.max(d,1e-4);
+      const n=rpSkipNight(L.x);if(n!==L.x)L.x=Math.min(x.to,n)}}
+  else if(L.x>=x.to)L.hold+=L.last?Math.min(100,now-L.last):0;
+  L.last=now;L.t=Math.floor(L.x);tvPaint();
+  if(L.x<x.to||L.hold<380){L.raf=requestAnimationFrame(tvTick);return}
+  if(L.i<L.segs.length-1){L.i++;L.skip=false;const back=L.segs[L.i].tv?null:tvBack(L.segs[L.i].A.at);lpSeg();renderHeader();renderDecideInner();drawDynamic();drawMove();if(back)viewTo(back,320);return}
+  lpEnd()}
+// the header clock, both markers and the line at the desk every frame; the rest only when something has changed
+function tvPaint(){const L=S.lp,b=document.querySelector('#stats .bclock b');if(b)b.textContent=hm(L.t);
+  const me=ME(),bot=BOT(),k=[me.where.mode,me.where.dep||'',me.trail.length,me.unlocked.length,spref(me.at),bot.where.mode,bot.where.dep||'',bot.trail.length,bot.unlocked.length,dayOf(L.t)].join('|');
+  if(k!==L.key){L.key=k;renderHeader();renderSide();const el=$('tvBox');if(el)el.outerHTML=tvHtml();else renderDecideInner();lvBind();drawDynamic()}
+  tvLine();drawMove()}
+// once it is over: your own zoom back, unless you moved the map yourself
+function tvBack(at){const L=S.lp,w=L.w0;if(L.held)return null;
+  if(w!=null){L.w0=null;return {cx:SX(at),cy:SY(at),w}}return wellOn(SX(at),SY(at),SX(at),SY(at))?null:{cx:SX(at),cy:SY(at),w:VIEW.w}}
+function mapHeld(){if(S.lp)S.lp.held=true;viewStop()}
+// ---- the desk while you travel: which train, how far along it is, the next stop
+function tvHtml(){const L=S.lp,me=ME(),w=me.where,R=w.mode==='ride'?L.mv.find(r=>r.dep===w.dep):null,nx=R?null:L.mv.find(r=>r.dep>=L.t),Q=R||nx||L.mv[L.mv.length-1];let ic='pin',t=sn(me.at),s='';
+  if(R){ic=R.kind==='ferry'?'ferry':R.kind==='sk'?'sk':'train';t='To '+sn(R.to);s=esc(R.name)+' from '+esc(sn(R.from))+', there at '+hm(R.arr)}
+  else if(me.finished!=null){ic='flag';s='Reached at '+hm(me.finished)}
+  else if(w.mode==='night'){ic='bed';s='Asleep until 08:00'}
+  else if(nx&&nx.dep-L.t<=180)s='Next: '+esc(nx.name)+' to '+esc(sn(nx.to))+', '+hm(nx.dep);
+  let bar='';if(Q){const f=x=>(100*(x-Q.dep)/Math.max(1,Q.arr-Q.dep)).toFixed(2)+'%',at=nx||R?'0':'100%';const st=Q.pts.filter((p,j)=>j&&j<Q.pts.length-1&&j%2===1);
+    bar='<div class="tv-run"><div class="tv-line"><i id="tvFill" style="width:'+at+'"></i>'+(st.length<=24?st.map(p=>'<b style="left:'+f(p[0])+'"></b>').join(''):'')+'<b class="end" style="left:0"></b><b class="end" style="left:100%"></b><em id="tvDot" style="left:'+at+'"></em></div><div class="tv-ends"><span>'+esc(sn(Q.from))+'</span><span>'+esc(sn(Q.to))+'</span></div></div>'}
+  return '<div class="lv run tv" id="tvBox"><div class="lv-h"><span class="tv-ic" aria-hidden="true">'+uico(ic)+'</span><div><h2>'+esc(t)+'</h2><p>'+(s||'&nbsp;')+'</p></div></div>'+bar+
+    '<div class="lv-row"><p class="lv-say" id="tvSay"></p><button class="btn" id="lvSkip">Skip ahead</button></div><dl class="lv-kv"><div><dt>Bot</dt><dd>'+esc(botTxt(BOT()))+'</dd></div></dl></div>'}
+function tvLine(){const L=S.lp,R=L.mv.find(r=>r.dep<=L.x&&L.x<r.arr),say=$('tvSay');if(!say)return;if(!R){if(say.textContent)say.textContent='';return}
+  const q=(100*(L.x-R.dep)/Math.max(1,R.arr-R.dep)).toFixed(2)+'%',f=$('tvFill'),d=$('tvDot');if(f)f.style.width=q;if(d)d.style.left=q;
+  const n=R.pts.find((p,j)=>j%2===1&&p[0]>=L.x)||R.pts[R.pts.length-1],x=n[1]===R.to?'Arriving at '+hm(R.arr):'Next stop '+sn(n[1])+', '+hm(n[0]);if(say.textContent!==x)say.textContent=x}
+// ---- both teams on the map, drawn over everything else and on their own, so the map underneath stays still
+function drawMove(){const g=$('gMove');if(!g)return;if(!tvOn()){if(g.firstChild)g.innerHTML='';return}
+  const L=S.lp,ppu=($('mapSvg').getBoundingClientRect().width||1000)/VIEW.w,U=px=>px/ppu,LT=initials();let h='',m='';
+  for(const [tk,cls,txt,sg] of [[L.tk,'bot',LT.bot,-1],[L.mk,'you',LT.you,1]]){if(!tk||tk.start==null)continue;const P=rpPos(tk,L.x),x=P.x,y=P.y,o=sg*U(5);let lab=sn(P.st);
+    if(P.ride){let d='',r='M'+x.toFixed(2)+','+y.toFixed(2);for(const [t,s] of P.ride.pts){const q=SX(s).toFixed(1)+','+SY(s).toFixed(1);if(t<=L.x)d+=(d?'L':'M')+q;else r+='L'+q}
+      h+='<path d="'+r+'" class="mvp '+cls+'" stroke-width="'+U(2).toFixed(2)+'" stroke-dasharray="'+U(4).toFixed(1)+' '+U(3).toFixed(1)+'"/><path class="trail '+cls+'" d="'+d+'L'+x.toFixed(2)+','+y.toFixed(2)+'" stroke-width="'+U(3.2).toFixed(2)+'"/>';lab='→ '+sn(P.ride.to)+' '+hm(P.ride.arr)}
+    // the label goes to the team's own side, or to the other when it would run off the map
+    const w=U(lab.length*7),right=sg>0?x+U(15)+w<VIEW.x+VIEW.w:x-U(15)-w<VIEW.x,lx=x+o+(right?U(14):-U(14));
+    m+='<text class="lab" x="'+lx.toFixed(2)+'" y="'+y.toFixed(2)+'" text-anchor="'+(right?'start':'end')+'" dominant-baseline="central" font-size="'+U(12).toFixed(2)+'" stroke-width="'+U(3.5).toFixed(2)+'">'+esc(lab)+'</text>'+
+      '<circle class="mk '+cls+'" cx="'+(x+o).toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+U(9).toFixed(2)+'" stroke-width="'+U(2).toFixed(2)+'"/><text class="mkt" x="'+(x+o).toFixed(2)+'" y="'+y.toFixed(2)+'" font-size="'+U(11).toFixed(2)+'">'+esc(txt)+'</text>'}
+  g.innerHTML=h+m}
+// a smooth change of view (the labels are laid out again when it is there)
+let viewRaf=0,viewDone=null;
+function viewStop(){if(!viewRaf)return;cancelAnimationFrame(viewRaf);viewRaf=0;const f=viewDone;viewDone=null;drawDynamic();drawMove();if(f)f()}
+function viewTo(v,ms,done){viewStop();const a={cx:VIEW.x+VIEW.w/2,cy:VIEW.y+VIEW.h/2,w:VIEW.w};let t0=0;viewDone=done||null;
+  const end=()=>{viewRaf=0;const f=viewDone;viewDone=null;setView(v);drawMove();if(f)f()};
+  const step=now=>{t0=t0||now;const q=(now-t0)/ms;if(q>=1){end();return}const e=q<.5?2*q*q:1-2*(1-q)*(1-q);setBox({cx:a.cx+(v.cx-a.cx)*e,cy:a.cy+(v.cy-a.cy)*e,w:a.w*Math.pow(v.w/a.w,e)});drawMove();viewRaf=requestAnimationFrame(step)};
+  viewRaf=requestAnimationFrame(step)}
 
 // ---------------------------------------------------------------- plan builder
 // the cards a plan spends (played at a station or carried on a train), listed next to the send buttons (24 Nov 2026, after
@@ -2732,7 +2860,7 @@ function rpDoing(pl,T,P){const tm=S.replay.doc.teams[pl];
   const a=(tm.attempts||[]).find(x=>x[0]<=T&&T<x[1]);if(a)return 'Attempting “'+(CH[a[2]]?CH[a[2]].name:a[2])+'” at '+sn(P.st);
   const m=((T%DAY)+DAY)%DAY;if(m<C.T_START||m>=C.T_END)return 'Night at '+sn(P.st);
   return 'At '+sn(P.st)}
-function startReplay(race){const doc=S.results.find(r=>r.race===race);if(!doc)return;stopReplay(true);
+function startReplay(race){const doc=S.results.find(r=>r.race===race);if(!doc)return;stopReplay(true);if(S.lp){lpStop();renderAll()}
   const tracks={jeff:rpTrack(doc.teams.jeff),claude:rpTrack(doc.teams.claude)};
   let end=doc.end||0;for(const pl of ['jeff','claude']){const tm=doc.teams[pl];if(tm.finished!=null)end=Math.max(end,tm.finished);const rs=tracks[pl].rides;if(rs.length)end=Math.max(end,rs[rs.length-1].arr)}
   const start=doc.start||C.T_START;

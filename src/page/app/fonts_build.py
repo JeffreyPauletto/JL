@@ -5,7 +5,7 @@ import json, os, re, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SRC = sys.argv[1]; OUT = os.path.join(HERE, 'fonts')
 race = open(os.path.join(HERE, 'data.js'), encoding='utf-8').read()
 line = lambda n: json.loads(re.search(r'^const %s=(.*?);?$' % n, race, re.M).group(1))
-ja = set(''.join(s[1] for s in line('ST'))) | set(''.join(v[1] for v in line('PF').values())) | set('駅号次は発着時分日月火水木金土祝')
+ja = set(''.join(s[1] for s in line('ST'))) | set(''.join(v[1] for v in line('PF').values())) | set('駅号次は発着時分日月火水木金土祝走難速地挑札季')   # the last seven: achievement medals
 latin = 'U+0020-007E,U+00A0-017F,U+0304,U+2010-2015,U+2018-201F,U+2022,U+2026,U+2030,U+2032,U+2033,U+2190-2193,U+2212,U+00D7,U+2248,U+2260,U+2713,U+2715'
 def sub(src, dst, extra=''):
     args = [sys.executable, '-m', 'fontTools.subset', src, '--unicodes=' + latin, '--layout-features=*', '--flavor=woff2', '--output-file=' + os.path.join(OUT, dst)]

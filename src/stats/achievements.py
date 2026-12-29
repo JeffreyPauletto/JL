@@ -78,6 +78,16 @@ def _same(p, stops):
     return all(m in deps for m in mine)
 
 
+def north(t):
+    """The way into Hokkaido (two achievements of 29 Dec 2026): when and how it was unlocked, when and where the player first got
+    off a train or ferry there, and when he first got to Wakkanai."""
+    u = next((u for u in sorted(t['unlocks'], key=lambda u: u[0]) if u[1] == 1), None)
+    ends = [(p[-1][0], p[-1][1]) for _, _, p in t['paths'] if p]
+    off = next((e for e in ends if D.pref(e[1]) == 1), None)
+    wak = next((e[0] for e in ends if e[1] == D.goal), None)
+    return {'t': u[0] if u else None, 'how': u[2] if u else None, 'off': off, 'wak': wak}
+
+
 def ctx(x):
     """Everything the rules read about Jeff in one race."""
     t, c, s = x['teams']['jeff'], x['teams']['claude'], ST[x['race']]['teams']['jeff']
@@ -101,7 +111,7 @@ def ctx(x):
         'odds': max(([a['odds'], a] for a in att if a['done'] and a['odds']), key=lambda v: v[0], default=None),
         'dbl': len(dbl), 'curses': len(curses), 'sk': t['sk_min'], 'ferries': sum(1 for _, k, _ in t['paths'] if k == 'ferry'),
         'bestday': max(byday.items(), key=lambda kv: (kv[1], -kv[0])) if byday else (0, 0),
-        'hk_in': hk_in, 'golden': golden_block(x),
+        'hk_in': hk_in, 'golden': golden_block(x), 'north': north(t),
     }
 
 
@@ -157,6 +167,29 @@ def golden_win(c):
     return (1 if ok else None, ok, 'kept the bot off the %s at %s' % (ft(c['golden'][0]), D.sname(c['golden'][1])) if ok else '')
 
 
+def locked_top(c):
+    """Jeff's idea (29 Dec 2026): at Wakkanai with Hokkaido still locked. An Unlock card played there the minute he arrives
+    still counts; one played on the way in does not."""
+    n = c['north']
+    if n['t'] is None or n['wak'] is None:
+        return (None, False, '')
+    w = n['t'] - n['wak']
+    ok = w > 0 or (w == 0 and n['how'] in ('challenge', 'card'))
+    return (w, ok, ('stood there for %s before it was unlocked' % dur(w) if w else 'unlocked it on arrival') if ok
+            else 'unlocked Hokkaido %s before reaching Wakkanai' % dur(-w))
+
+
+def keys_in_hand(c):
+    """Its opposite: Hokkaido unlocked before he gets off there, by a card played on the way in or a Magic Mirror."""
+    n = c['north']
+    if n['t'] is None or n['off'] is None:
+        return (None, False, '')
+    w = n['off'][0] - n['t']
+    ok = n['how'] in ('train card', 'mirror') and w >= 0
+    return (w if ok else min(w, -1), ok, '%s, then off at %s' % ('Unlock card on the way in' if n['how'] == 'train card' else 'Magic Mirror', D.sname(n['off'][1])) if ok
+            else 'unlocked %s after getting off at %s' % (dur(-w), D.sname(n['off'][1])) if w else 'unlocked on getting off at %s' % D.sname(n['off'][1]))
+
+
 def honest(c):
     other = sum(v for k, v in c['how'].items() if k != 'challenge')
     if not c['win']:
@@ -203,6 +236,8 @@ A = [
     ('sk60', 'Handicap Hero', 'gold', 'Difficulty', 'Beat the Hard + Shinkansen 60 bot.', win_at(('hard_sk60',))),
     ('comeback', 'Comeback', 'silver', 'Racing', 'Win a race in which the bot unlocked Hokkaido before you did.', comeback),
     ('nose', 'By a Nose', 'silver', 'Racing', 'Win by less than an hour.', margin_win),
+    ('lockedtop', 'So Close', 'silver', 'Racing', 'Reach Wakkanai with Hokkaido still locked.', locked_top),
+    ('keys', 'Keys in Hand', 'silver', 'Racing', 'Have Hokkaido unlocked before you get off a train or ferry there.', keys_in_hand),
     ('day7', 'One Week', 'silver', 'Speed', 'Reach Wakkanai on Day 7 or earlier.', finish_by(7)),
     ('day6', 'Six Days', 'gold', 'Speed', 'Reach Wakkanai on Day 6 or earlier.', finish_by(6)),
     ('north6', 'Early North', 'silver', 'Speed', 'Set foot in Hokkaido on Day 6 or earlier.', early_north),

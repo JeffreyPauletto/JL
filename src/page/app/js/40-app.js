@@ -3,7 +3,7 @@
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,fin:null,det:{},version:'__APPVER__'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,achOf:{},achAsk:{},det:{},version:'__APPVER__'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -30,10 +30,9 @@ async function runTurn(kind,doc){const race=doc.race;
   catch(e){S.lvSent=null;if(kind==='orders'&&APP.orders[race]&&APP.orders[race].seq===doc.seq){APP.orders[race]=null;lsSet('jljn-orders-'+race,'');ldbFire('race/orders')}
     appErr(e,kind==='orders'?'The referee could not run your orders':kind==='join'?'The race could not start':'The new key was not accepted')}
   appBusy('');await refreshRaces();renderAll()}
-async function closeOut(race){appBusy('Race over. Checking it and updating the Season records…');
+async function closeOut(race){appBusy('Checking the race and updating the Season records…');
   try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
-    const nw=r.ach_new||[];try{APP.prof=await wcall('profiles')}catch(e){}
-    APP.fin={race,ach:nw};
+    APP.achOf[race]=r.ach||[];const nw=APP.achOf[race].filter(a=>a.n===1).map(a=>a.name);try{APP.prof=await wcall('profiles')}catch(e){}
     if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
@@ -221,9 +220,9 @@ async function decryptView(){S.decErr=null;const j=S.jraw,mine=!!(j&&j.ct&&S.rac
   if(S.V&&(S.planT!==S.V.t||S.needSeen!==S.V.need||S.pickSig!==pkSig||again)){const keepDraft=S.planT===S.V.t&&S.V.need==='plan'&&S.needSeen!=='plan';if(!keepDraft)S.plan=[];S.sentNote=null;S.editSent=false;S.vote=[];S.keep=[];S.disc=[];S.respond=null;S.choose=null;S.routeRes=null;S.preview=null;S.selC=null;S.selH=null;S.reachHtml='';S.dest=null;S.destTxt='';S.fresh=true;
     if(S.V.need==='plan'&&S.V.plan&&S.V.plan.length)S.keepPlanOffer=true;else S.keepPlanOffer=false}
   if(S.V){S.planT=S.V.t;S.needSeen=S.V.need;S.pickSig=pkSig;S.oseqSeen=S.V.oseq||0}
-  const fresh=S.fresh;S.fresh=false;if(fresh){loadDraft();lpStart()}if(fresh&&S.V&&ME()){const m=ME();S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';S.stripFor=null}
-  if(S.V&&S.view!==S.race){S.view=S.race;const m=ME();if(m)centerOn(m.at,700)}
-  else if(S.V&&ME()){const m=ME();const x=SX(m.at),y=SY(m.at);if(x<VIEW.x||x>VIEW.x+VIEW.w||y<VIEW.y||y>VIEW.y+VIEW.h)setView({cx:x,cy:y,w:VIEW.w})}
+  const first=S.V&&S.view!==S.race;if(first){S.view=S.race;const m=ME0();if(m)centerOn(m.at,700)}
+  const fresh=S.fresh;S.fresh=false;if(fresh){loadDraft();lpStart()}if(fresh&&S.V&&ME0()){const m=ME0();S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';S.stripFor=null}
+  if(!first&&S.V&&ME()&&!tvOn()){const m=ME();const x=SX(m.at),y=SY(m.at);if(x<VIEW.x||x>VIEW.x+VIEW.w||y<VIEW.y||y>VIEW.y+VIEW.h)setView({cx:x,cy:y,w:VIEW.w})}
   renderAll();if(fresh&&S.seenOne){const b=isWide()?0:document.querySelector('.brandrow').offsetHeight;window.scrollTo(0,b)}if(fresh)S.seenOne=true}
 
 // what you have drafted but not sent (plan, vote, card choice) survives a reload: phones close apps in the background

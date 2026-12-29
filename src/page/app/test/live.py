@@ -9,7 +9,7 @@ from lab import Lab, OUT
 SET = """([s,prev,play])=>{const key=S.race;S.pub=s.pub;S.race=s.pub.race;S.key='lab';S.keyB64='bGFi';S.V=s.V;S.ordersDoc=null;S.sentBody=null;S.editSent=false;S.plan=[];S.vote=[];S.keep=[];S.disc=[];S.respond=null;S.choose=null;S.routeRes=null;S.preview=null;S.rp=null;S.sentNote=null;S.decErr=null;S.showC=null;S.planSig=undefined;S.lvSent=null;S.sending=false;
  APP.ready=true;APP.race=s.pub.race;APP.docs={public:s.pub};S.selC=null;S.selH=null;S.stripFor=null;S.replay=null;
  if(prev){const A=prev.live||prev.last;lsSet('jljn-lv-'+S.race,JSON.stringify({t:prev.t,k:A?A.t0+'|'+A.c:'',n:A?A.ev.length:0,o:prev.oseq||0,dn:0}))}else lsSet('jljn-lv-'+S.race,JSON.stringify({t:0,k:'',n:0,o:-1,dn:0}));
- lpStart();if(!play)lpStop();const m=ME();if(m){S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';centerOn(m.at,500)}renderAll();window.scrollTo(0,isWide()?0:47);return S.lp?S.lp.segs.map(x=>x.A.c+':'+x.n+'/'+x.A.ev.length):null}"""
+ const m=ME0();if(m){S.addTab=m.unlocked.includes(spref(m.at))?'travel':'chal';centerOn(prev&&prev.at0!=null?prev.at0:m.at,500)}lpStart();if(!play)lpStop();renderAll();window.scrollTo(0,isWide()?0:47);return S.lp?S.lp.segs.map(x=>x.tv?'travel '+x.from+'-'+x.to:x.A.c+':'+x.n+'/'+x.A.ev.length):null}"""
 
 
 async def main(a):

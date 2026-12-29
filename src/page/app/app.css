@@ -22,6 +22,7 @@
   /* cards */
   --paper:#FFFFFF; --paper-edge:#C4CDD6; --paper-shade:rgba(19,24,32,.16);
   --i-any:#2E3A4E; --i-slot:#2E3A4E; --i-urban:#6B3FA0; --i-rural:#2C7A3F; --i-coastal:#0B7587; --i-sites:#B4470B; --i-sk:#C8102E; --i-ferry:#0B7587;
+  --m-gold:#8F6C0B; --m-silver:#66717F; --m-bronze:#A2622E;
   --k-sk:#C8102E; --k-unlock:#1C7A50; --k-util:#F0B429; --k-util-ink:#3A2700; --k-curse:#382161; --k-curse-ink:#E9DCFF;
   --display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",system-ui,sans-serif;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -39,6 +40,7 @@
   --board:#070B14; --board2:#141D31;
   --paper:#1D232D; --paper-edge:#3A4453; --paper-shade:rgba(0,0,0,.5);
   --i-any:#B9C4D6; --i-slot:#B9C4D6; --i-urban:#C3A1EC; --i-rural:#7DCB8D; --i-coastal:#5CC4D3; --i-sites:#FF9C6B; --i-sk:#FF6F81; --i-ferry:#5CC4D3;
+  --m-gold:#E2BA45; --m-silver:#B3BCC8; --m-bronze:#D9935A;
   --k-sk:#B80F2B; --k-unlock:#1A6B47; --k-util:#D99E1E; --k-util-ink:#2B1D00; --k-curse:#43296F; --k-curse-ink:#EBDFFF}}
 :root[data-theme="dark"]{color-scheme:dark;
   --bg:#0B0F15; --panel:#151A22; --panel2:#1C222C; --ink:#E7EAEF; --muted:#98A2B1; --line:#2A323E;
@@ -50,6 +52,7 @@
   --board:#070B14; --board2:#141D31;
   --paper:#1D232D; --paper-edge:#3A4453; --paper-shade:rgba(0,0,0,.5);
   --i-any:#B9C4D6; --i-slot:#B9C4D6; --i-urban:#C3A1EC; --i-rural:#7DCB8D; --i-coastal:#5CC4D3; --i-sites:#FF9C6B; --i-sk:#FF6F81; --i-ferry:#5CC4D3;
+  --m-gold:#E2BA45; --m-silver:#B3BCC8; --m-bronze:#D9935A;
   --k-sk:#B80F2B; --k-unlock:#1A6B47; --k-util:#D99E1E; --k-util-ink:#2B1D00; --k-curse:#43296F; --k-curse-ink:#EBDFFF}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -197,6 +200,15 @@ table.t td.wrap{white-space:normal;min-width:7em}
 .dhead p.wkl{margin-top:5px}
 .resp{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 .resp .jc{height:auto;min-height:var(--ch)}
+/* the end of a race: what it earned */
+.fa-h{margin-top:16px} .fa-none{margin-top:12px}
+.fa{list-style:none;margin:6px 0 0;padding:0}
+.fa li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 11px;align-items:center;padding:7px 0} .fa li+li{border-top:1px solid var(--line)}
+.fa-m{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:15px;line-height:1;color:var(--tier);background:color-mix(in srgb,var(--tier) 16%,var(--panel));border:2px solid var(--tier)}
+.fa .t-gold{--tier:var(--m-gold)} .fa .t-silver{--tier:var(--m-silver)} .fa .t-bronze{--tier:var(--m-bronze)}
+.fa b{display:block;font-weight:600;font-size:15px;line-height:1.3} .fa div span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+.fa em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap} .fa.new em{color:var(--tier);font-weight:600}
+.fa.new li{padding:10px 0} .fa.new .fa-m{width:44px;height:44px;font-size:21px;border:3px double var(--tier)}
 .resp .item,.lvl{cursor:pointer}
 .resp .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 9px;align-items:start}
 .resp .item input{margin-top:2px}.resp .item span{grid-column:2}
@@ -253,6 +265,18 @@ table.t td.wrap{white-space:normal;min-width:7em}
 .lv-way.arm{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--panel2)}
 .lv-way.quiet{grid-column:auto;border-color:transparent;background:none;color:var(--muted);padding:4px 2px;min-height:40px} .lv-way.quiet b{font-size:13.5px} .lv-way.quiet+.lv-way.quiet{text-align:right}
 .lv.done{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+/* travelling: the train, how far along it is, the next stop */
+.mvp{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75} .mvp.you{stroke:var(--you)} .mvp.bot{stroke:var(--bot)}
+#gMove{pointer-events:none}
+.tv .lv-h{grid-template-columns:auto minmax(0,1fr)}
+.tv-ic{width:58px;height:58px;border-radius:14px;background:var(--panel2);display:grid;place-items:center} .tv-ic .ico{font-size:30px}
+.tv-run{min-height:58px;padding:16px 14px 10px;background:var(--panel2);border-radius:10px}
+.tv-line{position:relative;height:5px;margin:0 7px;border-radius:3px;background:var(--line)}
+.tv-line i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--you)}
+.tv-line b{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--panel);border:1.5px solid var(--muted)}
+.tv-line b.end{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-width:2.5px;border-color:var(--ink)}
+.tv-line em{position:absolute;top:50%;left:0;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;background:var(--you);border:2.5px solid var(--panel);box-shadow:0 1px 3px rgba(10,16,30,.3)}
+.tv-ends{display:flex;justify-content:space-between;gap:16px;margin-top:9px;font-size:12.5px;color:var(--muted)} .tv-ends span:last-child{text-align:right}
 .lvopts{display:grid;gap:0}
 .lvopt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
 .lvopt+.lvopt{border-top:1px solid var(--line)} .lvopt:first-child{padding-top:0}

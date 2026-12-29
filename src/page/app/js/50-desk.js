@@ -35,7 +35,7 @@ function renderDecideInner(){const el=$('decide');const p=S.pub,V=S.V;const put=
   if(p.phase==='setup'){put(renderJoin());bindJoin();return}
   if(!S.key){put('<h2>Restore your key</h2><p style="margin-top:4px">Your private view is sealed with the key from when you joined. Paste your recovery code under Recovery code below.</p>');return}
   if(!V){put('<h2>Waiting for your view…</h2>'+(S.decErr?'<div class="note bad">'+esc(S.decErr)+'</div>':''));return}
-  if(S.lp){put(lvHtml(S.lp.A,S.lp.t,'run'));lvBind();return}
+  if(S.lp){put(S.lp.A?lvHtml(S.lp.A,S.lp.t,'run'):tvHtml());lvBind();return}
   if(p.phase==='finished'){put(finHtml());bindFin();return}
   if(V.need==='live'&&V.live&&myTurn()){put(lvHtml(V.live,V.t,lvWaiting()?'sent':'ask')+(lvWaiting()?'':errsHtml(V)+(S.sentNote?'<div class="note" style="margin-top:10px">'+esc(S.sentNote)+'</div>':'')));lvBind();return}
   if(!myTurn()){put(headHtml('The referee is working',ordersSent()?'Running your orders.':'Waiting for the next decision.')+renderPlanSummary());return}
@@ -68,11 +68,17 @@ function renderJoin(){const p=S.pub;const lv=p.level==='choose'?LEVELS:LEVELS.fi
     '<div class="stack">'+lv.map(([k,n,d])=>'<div class="item lvl"><div><h3>'+n+'</h3><p class="small muted">'+esc(d)+'</p></div><button class="btn add" data-join="'+k+'">Race</button></div>').join('')+'</div>'+
     (S.joinNote?'<div class="note" style="margin-top:10px">'+esc(S.joinNote)+'</div>':'')}
 function bindJoin(){document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>joinRace(b.dataset.join))}
-function finHtml(){const p=S.pub,r=p.result||{},me=ME(),bot=BOT();const out=S.results.some(x=>x.race===p.race);const F=APP.fin&&APP.fin.race===p.race?APP.fin:null;
+function finHtml(){const p=S.pub,r=p.result||{},me=ME(),bot=BOT();const out=S.results.some(x=>x.race===p.race);
   return headHtml(r.winner==='tie'?'Shared win: same train to Wakkanai':r.winner==='jeff'?'You win!':'The bot wins',
       [me.finished!=null?'You reached Wakkanai on '+esc(fmtT(me.finished))+'.':'You did not reach Wakkanai.',bot.finished!=null?'The bot '+(r.winner==='tie'?'was on the same train.':'arrived on '+esc(fmtT(bot.finished))+'.'):''].filter(Boolean).join(' '))+
-    (F&&F.ach.length?'<div class="note" style="margin-top:12px"><b>New achievement'+(F.ach.length>1?'s':'')+':</b> '+F.ach.map(esc).join(', ')+'</div>':'')+
+    finAchHtml(p.race,out)+
     '<div class="act">'+(out?'<button class="btn primary" data-replay="'+esc(p.race)+'">Replay the race</button><button class="btn" id="finSeason">Season records</button><button class="btn" id="finAch">Achievements</button>':'<span class="muted">The replay appears once the race is closed out.</span>')+'<button class="btn" id="finNew">New race</button></div>'}
+// the achievements this race earned: the new ones in full, the ones earned before on a line each
+const ACHK={Racing:'走',Difficulty:'難',Speed:'速',Regions:'地',Challenges:'挑',Cards:'札',Season:'季'},ORDN=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' time';
+function finAchHtml(race,out){const L=APP.achOf[race];if(!L){if(out&&APP.ready&&!APP.achAsk[race]){APP.achAsk[race]=1;wcall('ach_race',{race}).then(r=>{APP.achOf[race]=r;if(S.pub&&S.pub.race===race&&!S.lp)renderDecideInner()}).catch(()=>{})}return ''}
+  if(!L.length)return '<p class="muted fa-none">No achievements in this race.</p>';const nw=L.filter(a=>a.n===1),ag=L.filter(a=>a.n>1);
+  const row=a=>'<li class="t-'+a.tier+'"><span class="fa-m" aria-hidden="true">'+(ACHK[a.group]||'')+'</span><div><b>'+esc(a.name)+'</b><span>'+esc(a.n===1?a.rule:cap1(a.text))+'</span></div><em>'+(a.n===1?a.tier.charAt(0).toUpperCase()+a.tier.slice(1):ORDN(a.n))+'</em></li>';
+  return (nw.length?'<h3 class="fa-h">New achievement'+(nw.length>1?'s':'')+'</h3><ul class="fa new">'+nw.map(row).join('')+'</ul>':'')+(ag.length?'<h3 class="fa-h">'+(nw.length?'Earned again':'Achievements earned again')+'</h3><ul class="fa">'+ag.map(row).join('')+'</ul>':'')}
 function bindFin(){document.querySelectorAll('#decide [data-replay]').forEach(b=>b.onclick=()=>startReplay(b.dataset.replay));const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};
   on('finSeason',openSeason);on('finAch',openAch);on('finNew',()=>{if(APP.races.some(r=>r.phase!=='finished')){openDrawer();APP.confirm='new';renderDrawer()}else newRace()})}
 

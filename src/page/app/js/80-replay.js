@@ -31,7 +31,7 @@ function rpDoing(pl,T,P){const tm=S.replay.doc.teams[pl];
   const a=(tm.attempts||[]).find(x=>x[0]<=T&&T<x[1]);if(a)return 'Attempting “'+(CH[a[2]]?CH[a[2]].name:a[2])+'” at '+sn(P.st);
   const m=((T%DAY)+DAY)%DAY;if(m<C.T_START||m>=C.T_END)return 'Night at '+sn(P.st);
   return 'At '+sn(P.st)}
-function startReplay(race){const doc=S.results.find(r=>r.race===race);if(!doc)return;stopReplay(true);
+function startReplay(race){const doc=S.results.find(r=>r.race===race);if(!doc)return;stopReplay(true);if(S.lp){lpStop();renderAll()}
   const tracks={jeff:rpTrack(doc.teams.jeff),claude:rpTrack(doc.teams.claude)};
   let end=doc.end||0;for(const pl of ['jeff','claude']){const tm=doc.teams[pl];if(tm.finished!=null)end=Math.max(end,tm.finished);const rs=tracks[pl].rides;if(rs.length)end=Math.max(end,rs[rs.length-1].arr)}
   const start=doc.start||C.T_START;

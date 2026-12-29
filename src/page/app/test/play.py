@@ -32,7 +32,7 @@ async def main():
             if await g.evaluate("!!S.lp"):
                 log['playback']+=1; t0=time.time()
                 if RND.random()<.3 and await g.locator('#lvSkip').count(): await g.locator('#lvSkip').tap(timeout=4000); log['skip']+=1
-                await g.wait_for_function("!S.lp",timeout=30000); shown.append(time.time()-t0)
+                await g.wait_for_function("!S.lp",timeout=60000); shown.append(time.time()-t0)
             need=await g.evaluate("S.V.need"); e=await g.evaluate("S.V.errors"); y=await g.evaluate("window.scrollY")
             if e: rej.append((n,e))
             log[need]+=1
@@ -99,17 +99,20 @@ async def main():
         print('played',dict(log),'rejected',rej[:4]); print('turns: mean %.1f s, longest %.1f s; playbacks: %d, mean %.1f s, longest %.1f s'%(sum(turns)/max(1,len(turns)),max(turns+[0]),len(shown),sum(shown)/max(1,len(shown)),max(shown+[0]))); print(await g.evaluate("[S.pub.phase,fmtT(S.pub.now),ME().unlocked.length,BOT().unlocked.length,ME().hand.length]")); print('js errors',errs[:6])
         await g.screenshot(path='/tmp/ui/p_mid.png')
         # the bot plays the rest for both sides
+        await g.evaluate("()=>{window.FIN=[];setInterval(()=>{if(S.pub&&S.pub.phase==='finished'&&S.lp){const d=$('decide').innerText.split('\\n').filter(Boolean).slice(0,3).join(' / ');if(!FIN.length||FIN[FIN.length-1]!==d)FIN.push(d)}},60)}")
         t0=time.time(); k=0
         while await g.evaluate("S.pub.phase")=='running' and time.time()-t0<420:
             await g.wait_for_function("S.V&&myTurn()",timeout=60000); await g.evaluate("lpStop()")
             await g.evaluate("async()=>{const d=await wcall('bot_orders',{race:APP.race,key_b64:S.keyB64});await S.db.doc('race/orders').set(d)}"); await asyncio.sleep(.05); r=await idle(g); k+=1
             if r['err']: print('ERR rest',r); break
-        await g.wait_for_timeout(1500); await idle(g); await g.wait_for_timeout(500)
-        print('rest',k,await g.evaluate("[S.pub.phase,S.pub.result,APP.fin]"))
+        await g.wait_for_function("!S.lp",timeout=60000); await idle(g); print('the last ride, as played:',await g.evaluate("FIN")); await g.wait_for_timeout(500)
+        print('rest',k,await g.evaluate("[S.pub.phase,S.pub.result,APP.achOf[S.race]]"))
         await g.evaluate("window.scrollTo(0,0)"); await g.screenshot(path='/tmp/ui/p_fin.png')
         l=g.locator('#decide [data-replay]')
         if await l.count(): await l.tap(); await g.wait_for_timeout(2500); await g.screenshot(path='/tmp/ui/p_replay.png'); await g.tap('#rpExit')
         await g.tap('#finSeason'); await idle(g); await g.wait_for_timeout(1500); await g.screenshot(path='/tmp/ui/p_season.png'); await g.tap('#appSeasonClose')
         await g.tap('#finAch'); await idle(g); await g.wait_for_timeout(1500); await g.screenshot(path='/tmp/ui/p_ach.png'); await g.tap('#appSeasonClose')
+        a0=await g.evaluate("$('decide').innerText"); await g.reload(); await g.wait_for_function("APP.ready&&S.pub&&S.pub.phase==='finished'&&APP.achOf[S.race]",timeout=90000); await g.wait_for_timeout(300)
+        print('same finish screen when opened again',a0==await g.evaluate("$('decide').innerText")); print(a0[:900])
         v=await g.evaluate("wcall('verify',{race:APP.race})"); print('verify',str(v)[:200]); print('js errors',errs[:6]); await b.close()
 asyncio.run(main())

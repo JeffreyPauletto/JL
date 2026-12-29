@@ -7,8 +7,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-// S.lp: an attempt is being played back; then both teams are shown as they were at its clock (55-live.js)
-const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null,apprentice:[],once:[],tried:{},debt:0},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
+// S.lp: what happened since the last decision is being played back; then both teams are shown as they were at its clock (55-live.js,
+// 56-travel.js). ME0: you as you are now, playback or not
+const ME=()=>{const m=ME0();return m&&S.lp?lpMe(m):m};
+const ME0=()=>{if(!(S.pub&&S.pub.teams))return null;return Object.assign({hand:[],pass:null,triple:null,apprentice:[],once:[],tried:{},debt:0},S.pub.teams.jeff,(S.V&&S.V.mine)||{})};
 // hidden attempts (rules 26, 29 Dec 2026, Jeff's request): while a race runs, neither team is told what the other is attempting. The
 // referee leaves it out of the public document, and your own attempts, news and curses come with your sealed view. scrubPub does the
 // same to a document of an older race (its attempts were public): the page never learns of the bot's
