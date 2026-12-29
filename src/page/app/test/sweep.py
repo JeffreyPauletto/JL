@@ -1,7 +1,7 @@
 import asyncio, sys, json, collections
 from lab import Lab, ST, INJECT
 STEP=int(sys.argv[1]) if len(sys.argv)>1 else 1   # every STEPth state
-FILES=sys.argv[2].split(',') if len(sys.argv)>2 else ('1','2','3')
+FILES=sys.argv[2].split(',') if len(sys.argv)>2 else ('1','2','3','4')
 CHK="""()=>{const W=innerWidth,out=[];if(document.documentElement.scrollWidth>W+0.5)out.push('page wider: '+document.documentElement.scrollWidth);
  for(const e of document.querySelectorAll('.top *, .desk *, .tray *, .tabbar *')){if(e.closest('.strip')||e.closest('.tabs')||e.closest('.tscroll')||e.closest('.sr')||e.closest('svg')||e.closest('.via')||e.classList.contains('sr'))continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;if(r.right>W+1||r.left<-1){out.push(e.tagName+'.'+e.className+' '+Math.round(r.left)+'-'+Math.round(r.right)+' '+(e.textContent||'').slice(0,40));break}}
  // text cut off inside buttons and the board

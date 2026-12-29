@@ -862,7 +862,16 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 // S.lp: an attempt is being played back; then both teams are shown as they were at its clock (55-live.js)
-const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
+const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null,apprentice:[],once:[],tried:{},debt:0},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
+// hidden attempts (rules 26, 29 Dec 2026, Jeff's request): while a race runs, neither team is told what the other is attempting. The
+// referee leaves it out of the public document, and your own attempts, news and curses come with your sealed view. scrubPub does the
+// same to a document of an older race (its attempts were public): the page never learns of the bot's
+const hideAtt=()=>!!(S.pub&&S.pub.hide_att);
+const NEWS=()=>(S.V&&S.V.news)||(S.pub&&S.pub.news)||[];
+const CURSES=()=>(S.V&&S.V.effects)||(S.pub&&S.pub.effects)||[];
+function scrubPub(p){if(!p||p.hide_att||p.phase!=='running'||!p.teams||!p.teams.claude)return p;const b=Object.assign({},p.teams.claude),w=b.where||{};
+  if(w.mode==='chal')b.where={mode:'idle',at:w.at};b.stats=Object.assign({},b.stats);delete b.stats.chal_n;for(const k of ['once','tried','debt','need','awaiting'])delete b[k];
+  return Object.assign({},p,{teams:Object.assign({},p.teams,{claude:b}),news:(p.news||[]).filter(e=>!(e.pl==='claude'&&(e.kind==='chal_start'||e.kind==='chal_fail')))})}
 const SECRET=()=>!!(S.pub&&S.pub.hide_hands);
 const BOT=()=>S.pub&&S.pub.teams?(S.lp?lpBot():S.pub.teams.claude):null;
 const myTurn=()=>!!(S.V&&S.V.need&&S.pub&&S.pub.phase==='running'&&S.pub.awaiting&&S.pub.awaiting.includes('jeff'));
@@ -883,7 +892,7 @@ async function rsaEnc(spkiB64,str){const k=await crypto.subtle.importKey('spki',
   return b2a(new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},k,te.encode(str))))}
 
 // ---------------------------------------------------------------- plan simulation (mirror of Game.validate)
-function effectsOn(pl,kind){return ((S.pub&&S.pub.effects)||[]).filter(e=>e.on===pl&&e.kind===kind)}
+function effectsOn(pl,kind){return CURSES().filter(e=>e.on===pl&&e.kind===kind)}
 function skBanFor(){return new Set(effectsOn('jeff','german').map(e=>e.pref))}
 function bannedFor(){return new Set(effectsOn('jeff','golden').map(e=>e.trip.join(',')))}
 // rule clingy_leave (mirror of Game.clingy_pref / leaves_at): the curse lets go for a ride departing once the bot's own
@@ -1230,7 +1239,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,fin:null,det:{},version:'1.8 (9a88e158a992)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,fin:null,det:{},version:'1.9 (255d56455d39)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -1417,7 +1426,7 @@ async function appInit(){
   renderAll()}
 async function boot(){initMap();renderAll();
   const db=LDB;S.db=db;
-  db.doc('race/public').onSnapshot(s=>{S.pub=s.exists?s.data():null;onPub()});
+  db.doc('race/public').onSnapshot(s=>{S.pub=s.exists?scrubPub(s.data()):null;onPub()});
   db.doc('race/jeff').onSnapshot(s=>{loadJeff(s.exists?s.data():null)});
   db.doc('race/orders').onSnapshot(async s=>{S.ordersDoc=s.exists?s.data():null;await readSent();renderAll()});
   db.collection('photos').onSnapshot(q=>{const m={};(q&&q.docs?q.docs:[]).forEach(d=>{const x=d.data();if(x&&x.st)Object.assign(m,x.st)});S.photos=m;renderDecideInner();renderSide()});
@@ -1846,7 +1855,7 @@ function renderHeader(){const p=S.pub,V=S.V,me=ME(),bot=BOT(),st=$('stats');
   const spot=(x,own)=>{const w=x.where||{},q=spref(x.at),un=x.unlocked.includes(q),lk=sn(x.at)===pn(q)&&own?(un?'unlocked':'locked'):sn(x.at)===pn(q)?'':pn(q);
     if(x.finished!=null)return ['Finished','day '+(dayOf(x.finished)+1)+' at '+hm(x.finished)];
     if(w.mode==='ride')return ['→ '+sn(w.to),'arrives '+hm(w.arr),'',true];
-    if(w.mode==='chal')return [sn(x.at),'on “'+CH[w.c].name+'”'];
+    if(own&&w.mode==='chal')return [sn(x.at),'on “'+CH[w.c].name+'”'];
     if(w.mode==='done')return [sn(x.at),'finished'];
     return [sn(x.at),lk,own?(un?'unlock':'lock'):'']};
   const row=(cls,l,x,own,extra)=>{const [a,b,k,fix]=spot(x,own);return '<div class="bteam '+cls+'"><span class="who" aria-hidden="true">'+esc(l)+'</span><span class="at'+(fix?' ride':'')+'" title="'+esc(a+(b?', '+b:'')+(k&&b.indexOf('locked')<0?(k==='lock'?', locked':', unlocked'):''))+'"><b>'+esc(a)+'</b><span'+(fix?' class="fix"':'')+'>'+(k?'<span class="lk '+k+'" role="img" aria-label="'+(k==='lock'?'Locked':'Unlocked')+'">'+uico(k)+'</span>':'')+(fix?esc(b).replace('arrives ','<span class="w">arrives </span>'):esc(b))+'</span></span><span class="n" title="Prefectures unlocked">'+(extra||'')+'<b>'+x.unlocked.length+'</b>/47</span></div>'};
@@ -1889,10 +1898,11 @@ function renderDecideInner(){const el=$('decide');const p=S.pub,V=S.V;const put=
 function renderPlanSummary(){const V=S.V;if(!V||!V.plan||!V.plan.length)return '';return '<details style="margin-top:10px"><summary>Your remaining plan ('+V.plan.length+' steps)</summary><ol class="small">'+V.plan.map(st=>'<li>'+esc(stepText(st))+'</li>').join('')+'</ol></details>'}
 
 // what happened since your last move: your own log and the bot's public news. The point you left off is noted when you send.
-function markSeen(){const V=S.V;if(!V)return;const nw=(S.pub&&S.pub.news)||[];lsSet('jljn-seen-'+S.race,JSON.stringify({t:V.t,m:(V.log||[]).filter(e=>e.t===V.t).map(e=>e.msg),n:nw.length?nw[nw.length-1].n:-1}))}
-function digest(){const V=S.V,lg=V.log||[],nw=((S.pub&&S.pub.news)||[]).filter(e=>e.pl==='claude');let a=null;try{a=JSON.parse(lsGet('jljn-seen-'+S.race)||'null')}catch(e){}
+function markSeen(){const V=S.V;if(!V)return;lsSet('jljn-seen-'+S.race,JSON.stringify({t:V.t,m:(V.log||[]).filter(e=>e.t===V.t).map(e=>e.msg),b:botNews().filter(e=>e.t>=V.t).map(e=>e.t+'|'+e.text)}))}
+const botNews=()=>NEWS().filter(e=>e.pl==='claude');
+function digest(){const V=S.V,lg=V.log||[],nw=botNews();let a=null;try{a=JSON.parse(lsGet('jljn-seen-'+S.race)||'null')}catch(e){}
   if(a&&!(a.t<=V.t))a=null;const mine=a?lg.filter(e=>e.t>a.t||(e.t===a.t&&!a.m.includes(e.msg))):lg.slice(-4);const t0=mine.length?mine[0].t:V.t-120;
-  const bot=nw.filter(e=>(a?e.n>a.n:e.t>=t0)&&!(e.kind==='curse'&&mine.some(m=>m.k==='curse'&&m.t===e.t)));
+  const bot=nw.filter(e=>(a?e.t>=a.t&&!(a.b||[]).includes(e.t+'|'+e.text):e.t>=t0)&&!(e.kind==='curse'&&mine.some(m=>m.k==='curse'&&m.t===e.t)));
   return mine.map((e,i)=>({t:e.t,o:i,txt:e.msg,k:e.k})).concat(bot.map(e=>({t:e.t,o:1e5+e.n,txt:e.text.replace(/^Claude bot /,'Bot ').replace(/ \(([^)]*)\)\.$/,', $1.'),k:'bot'}))).sort((x,y)=>y.t-x.t||y.o-x.o)}
 const quoteTxt=s=>s.replace(/"([^"]*)"/g,'“$1”');
 function digestHtml(lead){const D=digest().filter(e=>!(lead&&(e.k==='ok'||e.k==='fail')&&e.t===S.lvDone.end));if(!D.length)return '';const n=isWide()?6:4;
@@ -1960,19 +1970,17 @@ const cap0=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const FRAC=[[.4,'2 in 5'],[.5,'1 in 2'],[.6,'3 in 5'],[.667,'2 in 3'],[.75,'3 in 4'],[.8,'4 in 5'],[.9,'9 in 10']];
 function lvOdds(p){if(p>=.96)return 'almost certain';if(p<.36)return '1 in '+Math.max(3,Math.round(1/Math.max(p,.002)));return FRAC.reduce((a,b)=>Math.abs(b[0]-p)<Math.abs(a[0]-p)?b:a)[1]}
 function lvBelief(par,sg,x,q){const g=[.35,.10],b=[.10,.35],k=sg>0?g:sg<0?b:[1-g[0]-b[0],1-g[1]-b[1]];const y=par.h*k[0]*Math.pow(1-q,x),n=(1-par.h)*k[1];return y/(y+n)}
-// ---- where the bot is at time T, from its public rides and news
+// ---- where the bot is at time T, from its public rides
 function botTrack(){const b=S.pub.teams.claude;if(!b)return null;const tr=b.trail.slice(),w=b.where||{};if(w.mode==='ride'&&w.r!=null)tr.push([0,w.to,[w.r,w.k,w.d,w.b,w.a]]);return rpTrack({trail:tr})}
-function botAt(tk,T){const b=S.pub.teams.claude,P=rpPos(tk,T),nw=S.pub.news.filter(e=>e.pl==='claude');let w={mode:'idle',at:P.st};
+function botAt(tk,T){const b=S.pub.teams.claude,P=rpPos(tk,T),nw=botNews();let w={mode:'idle',at:P.st};
   if(P.ride){const [r,k,d,x,a]=P.ride.x;w={mode:'ride',from:P.ride.from,to:P.ride.to,dep:P.ride.dep,arr:P.ride.arr,name:P.ride.name,r,k,d,b:x,a}}
-  else{let c=null;for(const e of nw){if(e.t>T)break;if(e.kind==='chal_start')c=e.cid;else if(e.kind==='chal_ok'||e.kind==='chal_fail')c=null}if(c)w={mode:'chal',at:P.st,c}}
   const later=nw.filter(e=>e.t>T&&(e.kind==='chal_ok'||e.kind==='card'&&/unlocked/.test(e.text))).length;
   return Object.assign({},b,{at:P.st,where:w,trail:b.trail.filter(e=>!e[0]||e[0]<=T),unlocked:b.unlocked.slice(0,Math.max(0,b.unlocked.length-later)),finished:b.finished!=null&&b.finished<=T?b.finished:null})}
 function lpBot(){const L=S.lp;if(!L.tk)return S.pub.teams.claude;if(!L.bc||L.bt!==L.t){L.bt=L.t;L.bc=botAt(L.tk,L.t)}return L.bc}
 function lpMe(m){const A=S.lp.A,p=spref(A.at),T=S.lp.t;return Object.assign(m,{at:A.at,where:{mode:'chal',c:A.c,at:A.at},trail:(m.trail||[]).filter(e=>!e[0]||e[0]<=A.t0),finished:null,
   unlocked:A.ok&&T<A.end?m.unlocked.filter(x=>x!==p):m.unlocked})}
-function botTxt(b,A){const w=b.where||{},me=ME();if(b.finished!=null)return 'Reached Wakkanai at '+hm(b.finished);
+function botTxt(b){const w=b.where||{},me=ME();if(b.finished!=null)return 'Reached Wakkanai at '+hm(b.finished);
   if(w.mode==='ride')return 'On the '+(w.name||'train')+' to '+sn(w.to)+', there at '+hm(w.arr);
-  if(w.mode==='chal')return (w.at===me.at?'Here':'At '+sn(w.at))+(A&&w.c===A.c?', on the same challenge':', on “'+CH[w.c].name+'”');
   return b.at===me.at?'Here, at your station':w.mode==='night'?'Asleep at '+sn(b.at):'At '+sn(b.at)}
 // ---- what has happened since this device last showed the attempt
 // the choice has been sent and the referee is at it (S.lvSent: which stop it was for)
@@ -1999,7 +2007,7 @@ function lpTick(){const L=S.lp;if(!L)return;const e=L.skip?L.ms:performance.now(
   S.lp=null;S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d)}
 function lpPaint(more){const L=S.lp,b=document.querySelector('#stats .bclock b'),el=$('lvEl');if(b)b.textContent=hm(L.t);if(el)el.textContent=lvEl(L.A,L.t);
   if(!$('lvRun')){renderDecideInner()}else if(more||L.A.k==='step'||L.A.k==='streak'){$('lvRun').innerHTML=lvRun(L.A,L.t);const s=$('lvSay'),x=lvSay(L.A,L.t);if(s.textContent!==x)s.textContent=x;$('lvOdds').innerHTML=lvOddsHtml(L.A,L.t)}
-  const now=botTxt(BOT(),L.A);if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}
+  const now=botTxt(BOT());if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}
   // the map only has to be drawn again when the bot has moved
   if(!L.tk)return;const ms=performance.now(),P=rpPos(L.tk,L.t),w=P.x.toFixed(1)+P.y.toFixed(1)+(L.A.ok&&L.t>=L.A.end);if(w!==L.mw&&(!L.map||ms-L.map>120)){L.map=ms;L.mw=w;drawDynamic()}}
 
@@ -2059,7 +2067,7 @@ function lvHtml(A,T,mode){const o=S.V.opts||{},done=mode==='done',ok=done&&A.ok,
   const say='<p class="lv-say" id="lvSay" aria-live="'+(mode==='run'?'off':'polite')+'">'+esc(mode==='ask'||mode==='sent'?lvWhy(A,o):done&&!A.ok&&!A.lost&&!A.gone?'No time left for another go today. You head back.':lvSay(A,T))+'</p>';
   if(done)return h+say+'</div>';
   h+=(mode==='run'?'<div class="lv-row">'+say+'<button class="btn" id="lvSkip">Skip ahead</button></div>':say)+
-    '<dl class="lv-kv">'+(mode==='run'?'<div id="lvOdds">'+lvOddsHtml(A,T)+'</div>':'')+'<div><dt>Bot</dt><dd id="lvBot">'+esc(botTxt(b,A))+'</dd></div>'+(mode==='run'?'':lvLeaving(A,T+(o.bk||0)))+'</dl>';
+    '<dl class="lv-kv">'+(mode==='run'?'<div id="lvOdds">'+lvOddsHtml(A,T)+'</div>':'')+'<div><dt>Bot</dt><dd id="lvBot">'+esc(botTxt(b))+'</dd></div>'+(mode==='run'?'':lvLeaving(A,T+(o.bk||0)))+'</dl>';
   if(mode==='run')return h+'</div>';
   if(mode==='sent'){const b=S.lvSentB||{},p=b.plan&&b.plan[0];return h+'<p class="muted lv-go">'+esc(b.live==='stop'?p&&p.op==='chal'?'On to “'+CH[p.c].name+'”…':p&&p.op==='play'?'You play the card…':'You stop…':b.live==='move'?'On your way…':'You carry on…')+'</p></div>'}
   const ch=lvChoices(A,o);return h+'<div class="lv-ways">'+ch.map((c,i)=>'<button class="lv-way'+(c.cls?' '+c.cls:'')+(S.lvArm===c.id?' arm':'')+'" data-lv="'+i+'"><b>'+esc(S.lvArm===c.id?c.sure:c.t)+'</b>'+(S.lvArm===c.id?(c.more1?'<span>'+esc(c.more1)+'</span>':'')+'<span>Tap again to confirm.</span>':c.s?'<span>'+esc(c.s)+'</span>':'')+'</button>').join('')+'</div></div>'}
@@ -2068,8 +2076,7 @@ function lvLeaving(A,t){const out=[];for(const [rid,i] of AT_ST[A.at]){const R=R
   if(!out.length)return '';const big=out.filter(x=>!x[3]);const L=(big.length>=2?big:out).sort((a,b)=>a[0]-b[0]).filter((x,i,a)=>a.findIndex(y=>y[2]===x[2])===i).slice(0,3);
   return '<div><dt>Leaving</dt><dd>'+L.map(x=>'<span class="nb">'+hm(x[0])+' to '+esc(sn(x[2]).replace(/ \(.*\)$/,''))+(x[4]==='sk'?' <i class="skd" title="Shinkansen"></i>':'')+'</span>').join(', ')+'</dd></div>'}
 // why it has stopped
-function lvWhy(A,o){const w=(o.why||[])[0],x=(o.why||[])[1],t=lvTale(A.c),b=BOT(),V=S.V,m=V.t-A.t0;
-  if(w==='rival')return 'The bot has started the same challenge'+(b.at===A.at?', right here':' at '+sn(b.at))+'. Whoever does it first takes the card.';
+function lvWhy(A,o){const w=(o.why||[])[0],x=(o.why||[])[1],t=lvTale(A.c),V=S.V,m=V.t-A.t0;
   if(w==='fresh'&&CH[x])return 'New on the board: “'+CH[x].name+'”. You could do it from here.';
   if(w==='check')return 'You wanted to be asked in time to be back by now.';
   if(w==='shut')return lvSay(A,V.t);if(w==='sign')return t.n||'It does not look promising.';if(w==='back')return t.d||'Back to where you started.';
@@ -2525,7 +2532,7 @@ function waitHtml(){const E=S.proj.end;const [lo,hi]=bounds(E.t);const rolled=wa
     '<p class="small muted" style="margin-top:10px">A plan that ends with nothing to do hands the turn back to you.</p>'}
 // rule wait_opp: wait until the bot unlocks the prefecture your plan ends in (useful before “Unlock: your opponent’s prefecture”)
 function waitOppHtml(E,hi){if(!waitOppOn())return '';const q=spref(E.at);const bot=BOT();if(!bot||E.U.has(q)||bot.unlocked.includes(q))return '';
-  const w=bot.where||{};const busy=w.mode==='chal'&&spref(w.at)===q&&CH[w.c]?'The bot is attempting <b>'+esc(CH[w.c].name)+'</b> at '+esc(sn(w.at))+' (since '+esc(hm(w.start))+'). ':'';
+  const w=bot.where||{};const busy=w.mode!=='ride'&&spref(bot.at)===q?'The bot is here too, at '+esc(sn(bot.at))+'. ':'';
   const dflt=E.t<hi?hi:(dayOf(E.t)+1)*DAY+C.T_END;
   return '<div class="note calm" style="margin-top:12px"><h3>Wait for the bot to unlock '+esc(pn(q))+'</h3><p class="small" style="margin:4px 0 8px">'+busy+
     'Ends the moment the bot unlocks '+esc(pn(q))+', or at your time limit. Then your next step runs, for example Unlock: your opponents’ prefecture.</p>'+
@@ -2794,16 +2801,16 @@ function renderSide(){const el=$('sidePanel');const old=el.querySelector('.tabs'
   const rk=$('rkBtn');if(rk)rk.onclick=()=>restoreKey($('rkIn').value);
   const rn=$('rkNew');if(rn)rn.onclick=()=>{S.askRekey=true;renderSide()};const ry=$('rkYes');if(ry)ry.onclick=()=>reissueKey();const rx=$('rkNo');if(rx)rx.onclick=()=>{S.askRekey=false;renderSide()};
   const cp=$('cpBtn');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(S.keyB64);cp.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('keyTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}}}
-// public news plus your own card and curse events (what you kept, played, lost or had stolen), which only you see
-function newsHtml(){const T=S.lp?S.lp.t:1e9;const pub=((S.pub&&S.pub.news)||[]).filter(e=>e.t<=T).map((e,i)=>({t:e.t,txt:e.text,o:i,mine:false,bot:e.pl==='claude'}));
+// public news, your own attempts, and your own card and curse events (what you kept, played, lost or had stolen), which only you see
+function newsHtml(){const T=S.lp?S.lp.t:1e9,only=e=>!!(S.V&&S.V.news)&&(e.kind==='chal_start'||e.kind==='chal_fail');const pub=NEWS().filter(e=>e.t<=T).map((e,i)=>({t:e.t,txt:e.text,o:i,mine:only(e),bot:e.pl==='claude'}));
   const mine=((S.V&&S.V.log)||[]).filter(e=>e.t<=T&&(e.k==='card'||e.k==='curse')).map((e,i)=>({t:e.t,txt:e.msg,o:1e6+i,mine:true}));
   const n=pub.concat(mine).sort((a,b)=>(a.t-b.t)||(a.o-b.o)).slice(-120).reverse();if(!n.length)return '<p class="small muted">No news yet.</p>';
   let day=-1;return '<ul class="feed tall">'+n.map(e=>{const d=dayOf(e.t),hd=d!==day;day=d;return (hd?'<li class="fd'+(isWe(d)?' wkc':'')+'">'+esc(dayLabel(d))+'</li>':'')+'<li><span class="tm">'+hm(e.t)+'</span><span>'+(e.bot?'<i class="bdot"></i>':'')+(e.mine?'<span class="only">Only you</span>':'')+esc(quoteTxt(e.txt))+'</span></li>'}).join('')+'</ul>'}
-function rivalHtml(){const b=BOT();if(!b)return '<p class="small muted">No race yet.</p>';const w=b.where||{};const fx=((S.pub.effects)||[]);
-  const doing=w.mode==='ride'?('On the '+w.name+' from '+sn(w.from)+' to '+sn(w.to)+', arriving '+hm(w.arr)):w.mode==='chal'?('Attempting “'+CH[w.c].name+'” near '+sn(w.at)):w.mode==='night'?'Resting for the night at '+sn(b.at):w.mode==='done'?'Finished':'At '+sn(b.at);
+function rivalHtml(){const b=BOT();if(!b)return '<p class="small muted">No race yet.</p>';const w=b.where||{};const fx=CURSES();
+  const doing=w.mode==='ride'?('On the '+w.name+' from '+sn(w.from)+' to '+sn(w.to)+', arriving '+hm(w.arr)):w.mode==='night'?'Resting for the night at '+sn(b.at):w.mode==='done'?'Finished':'At '+sn(b.at);
   return '<dl class="kv"><dt>Now</dt><dd>'+esc(doing)+'</dd><dt>Prefecture</dt><dd>'+esc(pn(spref(b.at)))+(b.unlocked.includes(spref(b.at))?' (unlocked)':' (locked)')+'</dd><dt>Unlocked</dt><dd>'+b.unlocked.length+'</dd>'+
-    (SECRET()?'':'<dt>Hand</dt><dd>'+((b.hand||[]).map(c=>esc(cname(c))).join(', ')||'empty')+'</dd>')+'<dt>Shinkansen</dt><dd>'+dur(b.stats.sk_min)+' ridden</dd><dt>Challenges</dt><dd>'+b.stats.chal_ok+' of '+b.stats.chal_n+' completed</dd></dl>'+
-    (fx.length?'<h3 style="margin-top:14px">Curses in force</h3><ul>'+fx.map(e=>'<li>'+esc(CT[e.kind]?CT[e.kind].name:e.kind)+' on '+esc(e.on==='jeff'?'you':'the bot')+(e.pref?' ('+esc(pn(e.pref))+')':'')+'</li>').join('')+'</ul>':'')}
+    (SECRET()?'':'<dt>Hand</dt><dd>'+((b.hand||[]).map(c=>esc(cname(c))).join(', ')||'empty')+'</dd>')+'<dt>Shinkansen</dt><dd>'+dur(b.stats.sk_min)+' ridden</dd><dt>Challenges</dt><dd>'+b.stats.chal_ok+(b.stats.chal_n!=null?' of '+b.stats.chal_n:'')+' completed</dd></dl>'+
+    (fx.length?'<h3 style="margin-top:14px">Curses in force</h3><ul>'+fx.map(e=>'<li>'+esc(CT[e.kind]?CT[e.kind].name:e.kind)+' on '+esc(e.on==='jeff'?'you':'the bot')+(e.pref?' ('+esc(pn(e.pref))+')':'')+(e.kind==='butter'&&e.on!=='jeff'&&hideAtt()?', for its next attempt (you do not see when that is)':'')+'</li>').join('')+'</ul>':'')}
 function prefsHtml(){const me=ME(),b=BOT();if(!me)return '';return '<p class="small muted prefkey"><i class="sw" style="background:var(--youl)"></i> you <i class="sw" style="background:var(--botl)"></i> the bot <i class="sw" style="background:var(--both)"></i> both</p><div class="prefgrid">'+PREFS.filter(p=>p!==47).map(p=>{const a=me.unlocked.includes(p),c=b.unlocked.includes(p);return '<span class="'+(a&&c?'both':a?'you':c?'bot':'')+'">'+esc(pn(p))+'</span>'}).join('')+'</div>'}
 function resultsHtml(){const R=S.results.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||''));if(!R.length)return '<p class="small muted">Finished races appear here.</p>';
   const days=t=>t==null?'—':(t/DAY).toFixed(2)+' d';
@@ -2820,12 +2827,12 @@ function rulesHtml(){return '<div class="stack rules">'+
     (S.pub&&S.pub.ride_unlock?' An Unlock card can also be played on a train: it unlocks the first prefecture on the ride that you have not unlocked, as the train gets there'+(lateCardsOn()?' (also after 20:00, while the ride is under way)':' (by 20:00)')+', and you can ride on through it. Board in a prefecture you have unlocked.'+(multiOn()?' You can carry several Unlock cards on one train: each unlocks the next prefecture you have not unlocked as the train gets there'+(lateCardsOn()?'':' (each by 20:00)')+'.':''):'')+'</p>'+
   '<p><b>Board.</b> '+(S.pub&&S.pub.any_slot?'Four challenges from the show plus the Anywhere slot, shared.':'Five challenges, shared.')+' '+(S.pub&&+String(S.pub.rules||'').split('-').pop()>=17?'The opening board only deals challenges that can be done in Kagoshima, the start prefecture (no card, no ferry). ':'')+'The first team to complete one takes it off the board. Every morning both teams vote for three; any challenge both pick is replaced. When fewer than ten challenges are left in the deck, the finished ones are shuffled back in, so the board never runs dry.</p>'+
   (S.pub&&S.pub.any_slot?'<p><b>Anywhere slot.</b> The fifth slot always holds an Anywhere challenge: '+esc(anyInfo())+', doable from any station in any prefecture (some steady, some swingy).'+(S.pub.deck2?' It gives no cards: a way out of any prefecture, but a board challenge is usually the better deal.':'')+' It is taken like the others: the first team to complete it unlocks its prefecture and takes it, the other team’s attempt on it stops, and the next Anywhere challenge takes its place. The morning vote can replace it, and the Curse of the Divine Quest swaps it for another Anywhere challenge. These challenges were made up for this game; they are not from the show.</p>':'')+
-  (S.pub&&S.pub.stuck_draw?'<p><b>Stuck.</b> If you must plan in a locked prefecture where no board challenge you may attempt can be done at any station, and you hold no Apprentice challenge, you draw from the deck until a challenge comes up that can be done there. It becomes your private challenge under the Apprentice rules: only you, at any station in a prefecture you have not unlocked. The bot gets the same.</p>':'')+
+  (S.pub&&S.pub.stuck_draw?'<p><b>Stuck.</b> If you must plan in a locked prefecture where no board challenge you may attempt can be done at any station, and you hold no Apprentice challenge, you draw from the deck until a challenge comes up that can be done there. It becomes your private challenge under the Apprentice rules: only you, at any station in a prefecture you have not unlocked. The bot gets the same.'+(hideAtt()?' Each team only hears that the other has drawn one, not which.':'')+'</p>':'')+
   (waitOppOn()?'<p><b>Waiting for the other team.</b> A wait can be set to end the moment the other team unlocks the prefecture you are in, with a time limit; if they have not by then, the wait ends anyway. Your next step then runs as usual (for example Unlock: your opponent’s prefecture). Both teams have this; the other team does not see what you are waiting for.</p>':'')+
   (S.pub&&S.pub.deck2?(deck3On()?'<p><b>Challenge deck.</b> 180 challenges: the 45 from the show plus 135 more (45 from rules 11, of which 30 were made up for this game and 15 adapted from kinds of challenge in earlier Jet Lag seasons; and 90 made up for this game in rules 23, 21 of them at named places). None averages more than 3 hours at a typical station. 16 Anywhere challenges.</p>'+
     '<p><b>Power-up deck.</b> 120 cards, 39 kinds: the 23 from the show plus 16 made up for this game. New Shinkansen cards: 15 and 90 minutes, and unlimited from a Chubu prefecture, a Kyushu prefecture or a prefecture ending in O. New Unlock cards: a Tohoku, Kyushu, Kansai, Chubu, or Chugoku or Shikoku prefecture, or one ending in A. 2x Reward: draw twice the cards and keep two, in a prefecture ending in O. Lucky Charm: your next attempt has one and a half times the chance per try (at most 95%). Curses: Butterfingers (half the chance per try on the other team’s next attempt), the Late Start (their next day starts an hour late) and the Lost Ticket (they lose their Shinkansen pass, or else a Shinkansen card).</p>':'<p><b>Challenge deck.</b> 90 challenges: the 45 from the show plus 45 more (30 made up for this game, 15 adapted from kinds of challenge in earlier Jet Lag seasons). None averages more than 3 hours at a typical station.</p>'):'')+
   (liveOn()?'<p><b>Attempts.</b> An attempt plays out try by try. <b>Practising</b>, you get better with every miss, and lose that if you leave. <b>Searching</b>, every miss makes it likelier that there is nothing here, until the next spot looks better. <b>Waiting</b>, trains pass at the times in the timetable, and other things build up in stages and can slip back. <b>Visiting</b> takes you to a real place at its real distance, which may be shut when you get there.</p>'+
-    '<p>It stops when there is something to decide: staying and moving on are close, another good way out has come up, the bot has started the same challenge, or it is getting long. You can carry on, move on, switch to another challenge, play an Unlock card or stop. “Run until it’s done” turns the questions off. A challenge counts the moment it is done; if you give up, you first go back to the station. The bot’s attempts work the same way.</p>':'')+
+    '<p>It stops when there is something to decide: staying and moving on are close, another good way out has come up'+(hideAtt()?'':', the bot has started the same challenge')+', or it is getting long. You can carry on, move on, switch to another challenge, play an Unlock card or stop. “Run until it’s done” turns the questions off. A challenge counts the moment it is done; if you give up, you first go back to the station. The bot’s attempts work the same way.'+(hideAtt()?' You do not see what it is attempting, and it does not see what you are: both teams only learn where the other is and what it completes.':'')+'</p>':'')+
   '<p><b>Rewards.</b> A challenge shows how many power-up cards you draw; you keep one. Hand limit '+C.HAND_MAX+'.</p>'+
   '<p><b>Shinkansen.</b> Bullet trains (including Tsubasa and Komachi) need a Shinkansen card. A card covers one Shinkansen journey; changes between Shinkansen trains are fine.'+(stackOn()?' Minute cards played together before you board add up: two 30-minute cards make one 60-minute journey (a card played between Shinkansen trains starts a new journey).':'')+' Limited expresses, ferries and buses are free.</p>'+
   '<p><b>Days.</b> Play runs 08:00 to 20:00. A ride you are already on may finish by 22:00; the overrun comes off your next morning.</p>'+
@@ -2833,7 +2840,7 @@ function rulesHtml(){return '<div class="stack rules">'+
   '<p><b>Timetable.</b> '+(HAS_WE?'The named Shinkansen, limited expresses and rapids run to JR’s published times (a few seasonal or unlisted services are still modelled). Local trains are modelled: real journey times, estimated frequencies.':'Modelled, not real: Shinkansen and limited expresses are tuned to real journey times; local frequencies are estimated.')+'</p>'+
   (S.pub&&S.pub.clingy_leave?'<p><b>Clingy Lover.</b> It holds you in the prefecture only while the other team is there: once their ride leaves it (the departure from the last stop before the train crosses out, or a ferry as it sails), any ride of yours departing from then on may leave.</p>':'')+
   '<p><b>Curses.</b> Twelve from the show (not Bounty Hunter). Curse Reverse sends one back.'+(S.pub&&S.pub.rev_back?' The other team may reverse it again with a Curse Reverse of its own. The Golden Carriage also stops a team already waiting for that train.':'')+(SECRET()?' Pickpocket and Cat Burglar each steal a random card.':'')+'</p>'+
-  (SECRET()?'<p><b>Secret hands.</b> Neither team sees the other\'s cards, how many it holds, what it draws or keeps, or which cards it plays. A card shows only through its effect: a curse that hits you, a prefecture unlocked without a challenge, a Shinkansen ride. Everything else except your plan is public.</p>':
+  (SECRET()?'<p><b>Secret hands.</b> Neither team sees the other\'s cards, how many it holds, what it draws or keeps, or which cards it plays. A card shows only through its effect: a curse that hits you, a prefecture unlocked without a challenge, a Shinkansen ride. Everything else except your plan'+(hideAtt()?' and your attempts':'')+' is public.</p>':
   '<p><b>Visibility.</b> Everything except your plan is public.</p>')+(liveOn()?'<p class="small muted">Temples, beaches, lighthouses and other places: '+OSMTXT+'</p>':'')+'</div>'}
 function keyHtml(){return '<p>Your recovery code opens your sealed view of this race. Keep it private.</p>'+(S.keyB64?'<div class="row" style="margin-top:8px"><code class="mono small" id="keyTxt" style="word-break:break-all">'+esc(S.keyB64)+'</code><button class="btn sm" id="cpBtn">Copy</button></div>':'<p class="small muted">No key on this device.</p>')+
   '<div class="row" style="margin-top:10px"><input type="text" id="rkIn" placeholder="Paste recovery code" aria-label="Recovery code" autocomplete="off" class="grow"><button class="btn sm" id="rkBtn">Restore</button></div>'+(S.joinNote?'<div class="note" style="margin-top:8px">'+esc(S.joinNote)+'</div>':'')+

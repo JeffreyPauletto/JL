@@ -5,7 +5,8 @@ prefecture until it has unlocked it, by completing a challenge from the shared b
 Unlock card. Hokkaido must be unlocked to win. Play runs 08:00-20:00; a ride already under way may finish by
 22:00 and the overrun comes off the next morning. Shinkansen trains need a Shinkansen card.
 
-Time is absolute minutes from day 0 00:00 (JST). Everything is public except each team's future plan.
+Time is absolute minutes from day 0 00:00 (JST). Everything is public except each team's future plan, its cards (rules 2) and
+what it is attempting (rules 26).
 """
 import bisect
 import datetime
@@ -15,10 +16,11 @@ import hmac
 import json
 import math
 import os
+import re
 
 from router import Timetable, seg_ok, ride_ok, DAY, DAY0, is_we
 
-RULES_VERSION = 'jn-rules-25'      # what `ref.py new` starts; each race replays under its own committed version
+RULES_VERSION = 'jn-rules-26'      # what `ref.py new` starts; each race replays under its own committed version
 PLAYERS = ('claude', 'jeff')
 NAMES = {'claude': 'Claude bot', 'jeff': 'Jeff'}
 LEVELS = ('easy', 'medium', 'hard', 'hard_sk60')   # hard_sk60 (rules 22, 16 Dec 2026): Hard with a Shinkansen 60 card at the start
@@ -667,6 +669,8 @@ class Game:
                 s['wait_opp'] = True         # rules 10 (18 Nov 2026): a wait may end early when the opponent unlocks a prefecture
             if D.patch:
                 s['chal_patch'] = D.patch
+            if ver >= 26:
+                s['hide_att'] = True         # rules 26 (29 Dec 2026, Jeff's request): neither team is told what the other is attempting
             if ver >= 25 and D.live_def:
                 s['live'] = D.live_def       # rules 25 (29 Dec 2026, Jeff's request): attempts unfold and stop for a choice
             if ver >= 24:
@@ -762,6 +766,50 @@ class Game:
         """Secret hands (rules jn-rules-2): neither team sees the other's cards, their number, draws or keeps."""
         return bool(self.s.get('hide_hands'))
 
+    def att_hidden(self):
+        """Hidden attempts (rules 26, 29 Dec 2026, Jeff's request): while a race runs, neither team is told what the other one is
+        attempting, gives up or fails at, nor anything that gives it away. Where a team is and what it completes stay public."""
+        return bool(self.s.get('hide_att')) and self.s['phase'] != 'finished'
+
+    def news(self, pl=None, full=False):
+        """The announcements as team pl (None: everybody) sees them. With hidden attempts the other team's starts and failures are
+        left out, and so is the name of the private challenge it draws when it is stuck; the numbers then run on without gaps."""
+        out = [e for e in self.s['public'] if not (self.hidden() and e.get('kind') == 'pick')]
+        if full or not self.att_hidden():
+            return out
+        r = []
+        for e in out:
+            if e.get('pl') != pl or pl is None:
+                if e['kind'] in ('chal_start', 'chal_fail'):
+                    continue
+                if e['kind'] == 'stuck' and 'cid' in e:
+                    e = {k: v for k, v in e.items() if k != 'cid'}
+                    e['text'] = re.sub(r' draws ".*" \(\d+ cards?\) as a private challenge', ' draws a private challenge', e['text'])
+            r.append(dict(e, n=len(r)))
+        return r
+
+    def effects_seen(self, pl=None):
+        """The curses in force as team pl (None: everybody) knows them. Butterfingers ends when its victim's next attempt begins,
+        which with hidden attempts only the victim knows: for everybody else it stays on the list until that team completes a
+        challenge (see complete)."""
+        if not self.s.get('hide_att'):
+            return self.s['effects']
+        open_ = self.att_hidden()
+        return [{k: v for k, v in e.items() if k != 'used'} for e in self.s['effects']
+                if not (e.get('used') and (e['on'] == pl or not open_))]
+
+    def team_seen(self, pl):
+        """Team pl as everybody may see it while attempts are hidden: a team that is not on a train is simply at its station."""
+        d = self.team_public(pl)
+        if d['where']['mode'] not in ('ride', 'done'):
+            d['where'] = {'mode': 'night' if self.night_now(self.s['now']) else 'idle', 'at': d['at']}
+        for k in ('once', 'tried', 'debt', 'need', 'awaiting'):
+            d.pop(k, None)
+        d['stats'] = {k: v for k, v in d['stats'].items() if k != 'chal_n'}
+        drawn = {e.get('cid') for e in self.s['public'] if e['kind'] == 'stuck' and e.get('pl') == pl}
+        d['apprentice'] = [c for c in d['apprentice'] if c not in drawn]
+        return d
+
     def announce(self, t, kind, text, **kw):
         e = {'n': len(self.s['public']), 't': t, 'kind': kind, 'text': text}
         e.update(kw)
@@ -784,7 +832,7 @@ class Game:
         return set(self.P(pl)['unlocked'])
 
     def effects(self, kind, on=None):
-        return [e for e in self.s['effects'] if e['kind'] == kind and (on is None or e['on'] == on)]
+        return [e for e in self.s['effects'] if e['kind'] == kind and (on is None or e['on'] == on) and not e.get('used')]
 
     def sk_ban(self, pl):
         return frozenset(e['pref'] for e in self.effects('german', pl))
@@ -920,6 +968,17 @@ class Game:
             s['deck2_in'] = True
         if self.s.get('rev_back'):
             self.golden_again()
+        if self.s.get('hide_att'):
+            # hidden attempts switched on mid-race: a stop because the other team was at the same challenge no longer says so
+            for pl in PLAYERS:
+                P = self.P(pl)
+                a = P['act'] or {}
+                for w in ((a.get('live') or {}).get('why'), (a.get('next') or {}).get('why'), (P['opts'] or {}).get('why')):
+                    if w and w[0] == 'rival':
+                        w[:] = ['other', None]
+                pk = (a.get('live') or {}).get('pk')
+                if pk and pk[1] == 'rival':
+                    pk[1:] = ['other', None]
         if self.s.get('stuck_draw'):
             for pl in list(self.s['awaiting']):
                 if self.P(pl)['need'] == 'plan':
@@ -1600,7 +1659,7 @@ class Game:
         self.announce(t, 'chal_start', '%s starts "%s" at %s (%s).' % (
             self.tag(pl), c['name'], D.sname(P['at']), o[4] if o[4] not in ('here', 'nearby') else D.pname(D.pref(P['at']))),
             pl=pl, cid=cid)
-        if self.s.get('live') and cid in self.s['board']:
+        if self.s.get('live') and cid in self.s['board'] and not self.s.get('hide_att'):
             oa = self.lv_going(other(pl))
             if oa and oa['c'] == cid and cid not in self.P(other(pl))['apprentice']:
                 self.lv_poke(other(pl), t, 'rival', cid)      # both teams are at it now: the other one may think again
@@ -1622,7 +1681,11 @@ class Game:
             P['lucky'] = None
             bits.append('Lucky Charm')
         if self.effects('butter', pl):
-            self.s['effects'] = [e for e in self.s['effects'] if not (e['kind'] == 'butter' and e['on'] == pl)]
+            if self.s.get('hide_att'):
+                for e in self.effects('butter', pl):      # the other team is not told that it is used up (effects_seen)
+                    e['used'] = True
+            else:
+                self.s['effects'] = [e for e in self.s['effects'] if not (e['kind'] == 'butter' and e['on'] == pl)]
             bits.append('Curse of Butterfingers')
         self.note(pl, t, '%s: each try at "%s" has %s the usual chance.' % (
             ' and '.join(bits), name, {1.5: 'one and a half times', 0.5: 'half', 0.75: 'three quarters of'}.get(mult, '%g x' % mult)), 'card')
@@ -2424,6 +2487,8 @@ class Game:
                 s['cdone'].append(cid)
             self.clear_forbid(cid)
         P['done'][str(pref)] = cid
+        if s.get('hide_att'):                # everybody sees that this team has been at it: a Butterfingers it used up is over
+            s['effects'] = [e for e in s['effects'] if not (e.get('used') and e['on'] == pl)]
         O = self.P(other(pl))
         oa = O['act']
         if on_board and O['mode'] == 'chal' and oa and oa['c'] == cid and cid not in O['apprentice'] and oa.get('live'):
@@ -3282,7 +3347,6 @@ class Game:
             d = self._public()
             d.pop('pdeck_left', None)
             d['hide_hands'] = True
-            d['news'] = [e for e in s['public'] if e.get('kind') != 'pick']
             return d
         return self._public()
 
@@ -3290,8 +3354,9 @@ class Game:
         s = self.s
         d = {'race': s['race'], 'rules': s['rules'], 'level': s['level'], 'phase': s['phase'], 'now': s['now'],
              'day': s['day'], 'board': list(s['board']), 'deck_left': len(s['cdeck']), 'pdeck_left': len(s['pdeck']),
-             'effects': s['effects'], 'mirror': s['mirror'], 'apprentice_on': s['apprentice_on'],
-             'teams': {pl: self.team_public(pl) for pl in PLAYERS}, 'news': s['public'], 'result': s['result']}
+             'effects': self.effects_seen(), 'mirror': s['mirror'], 'apprentice_on': s['apprentice_on'],
+             'teams': {pl: self.team_seen(pl) if self.att_hidden() else self.team_public(pl) for pl in PLAYERS},
+             'news': self.news(), 'result': s['result']}
         if s.get('ride_unlock'):
             d['ride_unlock'] = True          # Unlock cards may be played on a train (only present when on, as earlier docs lack it)
         if s.get('sk_stack'):
@@ -3306,6 +3371,8 @@ class Game:
             d['clingy_leave'] = True         # Clingy Lover ends once the other team's ride leaves (likewise only when on)
         if s.get('weave'):
             d['weave'] = True                # the ride-level prefecture rule (likewise only when on)
+        if s.get('hide_att'):
+            d['hide_att'] = True             # neither team is told what the other is attempting (likewise only when on)
         if s.get('live'):
             d['live'] = True                 # attempts unfold and stop for a choice (likewise only when on)
         if s.get('rev_back'):
@@ -3337,4 +3404,7 @@ class Game:
                 v['teams'][pl]['lucky'] = P['lucky']
             for k in ('need', 'awaiting'):
                 v['teams'][other(pl)].pop(k, None)
+        if self.att_hidden():                # its own attempts it does see
+            v['teams'][pl].update(self._team_public(pl))
+            v['effects'], v['news'] = self.effects_seen(pl), self.news(pl)
         return v

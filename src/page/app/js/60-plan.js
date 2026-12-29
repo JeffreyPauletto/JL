@@ -420,7 +420,7 @@ function waitHtml(){const E=S.proj.end;const [lo,hi]=bounds(E.t);const rolled=wa
     '<p class="small muted" style="margin-top:10px">A plan that ends with nothing to do hands the turn back to you.</p>'}
 // rule wait_opp: wait until the bot unlocks the prefecture your plan ends in (useful before “Unlock: your opponent’s prefecture”)
 function waitOppHtml(E,hi){if(!waitOppOn())return '';const q=spref(E.at);const bot=BOT();if(!bot||E.U.has(q)||bot.unlocked.includes(q))return '';
-  const w=bot.where||{};const busy=w.mode==='chal'&&spref(w.at)===q&&CH[w.c]?'The bot is attempting <b>'+esc(CH[w.c].name)+'</b> at '+esc(sn(w.at))+' (since '+esc(hm(w.start))+'). ':'';
+  const w=bot.where||{};const busy=w.mode!=='ride'&&spref(bot.at)===q?'The bot is here too, at '+esc(sn(bot.at))+'. ':'';
   const dflt=E.t<hi?hi:(dayOf(E.t)+1)*DAY+C.T_END;
   return '<div class="note calm" style="margin-top:12px"><h3>Wait for the bot to unlock '+esc(pn(q))+'</h3><p class="small" style="margin:4px 0 8px">'+busy+
     'Ends the moment the bot unlocks '+esc(pn(q))+', or at your time limit. Then your next step runs, for example Unlock: your opponents’ prefecture.</p>'+

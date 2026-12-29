@@ -58,6 +58,7 @@ async def main():
             async with g.expect_navigation(timeout=60000):
                 await g.tap('#apUpdate')
             await idle(g); t0 = time.time(); await g.wait_for_function("S.pub&&(S.V||S.pub.phase!=='running')", timeout=120000); print('race open after %.1f s' % (time.time() - t0)); await g.wait_for_timeout(300); print('after', await g.evaluate("APP.version"), await g.evaluate("[S.pub.rules,!!S.pub.live,liveOn(),fmtT(S.pub.now),S.pub.phase,S.V&&S.V.need]"))
+            print('hidden', await g.evaluate("[hideAtt(),NEWS().filter(e=>e.pl==='claude'&&/chal_(start|fail)/.test(e.kind)).length,(BOT().where||{}).mode,NEWS().slice(-1)[0].text]"))
             await g.screenshot(path='/tmp/ui/upd1.png')
             k = await play(g, 400); await g.wait_for_timeout(1500); await idle(g)
             print('turns after', k, await g.evaluate("[S.pub.phase,S.pub.result]"), str(await g.evaluate("wcall('verify',{race:APP.race})"))[-160:])

@@ -8,7 +8,7 @@ line = lambda n: json.loads(re.search(r'^const %s=(.*?);?$' % n, race, re.M).gro
 ja = set(''.join(s[1] for s in line('ST'))) | set(''.join(v[1] for v in line('PF').values())) | set('駅号次は発着時分日月火水木金土祝')
 latin = 'U+0020-007E,U+00A0-017F,U+0304,U+2010-2015,U+2018-201F,U+2022,U+2026,U+2030,U+2032,U+2033,U+2190-2193,U+2212,U+00D7,U+2248,U+2260,U+2713,U+2715'
 def sub(src, dst, extra=''):
-    args = ['pyftsubset', src, '--unicodes=' + latin, '--layout-features=*', '--flavor=woff2', '--output-file=' + os.path.join(OUT, dst)]
+    args = [sys.executable, '-m', 'fontTools.subset', src, '--unicodes=' + latin, '--layout-features=*', '--flavor=woff2', '--output-file=' + os.path.join(OUT, dst)]
     if extra: args.append('--text=' + extra)
     subprocess.run(args, check=True); print(dst, os.path.getsize(os.path.join(OUT, dst)))
 def macrons(src, dst):
@@ -35,7 +35,7 @@ os.makedirs(OUT, exist_ok=True)
 J = ''.join(sorted(ja))
 sub(macrons(os.path.join(SRC, 'ZenKakuGothicNew-Black.ttf'), '/tmp/zen-900.ttf'), 'zen-900.woff2', J)
 sub(macrons(os.path.join(SRC, 'ZenKakuGothicNew-Bold.ttf'), '/tmp/zen-700.ttf'), 'zen-700.woff2', J)
-subprocess.run(['fonttools', 'varLib.instancer', os.path.join(SRC, 'InstrumentSans.ttf'), 'wdth=100', '-o', '/tmp/instr-wght.ttf'], check=True, capture_output=True)
+subprocess.run([sys.executable, '-m', 'fontTools', 'varLib.instancer', os.path.join(SRC, 'InstrumentSans.ttf'), 'wdth=100', '-o', '/tmp/instr-wght.ttf'], check=True, capture_output=True)
 sub('/tmp/instr-wght.ttf', 'instrument-var.woff2')
 for w in (400, 500, 600): sub(os.path.join(SRC, 'PlexMono-%d.ttf' % w), 'plexmono-%d.woff2' % w)
 for f in os.listdir(SRC):

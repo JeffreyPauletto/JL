@@ -110,4 +110,4 @@ def result_doc(g, meta, status=None):
             'result': s['result'], 'teams': teams, 'created': meta.get('created'), 'commit': meta.get('commit'),
             'start': 480, 'end': s['now'], 'v': 3, 'golden': golden_trains(g),
             # every public announcement (what the public doc showed, so picks stay out when hands were secret): the replay's news
-            'news': g.public()['news']}
+            'news': g.news(full=True)}

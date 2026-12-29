@@ -8,7 +8,7 @@ function renderHeader(){const p=S.pub,V=S.V,me=ME(),bot=BOT(),st=$('stats');
   const spot=(x,own)=>{const w=x.where||{},q=spref(x.at),un=x.unlocked.includes(q),lk=sn(x.at)===pn(q)&&own?(un?'unlocked':'locked'):sn(x.at)===pn(q)?'':pn(q);
     if(x.finished!=null)return ['Finished','day '+(dayOf(x.finished)+1)+' at '+hm(x.finished)];
     if(w.mode==='ride')return ['→ '+sn(w.to),'arrives '+hm(w.arr),'',true];
-    if(w.mode==='chal')return [sn(x.at),'on “'+CH[w.c].name+'”'];
+    if(own&&w.mode==='chal')return [sn(x.at),'on “'+CH[w.c].name+'”'];
     if(w.mode==='done')return [sn(x.at),'finished'];
     return [sn(x.at),lk,own?(un?'unlock':'lock'):'']};
   const row=(cls,l,x,own,extra)=>{const [a,b,k,fix]=spot(x,own);return '<div class="bteam '+cls+'"><span class="who" aria-hidden="true">'+esc(l)+'</span><span class="at'+(fix?' ride':'')+'" title="'+esc(a+(b?', '+b:'')+(k&&b.indexOf('locked')<0?(k==='lock'?', locked':', unlocked'):''))+'"><b>'+esc(a)+'</b><span'+(fix?' class="fix"':'')+'>'+(k?'<span class="lk '+k+'" role="img" aria-label="'+(k==='lock'?'Locked':'Unlocked')+'">'+uico(k)+'</span>':'')+(fix?esc(b).replace('arrives ','<span class="w">arrives </span>'):esc(b))+'</span></span><span class="n" title="Prefectures unlocked">'+(extra||'')+'<b>'+x.unlocked.length+'</b>/47</span></div>'};
@@ -51,10 +51,11 @@ function renderDecideInner(){const el=$('decide');const p=S.pub,V=S.V;const put=
 function renderPlanSummary(){const V=S.V;if(!V||!V.plan||!V.plan.length)return '';return '<details style="margin-top:10px"><summary>Your remaining plan ('+V.plan.length+' steps)</summary><ol class="small">'+V.plan.map(st=>'<li>'+esc(stepText(st))+'</li>').join('')+'</ol></details>'}
 
 // what happened since your last move: your own log and the bot's public news. The point you left off is noted when you send.
-function markSeen(){const V=S.V;if(!V)return;const nw=(S.pub&&S.pub.news)||[];lsSet('jljn-seen-'+S.race,JSON.stringify({t:V.t,m:(V.log||[]).filter(e=>e.t===V.t).map(e=>e.msg),n:nw.length?nw[nw.length-1].n:-1}))}
-function digest(){const V=S.V,lg=V.log||[],nw=((S.pub&&S.pub.news)||[]).filter(e=>e.pl==='claude');let a=null;try{a=JSON.parse(lsGet('jljn-seen-'+S.race)||'null')}catch(e){}
+function markSeen(){const V=S.V;if(!V)return;lsSet('jljn-seen-'+S.race,JSON.stringify({t:V.t,m:(V.log||[]).filter(e=>e.t===V.t).map(e=>e.msg),b:botNews().filter(e=>e.t>=V.t).map(e=>e.t+'|'+e.text)}))}
+const botNews=()=>NEWS().filter(e=>e.pl==='claude');
+function digest(){const V=S.V,lg=V.log||[],nw=botNews();let a=null;try{a=JSON.parse(lsGet('jljn-seen-'+S.race)||'null')}catch(e){}
   if(a&&!(a.t<=V.t))a=null;const mine=a?lg.filter(e=>e.t>a.t||(e.t===a.t&&!a.m.includes(e.msg))):lg.slice(-4);const t0=mine.length?mine[0].t:V.t-120;
-  const bot=nw.filter(e=>(a?e.n>a.n:e.t>=t0)&&!(e.kind==='curse'&&mine.some(m=>m.k==='curse'&&m.t===e.t)));
+  const bot=nw.filter(e=>(a?e.t>=a.t&&!(a.b||[]).includes(e.t+'|'+e.text):e.t>=t0)&&!(e.kind==='curse'&&mine.some(m=>m.k==='curse'&&m.t===e.t)));
   return mine.map((e,i)=>({t:e.t,o:i,txt:e.msg,k:e.k})).concat(bot.map(e=>({t:e.t,o:1e5+e.n,txt:e.text.replace(/^Claude bot /,'Bot ').replace(/ \(([^)]*)\)\.$/,', $1.'),k:'bot'}))).sort((x,y)=>y.t-x.t||y.o-x.o)}
 const quoteTxt=s=>s.replace(/"([^"]*)"/g,'“$1”');
 function digestHtml(lead){const D=digest().filter(e=>!(lead&&(e.k==='ok'||e.k==='fail')&&e.t===S.lvDone.end));if(!D.length)return '';const n=isWide()?6:4;

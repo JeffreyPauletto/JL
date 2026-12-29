@@ -6,14 +6,15 @@
 
 states1/2.json.gz: every decision of two races played bot against bot (Hard + Shinkansen 60, 61 states; Hard, 76):
 ST['2'][43] plan in an unlocked prefecture, 42 card draw, 39 and 47 morning vote, 21 curse to answer, 0 setup, -1 finished.
-states3: rules 25 (attempts that unfold), five races, every live stop and a quarter of the rest. live.py: those attempts played back.
+states3: rules 25 (attempts that unfold), five races, every live stop and a quarter of the rest. states4: rules 26 (hidden attempts), four races;
+'bot' is what the bot was attempting (hidden.py). live.py: those attempts played back.
 sweep.py: all states x all tools x five screens, looking for script errors and anything sticking out sideways.
 play.py N: N decisions tapped through the phone UI with the real referee, then finish, replay, records, verify.
 ux.py: drafts, Back button, map handle, map taps, route planner, offline. Screenshots go to $LAB_OUT (default /tmp/ui)."""
 import asyncio, gzip, json, os, sys, time
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.environ.get('LAB_OUT','/tmp/ui'); os.makedirs(OUT,exist_ok=True)
-ST={n:json.load(gzip.open(os.path.join(HERE,'states%s.json.gz'%n))) for n in ('1','2','3')}
+ST={n:json.load(gzip.open(os.path.join(HERE,'states%s.json.gz'%n))) for n in ('1','2','3','4')}
 def info(s):
     V=s['V'] or {}; P=s['pub']; me=(P.get('teams') or {}).get('jeff') or {}
     return s['k'],V.get('t'),len(((V.get('mine') or {}).get('hand')) or (V.get('teams',{}).get('jeff',{}).get('hand')) or [])

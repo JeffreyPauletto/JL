@@ -190,7 +190,7 @@ async function appInit(){
   renderAll()}
 async function boot(){initMap();renderAll();
   const db=LDB;S.db=db;
-  db.doc('race/public').onSnapshot(s=>{S.pub=s.exists?s.data():null;onPub()});
+  db.doc('race/public').onSnapshot(s=>{S.pub=s.exists?scrubPub(s.data()):null;onPub()});
   db.doc('race/jeff').onSnapshot(s=>{loadJeff(s.exists?s.data():null)});
   db.doc('race/orders').onSnapshot(async s=>{S.ordersDoc=s.exists?s.data():null;await readSent();renderAll()});
   db.collection('photos').onSnapshot(q=>{const m={};(q&&q.docs?q.docs:[]).forEach(d=>{const x=d.data();if(x&&x.st)Object.assign(m,x.st)});S.photos=m;renderDecideInner();renderSide()});

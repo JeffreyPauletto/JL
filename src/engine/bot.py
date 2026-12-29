@@ -637,17 +637,20 @@ def unlock_steps(cx):
 
 def opp_wait_steps(cx, best_c, unl):
     """flag wait_opp: holding 'Unlock: your opponent's prefecture' while the opponent is publicly attempting a challenge
-    in this prefecture, wait for them to unlock it (bounded) and then play the card, when that is cheaper than unlocking."""
+    in this prefecture, wait for them to unlock it (bounded) and then play the card, when that is cheaper than unlocking.
+    With hidden attempts (rules 26) the bot goes by where the opponent is: at a station here, it has to unlock the prefecture
+    before it can leave, so it is counted as busy with that, but for no more than two hours after it arrived."""
     D, g = cx.D, cx.g
     if not g.s.get('wait_opp') or unl:
         return None
     card = next((c for c in cx.hand if D.ctype(c)['kind'] == 'unlock' and D.ctype(c)['cond'] == 'opp'), None)
     w = cx.op.get('where') or {}
-    if card is None or w.get('mode') != 'chal' or D.pref(w.get('at', -1)) != cx.here or cx.here in cx.OU:
+    hid = g.s.get('hide_att')
+    if card is None or w.get('mode') not in (('idle', 'night') if hid else ('chal',)) or D.pref(w.get('at', -1)) != cx.here or cx.here in cx.OU:
         return None
     c = D.chals.get(w.get('c'))
     est = int(w.get('start', cx.t)) + int(c['attempt'] if c else 60)
-    until = min(cx.hi, max(est, cx.t) + 30)
+    until = min(cx.hi, int(cx.op['trail'][-1][0]) + 120 if hid else max(est, cx.t) + 30)
     wait_cost = until - cx.t
     if wait_cost <= 0 or wait_cost > 180:
         return None

@@ -522,11 +522,15 @@ def cmd_export(a):
     pub.update(hdr)
     pub['awaiting'] = [pl for pl in g.s['awaiting'] if g.P(pl)['orders'] is None]
     jv = g.view('jeff')
-    for k in ('board', 'effects', 'teams', 'news', 'mirror', 'apprentice_on'):
+    own = g.att_hidden()         # rules 26: what the public doc leaves out of his own team, news and curses comes with his view
+    me = jv['teams']['jeff']
+    for k in ('board', 'teams', 'mirror', 'apprentice_on') + (() if own else ('effects', 'news')):
         jv.pop(k, None)          # these are in the public doc already
     jv['oseq'] = g.P('jeff')['oseq']
     PJ = g.P('jeff')
     jv['mine'] = {'hand': list(PJ['hand']), 'pass': PJ['pass'], 'triple': PJ['triple']}   # Jeff's own cards (private)
+    if own:
+        jv['mine'].update({k: me[k] for k in ('where', 'stats', 'once', 'tried', 'debt', 'apprentice', 'need', 'awaiting')})
     jv['errors'] = r.meta.get('jeff_errors') or []
     jv['warnings'] = r.meta.get('jeff_warns') or []
     jdoc = {'v': v, 'race': a.race, 'ct': aes_enc(bytes.fromhex(r.secret['K']), jv, '%s|%s|jeffdoc' % (TAG, a.race))}

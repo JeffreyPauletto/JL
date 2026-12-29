@@ -8,19 +8,17 @@ const cap0=s=>s.charAt(0).toLowerCase()+s.slice(1);
 const FRAC=[[.4,'2 in 5'],[.5,'1 in 2'],[.6,'3 in 5'],[.667,'2 in 3'],[.75,'3 in 4'],[.8,'4 in 5'],[.9,'9 in 10']];
 function lvOdds(p){if(p>=.96)return 'almost certain';if(p<.36)return '1 in '+Math.max(3,Math.round(1/Math.max(p,.002)));return FRAC.reduce((a,b)=>Math.abs(b[0]-p)<Math.abs(a[0]-p)?b:a)[1]}
 function lvBelief(par,sg,x,q){const g=[.35,.10],b=[.10,.35],k=sg>0?g:sg<0?b:[1-g[0]-b[0],1-g[1]-b[1]];const y=par.h*k[0]*Math.pow(1-q,x),n=(1-par.h)*k[1];return y/(y+n)}
-// ---- where the bot is at time T, from its public rides and news
+// ---- where the bot is at time T, from its public rides
 function botTrack(){const b=S.pub.teams.claude;if(!b)return null;const tr=b.trail.slice(),w=b.where||{};if(w.mode==='ride'&&w.r!=null)tr.push([0,w.to,[w.r,w.k,w.d,w.b,w.a]]);return rpTrack({trail:tr})}
-function botAt(tk,T){const b=S.pub.teams.claude,P=rpPos(tk,T),nw=S.pub.news.filter(e=>e.pl==='claude');let w={mode:'idle',at:P.st};
+function botAt(tk,T){const b=S.pub.teams.claude,P=rpPos(tk,T),nw=botNews();let w={mode:'idle',at:P.st};
   if(P.ride){const [r,k,d,x,a]=P.ride.x;w={mode:'ride',from:P.ride.from,to:P.ride.to,dep:P.ride.dep,arr:P.ride.arr,name:P.ride.name,r,k,d,b:x,a}}
-  else{let c=null;for(const e of nw){if(e.t>T)break;if(e.kind==='chal_start')c=e.cid;else if(e.kind==='chal_ok'||e.kind==='chal_fail')c=null}if(c)w={mode:'chal',at:P.st,c}}
   const later=nw.filter(e=>e.t>T&&(e.kind==='chal_ok'||e.kind==='card'&&/unlocked/.test(e.text))).length;
   return Object.assign({},b,{at:P.st,where:w,trail:b.trail.filter(e=>!e[0]||e[0]<=T),unlocked:b.unlocked.slice(0,Math.max(0,b.unlocked.length-later)),finished:b.finished!=null&&b.finished<=T?b.finished:null})}
 function lpBot(){const L=S.lp;if(!L.tk)return S.pub.teams.claude;if(!L.bc||L.bt!==L.t){L.bt=L.t;L.bc=botAt(L.tk,L.t)}return L.bc}
 function lpMe(m){const A=S.lp.A,p=spref(A.at),T=S.lp.t;return Object.assign(m,{at:A.at,where:{mode:'chal',c:A.c,at:A.at},trail:(m.trail||[]).filter(e=>!e[0]||e[0]<=A.t0),finished:null,
   unlocked:A.ok&&T<A.end?m.unlocked.filter(x=>x!==p):m.unlocked})}
-function botTxt(b,A){const w=b.where||{},me=ME();if(b.finished!=null)return 'Reached Wakkanai at '+hm(b.finished);
+function botTxt(b){const w=b.where||{},me=ME();if(b.finished!=null)return 'Reached Wakkanai at '+hm(b.finished);
   if(w.mode==='ride')return 'On the '+(w.name||'train')+' to '+sn(w.to)+', there at '+hm(w.arr);
-  if(w.mode==='chal')return (w.at===me.at?'Here':'At '+sn(w.at))+(A&&w.c===A.c?', on the same challenge':', on “'+CH[w.c].name+'”');
   return b.at===me.at?'Here, at your station':w.mode==='night'?'Asleep at '+sn(b.at):'At '+sn(b.at)}
 // ---- what has happened since this device last showed the attempt
 // the choice has been sent and the referee is at it (S.lvSent: which stop it was for)
@@ -47,7 +45,7 @@ function lpTick(){const L=S.lp;if(!L)return;const e=L.skip?L.ms:performance.now(
   S.lp=null;S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d)}
 function lpPaint(more){const L=S.lp,b=document.querySelector('#stats .bclock b'),el=$('lvEl');if(b)b.textContent=hm(L.t);if(el)el.textContent=lvEl(L.A,L.t);
   if(!$('lvRun')){renderDecideInner()}else if(more||L.A.k==='step'||L.A.k==='streak'){$('lvRun').innerHTML=lvRun(L.A,L.t);const s=$('lvSay'),x=lvSay(L.A,L.t);if(s.textContent!==x)s.textContent=x;$('lvOdds').innerHTML=lvOddsHtml(L.A,L.t)}
-  const now=botTxt(BOT(),L.A);if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}
+  const now=botTxt(BOT());if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}
   // the map only has to be drawn again when the bot has moved
   if(!L.tk)return;const ms=performance.now(),P=rpPos(L.tk,L.t),w=P.x.toFixed(1)+P.y.toFixed(1)+(L.A.ok&&L.t>=L.A.end);if(w!==L.mw&&(!L.map||ms-L.map>120)){L.map=ms;L.mw=w;drawDynamic()}}
 
@@ -107,7 +105,7 @@ function lvHtml(A,T,mode){const o=S.V.opts||{},done=mode==='done',ok=done&&A.ok,
   const say='<p class="lv-say" id="lvSay" aria-live="'+(mode==='run'?'off':'polite')+'">'+esc(mode==='ask'||mode==='sent'?lvWhy(A,o):done&&!A.ok&&!A.lost&&!A.gone?'No time left for another go today. You head back.':lvSay(A,T))+'</p>';
   if(done)return h+say+'</div>';
   h+=(mode==='run'?'<div class="lv-row">'+say+'<button class="btn" id="lvSkip">Skip ahead</button></div>':say)+
-    '<dl class="lv-kv">'+(mode==='run'?'<div id="lvOdds">'+lvOddsHtml(A,T)+'</div>':'')+'<div><dt>Bot</dt><dd id="lvBot">'+esc(botTxt(b,A))+'</dd></div>'+(mode==='run'?'':lvLeaving(A,T+(o.bk||0)))+'</dl>';
+    '<dl class="lv-kv">'+(mode==='run'?'<div id="lvOdds">'+lvOddsHtml(A,T)+'</div>':'')+'<div><dt>Bot</dt><dd id="lvBot">'+esc(botTxt(b))+'</dd></div>'+(mode==='run'?'':lvLeaving(A,T+(o.bk||0)))+'</dl>';
   if(mode==='run')return h+'</div>';
   if(mode==='sent'){const b=S.lvSentB||{},p=b.plan&&b.plan[0];return h+'<p class="muted lv-go">'+esc(b.live==='stop'?p&&p.op==='chal'?'On to “'+CH[p.c].name+'”…':p&&p.op==='play'?'You play the card…':'You stop…':b.live==='move'?'On your way…':'You carry on…')+'</p></div>'}
   const ch=lvChoices(A,o);return h+'<div class="lv-ways">'+ch.map((c,i)=>'<button class="lv-way'+(c.cls?' '+c.cls:'')+(S.lvArm===c.id?' arm':'')+'" data-lv="'+i+'"><b>'+esc(S.lvArm===c.id?c.sure:c.t)+'</b>'+(S.lvArm===c.id?(c.more1?'<span>'+esc(c.more1)+'</span>':'')+'<span>Tap again to confirm.</span>':c.s?'<span>'+esc(c.s)+'</span>':'')+'</button>').join('')+'</div></div>'}
@@ -116,8 +114,7 @@ function lvLeaving(A,t){const out=[];for(const [rid,i] of AT_ST[A.at]){const R=R
   if(!out.length)return '';const big=out.filter(x=>!x[3]);const L=(big.length>=2?big:out).sort((a,b)=>a[0]-b[0]).filter((x,i,a)=>a.findIndex(y=>y[2]===x[2])===i).slice(0,3);
   return '<div><dt>Leaving</dt><dd>'+L.map(x=>'<span class="nb">'+hm(x[0])+' to '+esc(sn(x[2]).replace(/ \(.*\)$/,''))+(x[4]==='sk'?' <i class="skd" title="Shinkansen"></i>':'')+'</span>').join(', ')+'</dd></div>'}
 // why it has stopped
-function lvWhy(A,o){const w=(o.why||[])[0],x=(o.why||[])[1],t=lvTale(A.c),b=BOT(),V=S.V,m=V.t-A.t0;
-  if(w==='rival')return 'The bot has started the same challenge'+(b.at===A.at?', right here':' at '+sn(b.at))+'. Whoever does it first takes the card.';
+function lvWhy(A,o){const w=(o.why||[])[0],x=(o.why||[])[1],t=lvTale(A.c),V=S.V,m=V.t-A.t0;
   if(w==='fresh'&&CH[x])return 'New on the board: “'+CH[x].name+'”. You could do it from here.';
   if(w==='check')return 'You wanted to be asked in time to be back by now.';
   if(w==='shut')return lvSay(A,V.t);if(w==='sign')return t.n||'It does not look promising.';if(w==='back')return t.d||'Back to where you started.';

@@ -539,6 +539,10 @@ def _ensure_engine(race):
             sets = ['--set', 'rev_back=true', '--set', 'golden_wait=true']
             note += (' From now on a reversed curse can be reversed again, and the Curse of the Golden Carriage also stops '
                      'a team already waiting for that train.')
+        if not st['game'].get('hide_att'):
+            # rules 26 (29 Dec 2026, Jeff's request): likewise
+            sets += ['--set', 'hide_att=true']
+            note += ' From now on neither team is told what the other is attempting, only where it is and what it completes.'
         try:
             return _ref('rules', '--race', race, '--note', note, *sets)
         except RefError as e:

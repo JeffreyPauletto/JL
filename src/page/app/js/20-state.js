@@ -8,7 +8,16 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 // S.lp: an attempt is being played back; then both teams are shown as they were at its clock (55-live.js)
-const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
+const ME=()=>{if(!(S.pub&&S.pub.teams))return null;const t=S.pub.teams.jeff,m=Object.assign({hand:[],pass:null,triple:null,apprentice:[],once:[],tried:{},debt:0},t,(S.V&&S.V.mine)||{});return S.lp?lpMe(m):m};
+// hidden attempts (rules 26, 29 Dec 2026, Jeff's request): while a race runs, neither team is told what the other is attempting. The
+// referee leaves it out of the public document, and your own attempts, news and curses come with your sealed view. scrubPub does the
+// same to a document of an older race (its attempts were public): the page never learns of the bot's
+const hideAtt=()=>!!(S.pub&&S.pub.hide_att);
+const NEWS=()=>(S.V&&S.V.news)||(S.pub&&S.pub.news)||[];
+const CURSES=()=>(S.V&&S.V.effects)||(S.pub&&S.pub.effects)||[];
+function scrubPub(p){if(!p||p.hide_att||p.phase!=='running'||!p.teams||!p.teams.claude)return p;const b=Object.assign({},p.teams.claude),w=b.where||{};
+  if(w.mode==='chal')b.where={mode:'idle',at:w.at};b.stats=Object.assign({},b.stats);delete b.stats.chal_n;for(const k of ['once','tried','debt','need','awaiting'])delete b[k];
+  return Object.assign({},p,{teams:Object.assign({},p.teams,{claude:b}),news:(p.news||[]).filter(e=>!(e.pl==='claude'&&(e.kind==='chal_start'||e.kind==='chal_fail')))})}
 const SECRET=()=>!!(S.pub&&S.pub.hide_hands);
 const BOT=()=>S.pub&&S.pub.teams?(S.lp?lpBot():S.pub.teams.claude):null;
 const myTurn=()=>!!(S.V&&S.V.need&&S.pub&&S.pub.phase==='running'&&S.pub.awaiting&&S.pub.awaiting.includes('jeff'));
@@ -29,7 +38,7 @@ async function rsaEnc(spkiB64,str){const k=await crypto.subtle.importKey('spki',
   return b2a(new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},k,te.encode(str))))}
 
 // ---------------------------------------------------------------- plan simulation (mirror of Game.validate)
-function effectsOn(pl,kind){return ((S.pub&&S.pub.effects)||[]).filter(e=>e.on===pl&&e.kind===kind)}
+function effectsOn(pl,kind){return CURSES().filter(e=>e.on===pl&&e.kind===kind)}
 function skBanFor(){return new Set(effectsOn('jeff','german').map(e=>e.pref))}
 function bannedFor(){return new Set(effectsOn('jeff','golden').map(e=>e.trip.join(',')))}
 // rule clingy_leave (mirror of Game.clingy_pref / leaves_at): the curse lets go for a ride departing once the bot's own

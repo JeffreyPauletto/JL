@@ -13,6 +13,10 @@ install it ("Add to Home screen" / "Install app"); after that it works offline, 
   over the repo root.
 - Since app 1.8 a challenge attempt plays out try by try and stops when there is something to decide (`src/data/live.json`:
   how each one behaves; `src/engine/game.py`, `lv_*`). Tests: `src/tests/`, `src/page/app/test/`.
+- Since app 1.9 neither team is told what the other is attempting while a race runs, only where it is and what it completes
+  (`att_hidden` in `src/engine/game.py`; test: `src/tests/t_hidden.py`). After the race the replay shows everything.
+- The app needs no Python packages. The tests and the font and photo tools do: `bash src/build/env.sh` puts them in `src/.venv`
+  (from `src/requirements.txt`); then run the tools with `src/.venv/bin/python`.
 - `places.json`: real temples, beaches, lighthouses and other places near stations, from OpenStreetMap
   (© OpenStreetMap contributors, Open Database License: see `places-license.txt`), some names from Wikidata (CC0).
 - Fonts: Zen Kaku Gothic New (long vowels added), Instrument Sans, IBM Plex Mono; pictograms from Noto Emoji plus some drawn for

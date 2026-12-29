@@ -1,0 +1,9 @@
+# Python packages for the tools around the game. The app itself needs none of them: it brings its own Python (Pyodide).
+# Set up with:  bash build/env.sh   (own virtual environment in .venv; nothing goes into the system's Python)
+cryptography==50.0.1      # the referee and verify.py outside the browser
+pillow==13.0.0            # station photos
+playwright==1.63.0        # page tests; same version as the Chromium that is already installed
+fonttools==4.67.0         # text fonts and icon font
+brotli==1.2.1             #   woff2
+picosvg==0.23.0           #   icon shapes
+skia-pathops==0.9.2       #   icon shapes

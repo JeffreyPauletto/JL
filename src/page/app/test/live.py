@@ -43,4 +43,5 @@ async def main(a):
                         print(i, r, L.errs[:3]); L.errs.clear()
         print(n, 'shown; script errors:', L.errs[:5])
 
-asyncio.run(main(sys.argv[1:]))
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1:]))
