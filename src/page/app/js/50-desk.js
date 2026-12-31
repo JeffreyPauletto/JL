@@ -56,8 +56,18 @@ const botNews=()=>NEWS().filter(e=>e.pl==='claude');
 function digest(){const V=S.V,lg=V.log||[],nw=botNews();let a=null;try{a=JSON.parse(lsGet('jljn-seen-'+S.race)||'null')}catch(e){}
   if(a&&!(a.t<=V.t))a=null;const mine=a?lg.filter(e=>e.t>a.t||(e.t===a.t&&!a.m.includes(e.msg))):lg.slice(-4);const t0=mine.length?mine[0].t:V.t-120;
   const bot=nw.filter(e=>(a?e.t>=a.t&&!(a.b||[]).includes(e.t+'|'+e.text):e.t>=t0)&&!(e.kind==='curse'&&mine.some(m=>m.k==='curse'&&m.t===e.t)));
-  return mine.map((e,i)=>({t:e.t,o:i,txt:e.msg,k:e.k})).concat(bot.map(e=>({t:e.t,o:1e5+e.n,txt:e.text.replace(/^Claude bot /,'Bot ').replace(/ \(([^)]*)\)\.$/,', $1.'),k:'bot'}))).sort((x,y)=>y.t-x.t||y.o-x.o)}
+  return mine.map((e,i)=>({t:e.t,o:i,txt:logTxt(e),k:e.k})).concat(bot.map(e=>({t:e.t,o:1e5+e.n,txt:e.text.replace(/^Claude bot /,'Bot ').replace(/ \(([^)]*)\)\.$/,', $1.'),k:'bot'}))).sort((x,y)=>y.t-x.t||y.o-x.o)}
 const quoteTxt=s=>s.replace(/"([^"]*)"/g,'“$1”');
+// tries and misses of your attempts in this race, kept as they are seen: the referee gives the full story of the latest one only
+function tallies(){const A=S.V&&S.V.last,k='jljn-tr-'+S.race;let M={};try{M=JSON.parse(lsGet(k)||'{}')||{}}catch(e){}
+  if(A&&CH[A.c]){const c=lvTally(A,A.end),id=A.end+'|'+CH[A.c].name;if(c&&c.n&&!M[id]){M[id]=lvTries(c);lsSet(k,JSON.stringify(M))}}return M}
+const logName=txt=>(txt.match(/"([^"]*)"/)||[])[1];
+// your own log line about a failure, with its misses: “(45 tries, 26 missed)”, also when the bot was first or the board changed
+function logTxt(e){if(e.k!=='fail')return e.msg;const v=tallies()[e.t+'|'+logName(e.msg)];if(!v)return e.msg;
+  return /\(\d+ (?:try|tries)\)/.test(e.msg)?e.msg.replace(/\(\d+ (?:try|tries)\)/,'('+v+')'):e.msg.replace(/your attempt stops\.$/,'your attempt stops ('+v+').')}
+// the news tells that you failed, gave up or completed a challenge, not after how many tries: that is in your own log
+function newsTries(e){if(e.pl!=='jeff'||e.kind!=='chal_fail'&&e.kind!=='chal_ok')return e.text;const q=logName(e.text),l=((S.V&&S.V.log)||[]).find(x=>x.t===e.t&&(x.k==='fail'||x.k==='ok')&&logName(x.msg)===q);if(!l)return e.text;
+  const m=logTxt(l).match(/(?:\(|after )(\d+ (?:try|tries|train|trains)[^).]*)/);return m?e.text.replace(/\.$/,'')+' ('+m[1]+').':e.text}
 function digestHtml(lead){const D=digest().filter(e=>!(lead&&(e.k==='ok'||e.k==='fail')&&e.t===S.lvDone.end));if(!D.length)return '';const n=isWide()?6:4;
   return '<div class="digest"><ul class="feed">'+D.slice(0,n).map(e=>'<li><span class="tm">'+esc(fmtS(e.t,S.V.t))+'</span><span class="'+(e.k==='fail'||e.k==='curse'||e.k==='break'?'err':e.k==='ok'?'ok':'')+'">'+(e.k==='bot'?'<i class="bdot"></i>':'')+esc(quoteTxt(e.txt))+'</span></li>').join('')+'</ul>'+
     (D.length>n?'<button class="lnk small" id="digMore">'+(D.length-n)+' more in News</button>':'')+'</div>'}

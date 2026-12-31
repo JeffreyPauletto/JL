@@ -27,7 +27,7 @@ if not os.path.exists(PYO) and os.path.exists(os.path.join(REPO, 'pyodide')):
 PYO_FILES = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json',
              'cryptography-42.0.5-cp312-cp312-pyodide_2024_0_wasm32.whl', 'cffi-1.16.0-cp312-cp312-pyodide_2024_0_wasm32.whl',
              'openssl-1.1.1n.zip', 'pycparser-2.22-py3-none-any.whl', 'six-1.16.0-py2.py3-none-any.whl']
-APP_VERSION = '1.12'
+APP_VERSION = '1.13'
 THEME = '#101A30'            # the departure board at the top of the page
 
 shutil.rmtree(OUT, ignore_errors=True)

@@ -41,7 +41,7 @@ function lpTick(){const L=S.lp;if(!L||!L.A)return;const e=L.skip?L.ms:performanc
   lpEnd()}
 function lpEnd(){const v=tvBack(ME0().at);S.lp=null;drawMove();S.lvPress=true;renderAll();S.lvPress=false;const d=$('decide');if(d&&!isWide()&&d.getBoundingClientRect().top<stickBottom()-4)toView(d);if(v)viewTo(v,320)}
 function lpPaint(more){const L=S.lp,b=document.querySelector('#stats .bclock b'),el=$('lvEl');if(b)b.textContent=hm(L.t);if(el)el.textContent=lvEl(L.A,L.t);
-  if(!$('lvRun')){renderDecideInner()}else if(more||L.A.k==='step'||L.A.k==='streak'){$('lvRun').innerHTML=lvRun(L.A,L.t);const s=$('lvSay'),x=lvSay(L.A,L.t);if(s.textContent!==x)s.textContent=x;$('lvOdds').innerHTML=lvOddsHtml(L.A,L.t)}
+  if(!$('lvRun')){renderDecideInner()}else if(more||L.A.k==='step'||L.A.k==='streak'){$('lvRun').innerHTML=lvRun(L.A,L.t);const s=$('lvSay'),x=lvSay(L.A,L.t);if(s.textContent!==x)s.textContent=x;$('lvOdds').innerHTML=lvOddsHtml(L.A,L.t);$('lvN').innerHTML=lvTriesHtml(L.A,L.t)}
   const now=botTxt(BOT());if(now!==L.bot){L.bot=now;const e=$('lvBot');if(e)e.textContent=now;renderHeader();renderSide()}
   // the map only has to be drawn again when the bot has moved
   if(!L.tk)return;const ms=performance.now(),P=rpPos(L.tk,L.t),w=P.x.toFixed(1)+P.y.toFixed(1)+(L.A.ok&&L.t>=L.A.end);if(w!==L.mw&&(!L.map||ms-L.map>120)){L.map=ms;L.mw=w;drawDynamic()}}
@@ -91,9 +91,16 @@ function lvOddsHtml(A,T){const ev=evTo(A,T),par=lvPar(A.c,A.site!=null?A.site:-1
   else if(A.k==='visit'){const i=ev.map(e=>e[1]).lastIndexOf('shut'),mv=ev.map(e=>e[1]).lastIndexOf('mv');if(i<0||mv>i){const nr=(A.near||[])[0];if(ev.some(e=>e[1]==='mv')||!nr&&A.lb==='here')return '';a='That it is open';b=lvOdds(Math.min(.95,par.h[nr&&nr[1]?1:0]*m))}else return ''}
   else return '';
   return '<dt>'+a+'</dt><dd>'+esc(b)+'</dd>'}
+// how many tries, and how many of them led nowhere (31 Dec 2026, Jeff's request): the count beside the marks or the climbing line.
+// In a row of several, a miss breaks the row or keeps it from starting; waiting has looks, but no misses
+function lvTally(A,T){const ev=evTo(A,T),k=A.k;if(k==='visit'||k==='once')return null;if(k==='trains'){const tr=ev.filter(e=>e[1]==='tr');return {n:tr.length,x:tr.filter(e=>!e[4]).length,w:'train'}}
+  let n=0,x=0,s=0;for(const e of ev){if(e[1]==='at'&&(k==='step'||k==='streak'))s=e[2];else if(e[1]==='x'){n++;x++}else if(e[1]==='o')n++;else if(e[1]==='s'){n++;if(e[2]<s)x++;s=e[2]}}
+  return {n,x:k==='step'?0:x,w:'try'}}
+const lvTries=(c,run)=>!c||!c.n?'':(run?c.n:c.n+' '+(c.w==='train'?(c.n===1?'train':'trains'):c.n===1?'try':'tries'))+(c.x?c.x===c.n?c.n===1?', missed':', all missed':', '+c.x+' missed':'');
+const lvTriesHtml=(A,T)=>{const c=lvTally(A,T),t=lvTries(c,true);return t?'<dt>'+(c.w==='train'?'Trains':A.k==='step'?'Looks':'Tries')+'</dt><dd>'+t+'</dd>':''};
 const lvEl=(A,T)=>{const m=Math.max(0,Math.round(T-A.t0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 function lvSub(A,T,mode){const pl=lvNamed(A)?A.lb:sn(A.at);
-  if(mode==='done'){const n=A.n,k=A.k;const tx=k==='visit'||k==='once'?'':', '+n+' '+(k==='trains'?(n===1?'train':'trains'):n===1?'try':'tries');return esc(pl)+'<br>'+(A.ok?'Done at ':'Over at ')+hm(A.end)+tx}
+  if(mode==='done'){const t=lvTries(lvTally(A,A.end)),tx=t?', '+t:'';return esc(pl)+'<br>'+(A.ok?'Done at ':'Over at ')+hm(A.end)+tx}
   return esc(pl)+'<br>Since '+hm(A.t0)}
 // mode: run (playing), ask (a choice to make), sent, done (over; the next decision follows)
 function lvHtml(A,T,mode){const o=S.V.opts||{},done=mode==='done',ok=done&&A.ok,b=BOT();
@@ -102,7 +109,7 @@ function lvHtml(A,T,mode){const o=S.V.opts||{},done=mode==='done',ok=done&&A.ok,
   const say='<p class="lv-say" id="lvSay" aria-live="'+(mode==='run'?'off':'polite')+'">'+esc(mode==='ask'||mode==='sent'?lvWhy(A,o):done&&!A.ok&&!A.lost&&!A.gone?'No time left for another go today. You head back.':lvSay(A,T))+'</p>';
   if(done)return h+say+'</div>';
   h+=(mode==='run'?'<div class="lv-row">'+say+'<button class="btn" id="lvSkip">Skip ahead</button></div>':say)+
-    '<dl class="lv-kv">'+(mode==='run'?'<div id="lvOdds">'+lvOddsHtml(A,T)+'</div>':'')+'<div><dt>Bot</dt><dd id="lvBot">'+esc(botTxt(b))+'</dd></div>'+(mode==='run'?'':lvLeaving(A,T+(o.bk||0)))+'</dl>';
+    '<dl class="lv-kv"><div id="lvN">'+lvTriesHtml(A,T)+'</div>'+(mode==='run'?'<div id="lvOdds">'+lvOddsHtml(A,T)+'</div>':'')+'<div><dt>Bot</dt><dd id="lvBot">'+esc(botTxt(b))+'</dd></div>'+(mode==='run'?'':lvLeaving(A,T+(o.bk||0)))+'</dl>';
   if(mode==='run')return h+'</div>';
   if(mode==='sent'){const b=S.lvSentB||{},p=b.plan&&b.plan[0];return h+'<p class="muted lv-go">'+esc(b.live==='stop'?p&&p.op==='chal'?'On to “'+CH[p.c].name+'”…':p&&p.op==='play'?'You play the card…':'You stop…':b.live==='move'?'On your way…':'You carry on…')+'</p></div>'}
   const ch=lvChoices(A,o);return h+'<div class="lv-ways">'+ch.map((c,i)=>'<button class="lv-way'+(c.cls?' '+c.cls:'')+(S.lvArm===c.id?' arm':'')+'" data-lv="'+i+'"><b>'+esc(S.lvArm===c.id?c.sure:c.t)+'</b>'+(S.lvArm===c.id?(c.more1?'<span>'+esc(c.more1)+'</span>':'')+'<span>Tap again to confirm.</span>':c.s?'<span>'+esc(c.s)+'</span>':'')+'</button>').join('')+'</div></div>'}

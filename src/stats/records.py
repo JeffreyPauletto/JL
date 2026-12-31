@@ -18,6 +18,21 @@ def dur(m):
     m = int(round(m)); return '%dh %02dm' % (m // 60, m % 60) if m >= 60 else '%d min' % m
 
 
+# how rare an attempt was, in words
+def odds(a): return '1 in %s' % (('%.0f' % a['odds']) if a['odds'] >= 10 else ('%.1f' % a['odds']))
+def adesc(a):
+    if a.get('lv'):                                  # rules 25: the odds change from try to try
+        e = a['lv'].get('exp')
+        n = '%d %s' % (a['n'], 'try' if a['n'] == 1 else 'tries')
+        return ('completed after %s' if a['res']['ok'] else 'gave up after %s' if a.get('quit') else 'cut short after %s' if a['cut'] else 'failed after %s') % n + (', %d expected' % round(e) if e else '')
+    p = round(a['p'] * 100)
+    if a['cut']:
+        return 'cut short after %d %s at %d%% a try' % (a['n'], 'try' if a['n'] == 1 else 'tries', p)
+    if a['res']['ok']:
+        return '%s on try %d at %d%% a try' % ('completed', a['n'], p) if a['n'] > 1 else 'first try at %d%%' % p
+    return 'failed %d %s at %d%% a try' % (a['n'], 'try' if a['n'] == 1 else 'tries', p)
+
+
 def build(S, A):
     """The season's records from its races S and attempts A: [{title, kind, about, items: [{race, who, pl, value, detail}]}].
     Every holder is listed, in race order: equalling a record counts (29 Dec 2026, for the summary after a race)."""
@@ -86,11 +101,25 @@ def build(S, A):
             m = pick(key(a) for a in of)
             rec(title, kind, about, [{'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'value': value(a), 'detail': detail(a)} for a in of if key(a) == m])
     AA = [a for a in A if a['mins'] > 0]
-    end = lambda a: 'completed' if a['done'] else 'failed'
+    end = lambda a: 'completed' if a['done'] else 'not completed'
     att('Longest single attempt', 'least', 'The longest time spent on one challenge, getting there and back included.', max, AA, lambda a: a['mins'], lambda a: dur(a['mins']), lambda a: '“%s” at %s, %s' % (a['name'], a['station'], end(a)))
     att('Quickest completion', 'most', 'The shortest time from starting a challenge to being back at the station with it done.', min, [a for a in AA if a['done']], lambda a: a['mins'], lambda a: dur(a['mins']), lambda a: '“%s” at %s' % (a['name'], a['station']))
-    att('Most tries in one attempt', 'least', 'Tries at one challenge without leaving.', max, [a for a in A if not a['cut']], lambda a: a['n'], lambda a: '%d tries' % a['n'],
+    att('Most tries in one attempt', 'least', 'Tries at one challenge without leaving, completed or not.', max, [a for a in A if a['n']], lambda a: a['n'], lambda a: '%d tries' % a['n'],
         lambda a: '“%s” at %s (%s), %s' % (a['name'], a['station'], '%d expected' % round(a['lv']['exp']) if a.get('lv') and a['lv'].get('exp') else '%d%% a try' % round((a['p'] or 0) * 100), end(a)))
+    # failures that led to nothing: one team at one challenge in one race, over every attempt there, never completed (31 Dec 2026)
+    never = collections.defaultdict(list)
+    for a in A:
+        never[(a['race'], a['pl'], a['cid'])].append(a)
+    NC = [{'race': k[0], 'pl': k[1], 'name': v[0]['name'], 'station': v[-1]['station'], 'miss': sum(a['miss'] for a in v), 'n': sum(a['n'] for a in v),
+           'mins': sum(a['mins'] for a in v), 'v': v} for k, v in never.items() if not any(a['done'] for a in v)]
+    how_end = lambda a: 'given up' if a.get('quit') else 'cut short' if a['cut'] else 'out of time'
+    att('Most misses, never completed', 'least', 'Failed tries at one challenge that the team never completed in that race, over every attempt at it. Where several in a row are needed, a miss is one that breaks the row or keeps it from starting.',
+        max, [x for x in NC if x['miss']], lambda x: x['miss'], lambda x: '%d' % x['miss'],
+        lambda x: '“%s” at %s%s, %s, %s' % (x['name'], x['station'], ', %d tries' % x['n'] if x['n'] != x['miss'] else '', dur(x['mins']) + ' in all',
+                                           '%d attempts' % len(x['v']) if len(x['v']) > 1 else how_end(x['v'][0])))
+    UL = [a for a in A if a['odds'] and not a['done'] and a['luck1'] < 0]
+    att('Unluckiest failure', 'least', 'How rare it is to try that often and still not complete the challenge. An attempt that was cut short counts for the tries it had.', max, UL,
+        lambda a: round(a['odds'], 3), odds, lambda a: '“%s” at %s, %s' % (a['name'], a['station'], adesc(a)))
     # card unlocks
     how = lambda t: {k: v for k, v in t['how'].items() if k != 'challenge'}
     best('Most prefectures unlocked without a challenge', 'most', 'With Unlock cards, at a station or on a train, or through a Magic Mirror.', max, lambda t: sum(how(t).values()) or None, lambda t: '%d' % sum(how(t).values()),
@@ -123,22 +152,12 @@ def race_records(race, before):
 
 R = build(S, A)
 # luck: attempts
-def odds(a): return '1 in %s' % (('%.0f' % a['odds']) if a['odds'] >= 10 else ('%.1f' % a['odds']))
-def adesc(a):
-    if a.get('lv'):                                  # rules 25: the odds change from try to try
-        e = a['lv'].get('exp')
-        n = '%d %s' % (a['n'], 'try' if a['n'] == 1 else 'tries')
-        return ('completed after %s' if a['res']['ok'] else 'gave up after %s' if a.get('quit') else 'failed after %s') % n + (', %d expected' % round(e) if e else '')
-    p = round(a['p'] * 100)
-    if a['res']['ok']:
-        return '%s on try %d at %d%% a try' % ('completed', a['n'], p) if a['n'] > 1 else 'first try at %d%%' % p
-    return 'failed %d %s at %d%% a try' % (a['n'], 'try' if a['n'] == 1 else 'tries', p)
 L = [a for a in A if a['odds']]
 luck = {'lucky': [], 'unlucky': []}
-for a in sorted(L, key=lambda a: -a['luck'])[:8]:
-    luck['lucky'].append({'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'name': a['name'], 'station': a['station'], 'odds': odds(a), 'desc': adesc(a), 'luck': round(a['luck'], 2), 'mins': a['mins']})
-for a in sorted(L, key=lambda a: a['luck'])[:8]:
-    luck['unlucky'].append({'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'name': a['name'], 'station': a['station'], 'odds': odds(a), 'desc': adesc(a), 'luck': round(a['luck'], 2), 'mins': a['mins']})
+for a in sorted(L, key=lambda a: -a['luck1'])[:8]:
+    luck['lucky'].append({'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'name': a['name'], 'station': a['station'], 'odds': odds(a), 'desc': adesc(a), 'luck': round(a['luck1'], 2), 'mins': a['mins']})
+for a in sorted(L, key=lambda a: a['luck1'])[:8]:
+    luck['unlucky'].append({'race': a['race'], 'who': NAME[a['pl']], 'pl': a['pl'], 'name': a['name'], 'station': a['station'], 'odds': odds(a), 'desc': adesc(a), 'luck': round(a['luck1'], 2), 'mins': a['mins']})
 for pl in ('jeff', 'claude'):
     mine = [a for a in L if a['pl'] == pl]
     luck['best_' + pl] = max(mine, key=lambda a: a['luck'])['name'] if mine else None
@@ -148,12 +167,14 @@ season = {pl: round(sum(x[pl] for x in racel), 2) for pl in ('jeff', 'claude')}
 # challenge table
 cc = collections.defaultdict(lambda: {'n': 0, 'ok': 0, 'fail': 0, 'mins': 0, 'jeff': 0, 'claude': 0})
 for a in A:
-    c = cc[a['name']]; c['n'] += 1; c['ok'] += bool(a['done']); c['fail'] += (not a['done'] and not a['cut']); c['mins'] += a['mins']; c[a['pl']] += 1
+    c = cc[a['name']]; c['n'] += 1; c['ok'] += bool(a['done']); c['fail'] += (not a['done'] and (not a['cut'] or a['miss'] > 0)); c['mins'] += a['mins']; c[a['pl']] += 1
 chal = sorted(({'name': k, **v} for k, v in cc.items()), key=lambda x: (-x['n'], x['name']))
 nem = max(chal, key=lambda x: (x['fail'], x['n']))
 # where luck was worst per challenge kind (by name, at least 3 tries-based attempts)
 byname = collections.defaultdict(list)
-for a in L: byname[a['name']].append(a['luck'])
+for a in L:
+    if not a['cut']:
+        byname[a['name']].append(a['luck'])
 cl = sorted(((k, sum(v), len(v)) for k, v in byname.items() if len(v) >= 3), key=lambda x: x[1])
 chal_luck = {'kind': [{'name': k, 'luck': round(s, 2), 'n': n} for k, s, n in cl[:3]], 'kind_best': [{'name': k, 'luck': round(s, 2), 'n': n} for k, s, n in cl[::-1][:3]]}
 # curses

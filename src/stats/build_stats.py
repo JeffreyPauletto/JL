@@ -1,4 +1,4 @@
-import json, math, collections, sys
+import json, math, collections, re, sys
 sys.path.insert(0, '/home/claude/jn/engine')
 import glob, os
 # every finished race with a result record in db/results (fetched from the race page's DB) and an att_<race>.json
@@ -40,12 +40,24 @@ for r in RACES:
         x['cut'] = x['cut'] if lv else rr is not None and (a[1] < rr['end']) and not a[3]
         p = x['p']; ret = x['retry']
         x['n'] = rr['n'] if rr else 0
+        # tries really made, and how many of them led nowhere (31 Dec 2026, Jeff's request: failures count even when nothing was
+        # completed). An attempt that was cut short before rules 25 was rolled in one go, so its rolled tries go on past the point
+        # where it stopped: count those that fitted in before the team turned back
+        if x['cut'] and not lv:
+            m = re.match(r'(?:wait|new_place) (\d+)$', ret)
+            w = int(m.group(1)) if m else 0
+            on = x['mins'] - 2 * x['access']
+            x['n'] = max(0, min(rr['n'] - (1 if rr['ok'] else 0), (on + w) // (x['att'] + w))) if m and on >= 0 else 0
+        x['miss'] = lv['miss'] if lv else max(0, x['n'] - (1 if rr and rr['ok'] and not x['cut'] else 0))
         lucky = unlucky = None
         if lv:
-            if not x['cut'] and lv['lt'] is not None:
+            if lv['lt'] is not None and x['n']:
                 if rr['ok'] and lv['lt'] < lv['ut']: lucky = lv['lt']
                 elif lv['ut'] < 1: unlucky = lv['ut']
-        elif rr and not x['cut'] and ret not in ('garden', 'once_here') and 0 < p < 1:
+        elif rr and x['cut']:
+            if x['n'] and 0 < p < 1:
+                unlucky = (1 - p) ** x['n']
+        elif rr and ret not in ('garden', 'once_here') and 0 < p < 1:
             n = rr['n']
             single = ret in ('sunset', 'game', 'office', 'once', 'new_station')
             if single or n <= 0:
@@ -60,6 +72,10 @@ for r in RACES:
                 else:
                     unlucky = (1 - p) ** n
         x['luck'] = (math.log10(1 / lucky) if lucky else (-math.log10(1 / unlucky) if unlucky else 0.0))
+        # an attempt cut short has a rarity of its own but stays out of the sums: it can only ever score badly there
+        x['luck1'] = x['luck']
+        if x['cut']:
+            x['luck'] = 0.0
         x['odds'] = (1 / lucky if lucky else (1 / unlucky if unlucky else None))
         x['exp_n'] = lv['exp'] if lv else (1 / p) if (0 < p < 1 and ret not in ('sunset', 'game', 'office', 'once', 'new_station', 'garden', 'once_here')) else None
         out['attempts'].append(x)

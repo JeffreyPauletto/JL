@@ -11,7 +11,7 @@ function renderSide(){const el=$('sidePanel');const old=el.querySelector('.tabs'
   const rn=$('rkNew');if(rn)rn.onclick=()=>{S.askRekey=true;renderSide()};const ry=$('rkYes');if(ry)ry.onclick=()=>reissueKey();const rx=$('rkNo');if(rx)rx.onclick=()=>{S.askRekey=false;renderSide()};
   const cp=$('cpBtn');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(S.keyB64);cp.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('keyTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}}}
 // public news, your own attempts, and your own card and curse events (what you kept, played, lost or had stolen), which only you see
-function newsHtml(){const T=S.lp?S.lp.t:1e9,only=e=>!!(S.V&&S.V.news)&&(e.kind==='chal_start'||e.kind==='chal_fail');const pub=NEWS().filter(e=>e.t<=T).map((e,i)=>({t:e.t,txt:e.text,o:i,mine:only(e),bot:e.pl==='claude'}));
+function newsHtml(){const T=S.lp?S.lp.t:1e9,only=e=>!!(S.V&&S.V.news)&&(e.kind==='chal_start'||e.kind==='chal_fail');const pub=NEWS().filter(e=>e.t<=T).map((e,i)=>({t:e.t,txt:newsTries(e),o:i,mine:only(e),bot:e.pl==='claude'}));
   const mine=((S.V&&S.V.log)||[]).filter(e=>e.t<=T&&(e.k==='card'||e.k==='curse')).map((e,i)=>({t:e.t,txt:e.msg,o:1e6+i,mine:true}));
   const n=pub.concat(mine).sort((a,b)=>(a.t-b.t)||(a.o-b.o)).slice(-120).reverse();if(!n.length)return '<p class="small muted">No news yet.</p>';
   let day=-1;return '<ul class="feed tall">'+n.map(e=>{const d=dayOf(e.t),hd=d!==day;day=d;return (hd?'<li class="fd'+(isWe(d)?' wkc':'')+'">'+esc(dayLabel(d))+'</li>':'')+'<li><span class="tm">'+hm(e.t)+'</span><span>'+(e.bot?'<i class="bdot"></i>':'')+(e.mine?'<span class="only">Only you</span>':'')+esc(quoteTxt(e.txt))+'</span></li>'}).join('')+'</ul>'}
