@@ -1274,7 +1274,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,finOf:{},finAsk:{},det:{},version:'1.13 (05d62061210b)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,finOf:{},finAsk:{},det:{},version:'1.14 (401b50f1a903)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};

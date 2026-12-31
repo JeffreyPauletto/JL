@@ -110,6 +110,8 @@ def build(S, A):
     never = collections.defaultdict(list)
     for a in A:
         never[(a['race'], a['pl'], a['cid'])].append(a)
+    for v in never.values():
+        v.sort(key=lambda a: a['t'])
     NC = [{'race': k[0], 'pl': k[1], 'name': v[0]['name'], 'station': v[-1]['station'], 'miss': sum(a['miss'] for a in v), 'n': sum(a['n'] for a in v),
            'mins': sum(a['mins'] for a in v), 'v': v} for k, v in never.items() if not any(a['done'] for a in v)]
     how_end = lambda a: 'given up' if a.get('quit') else 'cut short' if a['cut'] else 'out of time'
@@ -117,9 +119,23 @@ def build(S, A):
         max, [x for x in NC if x['miss']], lambda x: x['miss'], lambda x: '%d' % x['miss'],
         lambda x: '“%s” at %s%s, %s, %s' % (x['name'], x['station'], ', %d tries' % x['n'] if x['n'] != x['miss'] else '', dur(x['mins']) + ' in all',
                                            '%d attempts' % len(x['v']) if len(x['v']) > 1 else how_end(x['v'][0])))
-    UL = [a for a in A if a['odds'] and not a['done'] and a['luck1'] < 0]
-    att('Unluckiest failure', 'least', 'How rare it is to try that often and still not complete the challenge. An attempt that was cut short counts for the tries it had.', max, UL,
-        lambda a: round(a['odds'], 3), odds, lambda a: '“%s” at %s, %s' % (a['name'], a['station'], adesc(a)))
+    # the same challenge again at another station (31 Dec 2026, Jeff's question): the attempts of one team at one challenge in one race
+    # belong together, so failing at four stations is as rare as the four failures one after the other
+    def stops(v):
+        o = list(dict.fromkeys(a['station'] for a in v))
+        return ', '.join(o[:-1]) + ' and ' + o[-1] if 1 < len(o) < 8 else o[0] if len(o) == 1 else '%d stations from %s to %s' % (len(o), o[0], o[-1])
+    AG = [{'race': k[0], 'pl': k[1], 'name': v[0]['name'], 'v': v, 'done': any(a['done'] for a in v)}
+          for k, v in ((k, [a for a in v if a['n'] or a['done']]) for k, v in never.items()) if len(v) > 1]     # one that ended before its first try is no attempt
+    att('Most attempts at one challenge', 'least', 'Starting over at the same challenge in one race, at another station or the same one.', max, AG, lambda x: len(x['v']),
+        lambda x: '%d attempts' % len(x['v']), lambda x: '“%s” at %s, %s' % (x['name'], stops(x['v']), 'completed on the last' if x['v'][-1]['done'] else 'completed once' if x['done'] else 'never completed'))
+    UL = []
+    for (r, pl, _), v in never.items():
+        f = [a for a in v if a['odds'] and not a['done'] and a['luck1'] < 0]
+        if f:
+            UL.append({'race': r, 'pl': pl, 'name': f[0]['name'], 'v': f, 'luck1': sum(a['luck1'] for a in f), 'odds': 10 ** -sum(a['luck1'] for a in f) if len(f) > 1 else f[0]['odds']})
+    att('Unluckiest failure', 'least', 'How rare it is to fail one challenge that often in a race, over every attempt at it. An attempt that was cut short counts for the tries it had.', max, UL,
+        lambda x: round(x['odds'], 3), odds, lambda x: '“%s” at %s, %s' % (x['name'], stops(x['v']), adesc(x['v'][0]) if len(x['v']) == 1 else
+                                                                            'failed %d attempts, %d misses' % (len(x['v']), sum(a['miss'] for a in x['v']))))
     # card unlocks
     how = lambda t: {k: v for k, v in t['how'].items() if k != 'challenge'}
     best('Most prefectures unlocked without a challenge', 'most', 'With Unlock cards, at a station or on a train, or through a Magic Mirror.', max, lambda t: sum(how(t).values()) or None, lambda t: '%d' % sum(how(t).values()),
