@@ -4,7 +4,7 @@
 // lacks is copied over. Each device needs its own GitHub token, kept in this browser. Without a network everything waits.
 const GH={api:'https://api.github.com/repos/JeffreyPauletto/JL',branch:'saves',repo:'JL',
   // a form filled in except for the repository, which GitHub leaves to the owner to choose
-  form:'https://github.com/settings/personal-access-tokens/new?name=Japanorama&description='+encodeURIComponent('Lets the Japanorama app save finished races to the JL repo')+'&target_name=JeffreyPauletto&expires_in=366&contents=write'};
+  form:'https://github.com/settings/personal-access-tokens/new?name=Japanorama&description='+encodeURIComponent('Lets the Japanorama app save finished races to the JL repo')+'&target_name=JeffreyPauletto&expires_in=360&contents=write'};
 const ghObj=k=>{try{return JSON.parse(lsGet(k)||'null')||{}}catch(e){return {}}};
 // known: race -> the saved file's id when it is the same race as here, '!'+id when it is another race of that name
 APP.sync=Object.assign({known:{},prof:{},at:0,n:0},ghObj('jljn-gh-state'),{tok:lsGet('jljn-gh-token')||'',run:false,again:false,err:null,wait:0,got:[],form:false,val:''});

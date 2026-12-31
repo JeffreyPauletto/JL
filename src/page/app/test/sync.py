@@ -30,7 +30,7 @@ async def dev(b,hub,w=412,h=860,android=False,dark=False):
     g=await ctx.new_page(); g.errs=[]; g.on('pageerror',lambda e:g.errs.append(str(e))); await ctx.route('**/photos/**',lambda r:r.abort()); await ctx.route('https://api.github.com/**',hub.on)
     await g.goto('http://localhost:%d/'%PORT); await ready(g); return ctx,g
 async def ready(g): await g.wait_for_function("APP.ready&&!APP.busy&&APP.prof",timeout=120000); await g.wait_for_timeout(300); await g.wait_for_function("!APP.busy",timeout=120000)
-async def settled(g): await g.wait_for_function("!APP.sync.run&&!APP.busy",timeout=60000); await g.wait_for_timeout(250)
+async def settled(g): await g.wait_for_function("!APP.sync.run&&!APP.busy&&!/Syncing/.test(($('apSync')||{}).textContent||'')",timeout=60000); await g.wait_for_timeout(250)
 async def connect(g,tok=TOK):
     if await g.evaluate("$('appDrawer').hidden"): await g.tap('#appMenuBtn')
     if await g.locator('#apSyncOn').count(): await g.tap('#apSyncOn')
@@ -46,6 +46,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); hub=Hub(); c1,ph=await dev(b,hub,android=True); c2,pc=await dev(b,hub,1280,860,dark=True)
         check('nothing is sent before a device is connected',not hub.log); await ph.tap('#appMenuBtn'); await ph.screenshot(path=OUT+'/s_off.png'); await ph.tap('#apSyncOn'); await ph.evaluate("$('apSync').scrollIntoView({block:'center'})"); await ph.screenshot(path=OUT+'/s_form.png')
+        F=await ph.evaluate("Object.fromEntries(new URL(document.querySelector('#apSync a').href).searchParams)"); check('the token form asks for what GitHub grants: at most 365 days, contents only',0<int(F['expires_in'])<365 and F['contents']=='write' and F['target_name']=='JeffreyPauletto' and set(F)=={'name','description','target_name','expires_in','contents'},F)
         for t,w in (('ghp_'+'a'*36,'all your repositories'),('hello','does not look like'),('github_pat_'+'B'*40,'does not know this token')): await connect(ph,t); check('refused: '+w,w in await txt(ph),await txt(ph))
         hub.good['github_pat_'+'R'*40]='read'; await connect(ph,'github_pat_'+'R'*40); check('a token that may only read is caught at once','cannot save to JL' in await txt(ph)); await ph.screenshot(path=OUT+'/s_bad.png')
         await connect(ph); check('phone connected','Up to date: 0 races' in await txt(ph),await txt(ph)); check('its token is not in the state it keeps',TOK not in await ph.evaluate("lsGet('jljn-gh-state')")); await connect(pc)
@@ -70,6 +71,6 @@ async def main():
         await t4.evaluate("closeDrawer();openDrawer()"); await t4.tap('[data-det=far] summary'); await t4.wait_for_timeout(200); await t4.screenshot(path=OUT+'/s_far.png'); check('its other races are listed',await t4.locator('[data-far]').count()==3); await t4.tap('[data-far=a1]'); await t4.wait_for_timeout(1500); check('and their replay runs with no race open',await t4.evaluate("S.replay&&S.replay.doc.race==='a1'&&S.replay.T>S.replay.start")); await t4.screenshot(path=OUT+'/s_far2.png'); await t4.evaluate("stopReplay()")
         # the token expires
         del hub.good[TOK]; await ph.evaluate("ghSync()"); await settled(ph); await ph.evaluate("openDrawer()"); check('expired token: says so, nothing lost','expired or was removed' in await txt(ph) and await ph.evaluate("$('appMenuBtn').classList.contains('dot')"),await txt(ph)); await ph.evaluate("$('apSync').scrollIntoView({block:'center'})"); await ph.screenshot(path=OUT+'/s_exp.png'); N='github_pat_'+'N'*40; hub.good[N]='write'; await connect(ph,N); check('a new one goes on','Up to date: 4 races' in await txt(ph),await txt(ph))
-        await ph.reload(); await ready(ph); await ph.wait_for_timeout(1200); await settled(ph); await ph.evaluate("openDrawer()"); check('still connected after a restart','Up to date: 4 races' in await txt(ph)); await ph.tap('#apSyncOff'); check('disconnected: token gone',await ph.evaluate("lsGet('jljn-gh-token')") is None and 'Connect this device' in await txt(ph))
+        await ph.reload(); await ready(ph); await ph.wait_for_timeout(1200); await settled(ph); await ph.evaluate("openDrawer()"); check('still connected after a restart','Up to date: 4 races' in await txt(ph),(await txt(ph),await ph.evaluate("[APP.sync.run,APP.sync.err,APP.sync.why,APP.sync.at,APP.sync.wait,APP.sync.n,!!APP.sync.tok,navigator.onLine]"),hub.log[-6:])); await ph.tap('#apSyncOff'); check('disconnected: token gone',await ph.evaluate("lsGet('jljn-gh-token')") is None and 'Connect this device' in await txt(ph))
         await pc.evaluate("openDrawer()"); await pc.evaluate("$('apSync').scrollIntoView({block:'center'})"); await pc.screenshot(path=OUT+'/s_pc.png'); print('errors',ph.errs,pc.errs,t3.errs,t4.errs); check('no script errors',not (ph.errs+pc.errs+t3.errs+t4.errs)); print('PASS' if ok else 'FAIL')
 asyncio.run(main())
