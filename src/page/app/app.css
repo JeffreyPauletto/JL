@@ -155,8 +155,8 @@ label.btn{display:inline-flex;align-items:center}
 .btn.ib{width:38px;min-height:38px;padding:0;display:grid;place-items:center;font-size:17px}
 .btn.danger{color:var(--bad)}
 .lnk{border:0;background:none;padding:4px 0;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
-input[type=text],input[type=time],select{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:6px 10px;min-width:0;min-height:38px}
-input[type=text]::placeholder{color:var(--muted);opacity:1}
+input[type=text],input[type=password],input[type=time],select{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:6px 10px;min-width:0;min-height:38px}
+input[type=text]::placeholder,input[type=password]::placeholder{color:var(--muted);opacity:1}
 input[type=checkbox],input[type=radio]{accent-color:var(--sign);width:17px;height:17px;margin:0;vertical-align:-3px}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px calc(-1*var(--pp)) 12px;padding-inline:calc(var(--pp) - 8px);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -449,6 +449,7 @@ table.t td.wrap{white-space:normal;min-width:7em}
 .appdrawer .panel{width:min(440px,100%);height:100%;overflow:auto;overscroll-behavior:contain;border:0;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 16px;display:flex;flex-direction:column;gap:20px}
 .appdrawer section{display:flex;flex-direction:column;gap:8px}
 .apsel{flex:1 1 40%;max-width:14em}
+.howto{margin:6px 0 10px;padding-left:1.4em;font-size:14px;line-height:1.45} .howto li+li{margin-top:6px} .howto li::marker{font-weight:600} .howto .lnk{padding:0}
 .apdet{border-top:1px solid var(--line);padding-top:12px}
 .apdet>summary{list-style-position:outside;margin-left:16px}.apdet>summary h3{display:inline}
 .apdet>.stack{margin-top:10px;gap:8px}

@@ -33,6 +33,7 @@ async function runTurn(kind,doc){const race=doc.race;
 async function closeOut(race){appBusy('Checking the race and updating the Season records…');
   try{const r=await wcall('finish',{race});APP.season=r.html;APP.ach=null;APP.results=await wcall('results');ldbFire('c:results');
     APP.finOf[race]=r.fin;const nw=r.fin.ach.filter(a=>!a.before.length).map(a=>a.name),nr=r.fin.rec.filter(x=>x.new).map(x=>x.title);try{APP.prof=await wcall('profiles')}catch(e){}
+    ghSync();
     if(race!==APP.race)APP.note='Race '+race+' is closed out and verified, and the Season records include it.'+(nw.length?' New achievement'+(nw.length>1?'s':'')+': '+nw.join(', ')+'.':'')+(nr.length?' New record'+(nr.length>1?'s':'')+': '+nr.join(', ')+'.':'')}
   catch(e){appErr(e,'The race could not be closed out')}
   appBusy('')}
@@ -42,13 +43,13 @@ function profCur(){const d=APP.prof;if(!d)return {p:{id:'jeff',name:'Jeff',seaso
   const p=d.profiles.find(x=>x.id===d.active[0])||d.profiles[0];return {p,s:p.seasons.find(x=>x.id===d.active[1])||p.seasons[0]}}
 function profLabel(){const c=profCur();return c.p.name+(c.p.seasons.length>1||c.s.id!=='main'?', '+c.s.name:'')}
 // the menu button: names the player once there is more than one, and carries a dot while an update waits
-function markMenu(){const b=$('appMenuBtn');if(!b)return;b.textContent=APP.prof&&APP.prof.profiles.length>1||APP.prof&&profCur().p.seasons.length>1?'Races: '+profLabel():'Races';b.classList.toggle('dot',!!(APP.update||APP.err));b.title=APP.update?'An app update is ready':''}
+function markMenu(){const b=$('appMenuBtn');if(!b)return;b.textContent=APP.prof&&APP.prof.profiles.length>1||APP.prof&&profCur().p.seasons.length>1?'Races: '+profLabel():'Races';const tk=APP.sync.tok&&(APP.sync.err==='token'||APP.sync.err==='write');b.classList.toggle('dot',!!(APP.update||APP.err||tk));b.title=APP.update?'An app update is ready':tk?'Sync needs a new GitHub token':''}
 async function profSwitched(d){APP.prof=d;APP.season=null;APP.ach=null;APP.adding=null;APP.addVal='';APP.addForce=true;APP.confirm=null;
   try{APP.results=await wcall('results');ldbFire('c:results')}catch(e){}
   await refreshRaces();const pick=APP.races.slice().sort((a,b)=>b.created-a.created)[0];await openRace(pick?pick.race:null);markMenu();renderDrawer()}
 async function profSet(pid,sid){try{appBusy('Switching…');await profSwitched(await wcall('set_active',{profile:pid,season:sid}))}catch(e){appErr(e,'Could not switch')}appBusy('')}
 async function profAdd(kind,name){try{appBusy(kind==='player'?'Adding the player…':'Adding the season…');
-    await profSwitched(await wcall(kind==='player'?'add_profile':'add_season',{name}))}
+    await profSwitched(await wcall(kind==='player'?'add_profile':'add_season',{name}));ghSync()}
   catch(e){APP.addErr=String(e&&e.message||e);APP.addForce=true;renderDrawer()}appBusy('')}
 function profHtml(){const c=profCur(),d=APP.prof;if(!d)return '';
   const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>';
@@ -85,7 +86,7 @@ function raceLine(r){const lv=LEVELNAME[r.level]||'';
   if(r.phase==='finished'){const w=r.result&&r.result.winner;return (w==='jeff'?'You won':w==='claude'?'The bot won':'Shared win')+(lv?', '+lv+' bot':'')}
   return 'In progress, day '+((r.day||0)+1)+(lv?', '+lv+' bot':'')}
 function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)return;
-  const ae=document.activeElement;if(ae&&ae.id==='apAddName'&&!APP.addForce)return;APP.addForce=false;   // typing a name: no redraw (photo progress redraws often)
+  const ae=document.activeElement;if(ae&&(ae.id==='apAddName'||ae.id==='apTok')&&!APP.addForce)return;APP.addForce=false;   // typing a name: no redraw (photo progress redraws often)
   const running=APP.races.filter(r=>r.phase!=='finished');const dis=APP.ready?'':' disabled';const ph=APP.ph||{};
   const det=(k,t,b)=>'<details class="apdet" data-det="'+k+'"'+(APP.det[k]?' open':'')+'><summary><h3>'+t+'</h3></summary><div class="stack">'+b+'</div></details>';
   let h='<div class="spread" style="align-items:center"><h2>Japanorama</h2><button class="btn" id="apClose">Close</button></div>';
@@ -99,11 +100,14 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
   if(!APP.races.length&&APP.ready)h+='<p class="muted">No races yet. Start one, then pick the bot on the race screen.</p>';
   h+=APP.races.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="aprace'+(r.race===APP.race?' on':'')+'"><button class="open" data-open="'+esc(r.race)+'"><span class="rid">'+esc(r.race)+'</span> <span class="small muted">'+esc(raceLine(r))+'</span></button>'+
     (r.phase!=='finished'?(APP.confirm==='del:'+r.race?'<span class="row nw"><button class="btn sm danger" data-delyes="'+esc(r.race)+'">Delete</button><button class="btn sm" id="apNo">Keep</button></span>':'<button class="xbtn" data-del="'+esc(r.race)+'" aria-label="Delete race '+esc(r.race)+'">'+uico('close')+'</button>'):'')+'</div>').join('');
+  // races of this season that came from another device: their replay is here, the race itself is not
+  const far=APP.results.filter(r=>!/^j\d+$/.test(r.race)&&r.result&&!APP.races.some(x=>x.race===r.race)).sort((a,b)=>a.created<b.created?1:-1);
+  if(far.length)h+=det('far','From other devices ('+far.length+')',far.map(r=>'<div class="aprace"><button class="open" data-far="'+esc(r.race)+'"><span class="rid">'+esc(r.race)+'</span> <span class="small muted">'+esc(raceLine({phase:'finished',result:r.result,level:r.level}))+'. Watch the replay</span></button></div>').join(''));
   h+='</section><section><h3>Records</h3><div class="row"><button class="btn" id="apSeason"'+dis+'>Season records</button><button class="btn" id="apAch"'+dis+'>Achievements</button></div>'+
-    '<p class="small muted">'+(profCur().p.id==='jeff'&&profCur().s.id==='main'?'Rebuilt after every race you finish: j1–j24 plus every race closed out here or imported from your other device.':'Rebuilt after every race '+esc(profCur().p.name)+' finishes in '+esc(profCur().s.name)+', here or on another device (by import).')+' Achievements still to earn stay hidden unless you ask to see them.</p></section>';
-  h+=profHtml();
-  h+='<section><h3>Share results</h3><div class="row"><button class="btn" id="apExport"'+dis+'>Export</button><label class="btn" style="cursor:pointer">Import<input type="file" class="sr" id="apImport" accept=".txt,.json,text/plain,application/json"></label></div>'+
-    '<p class="small muted">Export saves every race finished here, for every player and season, as one file. Import it on your other device to merge the seasons, or attach it in a chat with Claude to update the online Season records page.</p></section>';
+    '<p class="small muted">'+(profCur().p.id==='jeff'&&profCur().s.id==='main'?'Rebuilt after every race you finish: j1–j24 plus every race finished here or on another connected device.':'Rebuilt after every race '+esc(profCur().p.name)+' finishes in '+esc(profCur().s.name)+', here or on another connected device.')+' Achievements still to earn stay hidden unless you ask to see them.</p></section>';
+  h+=ghHtml()+profHtml();
+  h+=det('share','Export and import','<div class="row"><button class="btn" id="apExport"'+dis+'>Export</button><label class="btn" style="cursor:pointer">Import<input type="file" class="sr" id="apImport" accept=".txt,.json,text/plain,application/json"></label></div>'+
+    '<p class="small muted">Export saves every race finished here, for every player and season, as one file: a backup, or a way to move results without GitHub. Import adds the races of such a file to this device.</p>');
   h+=det('photos','Station photos'+(ph.total?ph.have>=ph.total?': all on this device':': '+Math.floor(100*(ph.have||0)/ph.total)+'%':''),
     '<p>'+(ph.total?(ph.have||0).toLocaleString()+' of '+ph.total.toLocaleString()+' on this device':'')+(ph.run?', downloading…':'')+'</p>'+(ph.err?'<p class="small err">'+esc(ph.err)+'</p>':'')+
     '<div class="row"><button class="btn" id="apPhotos"'+(ph.run||!ph.total||ph.have>=ph.total?' disabled':'')+'>'+(ph.have&&ph.have>=ph.total?'All downloaded':'Download the rest now')+'</button>'+(ph.run?'<button class="btn" id="apPhotosStop">Stop</button>':'')+'</div>'+
@@ -111,7 +115,7 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
     (APP.persist===true?'<p class="small muted">Storage on this device is protected: the browser will not clear the app’s races or photos to free space.</p>':APP.persist===false?'<p class="small muted">This browser has not protected the app’s storage yet; installing the app (Add to Home screen) usually does. Until then it could clear photos and races if the device runs very low on space.</p>':''));
   h+=det('device','This device','<label class="row">Race names start with <input type="text" id="apTag" value="'+esc(APP.tag)+'" maxlength="3" style="width:4.5em"></label><p class="small muted">Use a different letter on each device (a for the phone, d for the desktop), so their races never share a name.</p>');
   h+='<p class="small muted">App '+esc(APP.version)+'. Places '+OSMTXT+'</p>';
-  const top=el.scrollTop;el.innerHTML=h;el.scrollTop=top;bindProf();markMenu();el.querySelectorAll('[data-det]').forEach(d=>d.ontoggle=()=>{APP.det[d.dataset.det]=d.open});
+  const top=el.scrollTop;el.innerHTML=h;el.scrollTop=top;bindProf();bindGh();markMenu();el.querySelectorAll('[data-det]').forEach(d=>d.ontoggle=()=>{APP.det[d.dataset.det]=d.open});
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('apClose',closeDrawer);on('apErrOk',()=>{APP.err=null;markMenu();renderDrawer()});on('apNoteOk',()=>{APP.note=null;renderDrawer()});
   on('apErrCopy',()=>{const t=APP.err.what+'\n'+APP.err.text+'\n(app '+APP.version+', race '+(APP.race||'-')+')';try{navigator.clipboard.writeText(t)}catch(e){}});
@@ -120,11 +124,12 @@ function renderDrawer(){const el=$('appPanel');if(!el||$('appDrawer').hidden)ret
     // the browser holds the switch while the old version is still fetching: stop the photo download (it resumes after the reload)
     if(APP.ph)APP.ph.stop=true;appBusy('Updating…');APP.update.postMessage('skipWaiting');setTimeout(()=>location.reload(),8000)});
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openRace(b.dataset.open);closeDrawer()});
+  el.querySelectorAll('[data-far]').forEach(b=>b.onclick=()=>{closeDrawer();startReplay(b.dataset.far)});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{APP.confirm='del:'+b.dataset.del;renderDrawer()});
   el.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{const r=b.dataset.delyes;APP.confirm=null;try{await wcall('delete_race',{race:r});['seen','draft','orders','lv'].forEach(k=>lsDel('jljn-'+k+'-'+r))}catch(e){appErr(e,'The race could not be deleted')}
     await refreshRaces();if(r===APP.race)openRace(null)});
   const imp=$('apImport');if(imp)imp.onchange=()=>appImport(imp.files&&imp.files[0]);
-  const tg=$('apTag');if(tg)tg.onchange=()=>{const v=tg.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,3);if(v){APP.tag=v;lsSet('jljn-app-tag',v)}tg.value=APP.tag}}
+  const tg=$('apTag');if(tg)tg.onchange=()=>{const v=tg.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,3);if(v){APP.tag=v;lsSet('jljn-app-tag',v);lsSet('jljn-tag-ok',v)}tg.value=APP.tag}}
 // every photo the app knows (hosted with the app, or on Commons), downloaded automatically whenever online (Jeff, 19 Dec 2026)
 function hostedPhotos(){return Object.keys(APP.photos).filter(k=>APP.photos[k].u.startsWith('photos/')).map(k=>new URL(APP.photos[k].u,location.href).href)}
 async function photoCount(){try{const c=await caches.open('jn-photos');const ks=new Set((await c.keys()).map(r=>r.url));const all=hostedPhotos();
@@ -159,7 +164,7 @@ async function appExport(){try{appBusy('Gathering your results…');const doc=aw
     APP.note='Saved '+name+' ('+doc.races.length+' race'+(doc.races.length===1?'':'s')+').';renderDrawer()}
   catch(e){appBusy('');appErr(e,'The export failed')}}
 async function appImport(f){if(!f)return;try{appBusy('Importing…');const doc=JSON.parse(await f.text());const r=await wcall('import_results',{doc});
-    if(r.html){APP.season=r.html;APP.ach=null}if(r.profiles){APP.prof=r.profiles;markMenu()}APP.results=await wcall('results');ldbFire('c:results');
+    ghSync();if(r.html){APP.season=r.html;APP.ach=null}if(r.profiles){APP.prof=r.profiles;markMenu()}APP.results=await wcall('results');ldbFire('c:results');
     APP.note=r.added.length?'Imported '+r.added.join(', ')+'. The Season records include them now.':'Nothing new in that file: this device already has every race in it.'}
   catch(e){appErr(e,'That file could not be imported')}appBusy('');renderDrawer()}
 function appNoRaceHtml(){if(!APP.ready)return '<h2>Loading the referee…</h2><p class="muted" style="margin-top:4px">'+esc(APP.progress?APP.progress+'. ':'')+'The first start takes a while; after that it is quick and works offline.</p>';
@@ -184,7 +189,7 @@ async function appInit(){
   APP.worker.onerror=e=>appErr(e.message||e,'The referee stopped');
   try{await wcall('init');APP.ready=true;try{APP.prof=await wcall('profiles')}catch(e){}markMenu();APP.results=await wcall('results');ldbFire('c:results');await refreshRaces();await plc;
     const last=lsGet('jljn-app-race');const pick=APP.races.find(r=>r.race===last)||APP.races.slice().sort((a,b)=>b.created-a.created)[0];
-    await openRace(pick?pick.race:null)}
+    await openRace(pick?pick.race:null);setTimeout(ghSync,800)}
   catch(e){appErr(e,'The referee could not start')}
   renderAll()}
 async function boot(){initMap();renderAll();

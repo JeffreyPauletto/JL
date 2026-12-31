@@ -689,6 +689,107 @@ def export_results(device=''):
                          for p in d['profiles']], 'races': out}
 
 
+def _finished():
+    """Every finished race on this device, whoever played it, but not the ones shipped with the app: race -> (player id, season id,
+    result record)."""
+    out = {}
+    for p in _profiles()['profiles']:
+        for se in p['seasons']:
+            for f in sorted(glob.glob(os.path.join(stats_dir(p['id'], se['id']), 'db', 'results', '*.json'))):
+                race = os.path.basename(f)[:-5]
+                if os.path.exists(os.path.join(stats_dir(p['id'], se['id']), 'att_%s.json' % race)) and (
+                        (p['id'], se['id']) != MAIN or not os.path.exists(os.path.join(BASE, 'results', race + '.json'))):
+                    out[race] = (p['id'], se['id'], f)
+    return out
+
+
+def _take(d, e):
+    """Add another device's finished race `e` (result and luck record, and what was finished before it) to its own player and
+    season, created in `d` when missing. Returns that (player, season); None if there is nothing to add; 'clash' when a different
+    race of that name is already here."""
+    race = str(e.get('race', ''))
+    if not race.isalnum() or not isinstance(e.get('result'), dict) or not isinstance(e.get('att'), list):
+        return None
+    pid, sid = str(e.get('profile') or 'jeff'), str(e.get('season') or 'main')
+    if not all(c.isalnum() or c == '-' for c in pid + sid):
+        return None
+    if os.path.exists(os.path.join(BASE, 'results', race + '.json')):
+        return None
+    mine = _finished().get(race)
+    if mine or os.path.isdir(os.path.join(ROOT, 'races', race)):
+        try:
+            commit = json.load(open(mine[2]))['commit'] if mine else json.load(open(os.path.join(ROOT, 'races', race, 'public', 'commit.json')))['commit']
+        except (OSError, ValueError, KeyError):
+            commit = None
+        return None if commit == e['result'].get('commit') else 'clash'
+    _ensure_partition(d, pid, e.get('pname'), sid, e.get('sname'))
+    _save_profiles(d)
+    sd = stats_dir(pid, sid)
+    os.makedirs(os.path.join(sd, 'db', 'results'), exist_ok=True)
+    json.dump(e['att'], open(os.path.join(sd, 'att_%s.json' % race), 'w'))
+    json.dump(e['result'], open(os.path.join(sd, 'db', 'results', race + '.json'), 'w'))
+    if isinstance(e.get('before'), list):
+        f = os.path.join(sd, 'before.json')
+        try:
+            b = json.load(open(f))
+        except (OSError, ValueError):
+            b = {}
+        b.setdefault(race, [str(r) for r in e['before']])
+        json.dump(b, open(f, 'w'))
+    return pid, sid
+
+
+# ---------------------------------------------------------------- saves on GitHub (app 1.12, 31 Dec 2026, Jeff's request)
+# The page (42-sync.js) keeps one file per finished race on the repo's `saves` branch and a list of players and seasons. A finished
+# race never changes and is never deleted, and players and seasons are only ever added, so two devices merge by taking what the
+# other has. The Season page and Achievements rebuild themselves when next opened (_cached).
+def _plist(d):
+    return [{'id': p['id'], 'name': p['name'], 'seasons': [{'id': se['id'], 'name': se['name']} for se in p['seasons']]} for p in d['profiles']]
+
+
+def sync_list():
+    """Names only: the finished races here, the ones still running, and the players with their seasons."""
+    fin = _finished()
+    return {'races': sorted(fin), 'open': sorted(os.path.basename(x) for x in glob.glob(os.path.join(ROOT, 'races', '*')) if os.path.basename(x) not in fin),
+            'profiles': _plist(_profiles())}
+
+
+def sync_get(race):
+    """One finished race as it is saved."""
+    pid, sid, f = _finished()[race]
+    p, se = _find(_profiles(), pid, sid)
+    sd = stats_dir(pid, sid)
+    out = {'app': 'japanorama-save', 'v': 1, 'race': race, 'profile': pid, 'pname': p['name'], 'season': sid, 'sname': se['name'],
+           'result': json.load(open(f)), 'att': json.load(open(os.path.join(sd, 'att_%s.json' % race)))}
+    try:
+        out['before'] = json.load(open(os.path.join(sd, 'before.json')))[race]
+    except (OSError, ValueError, KeyError):
+        pass
+    return out
+
+
+def sync_add(saves, plist=None):
+    """Take what the other devices saved. `clash`: races whose name is already taken here by another race (left alone)."""
+    d = _profiles()
+    for p in plist or []:
+        for se in (p.get('seasons') or []) if isinstance(p, dict) else []:
+            pid, sid = str(p.get('id') or ''), str(se.get('id') or '')
+            if pid and sid and all(c.isalnum() or c == '-' for c in pid + sid):
+                try:
+                    _ensure_partition(d, pid, p.get('name'), sid, se.get('name'))
+                except RefError:
+                    pass
+    _save_profiles(d)
+    added, clash = [], []
+    for e in saves:
+        r = _take(d, e) if isinstance(e, dict) else None
+        if r == 'clash':
+            clash.append(e['race'])
+        elif r:
+            added.append(e['race'])
+    return {'added': added, 'clash': clash, 'profiles': profiles(), 'plist': _plist(_profiles())}
+
+
 def import_results(doc):
     """Another device's export: add its races to this device, each to its own player and season (created here when
     missing; a format 1 file is all Jeff's Season 1). Results and luck records only."""
@@ -696,25 +797,11 @@ def import_results(doc):
         raise RefError('That file is not a Japanorama export.')
     d = _profiles()
     added, touched = [], set()
-    allres = glob.glob(os.path.join(PERSIST, 'stats', 'db', 'results', '*.json')) + glob.glob(
-        os.path.join(PERSIST, 'seasons', '*', '*', 'db', 'results', '*.json'))
-    have = {os.path.basename(f)[:-5] for f in allres}
     for e in doc.get('races', []):
-        race = e.get('race', '')
-        if not race.isalnum() or 'result' not in e or 'att' not in e:
-            continue
-        if race in have or os.path.isdir(os.path.join(ROOT, 'races', race)):
-            continue
-        pid, sid = str(e.get('profile') or 'jeff'), str(e.get('season') or 'main')
-        if not all(c.isalnum() or c == '-' for c in pid + sid):
-            continue
-        _ensure_partition(d, pid, e.get('pname'), sid, e.get('sname'))
-        sd = stats_dir(pid, sid)
-        os.makedirs(os.path.join(sd, 'db', 'results'), exist_ok=True)
-        json.dump(e['result'], open(os.path.join(sd, 'db', 'results', race + '.json'), 'w'))
-        json.dump(e['att'], open(os.path.join(sd, 'att_%s.json' % race), 'w'))
-        added.append(race)
-        touched.add((pid, sid))
+        part = _take(d, e)
+        if part and part != 'clash':
+            added.append(e['race'])
+            touched.add(part)
     _save_profiles(d)
     act = _active()
     for part in sorted(touched - {act}):

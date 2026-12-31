@@ -7,7 +7,10 @@ install it ("Add to Home screen" / "Install app"); after that it works offline, 
   `src/build/offline_app.py`. The referee is the same Python engine as the refereed races (`src/engine/ref.py` via
   `src/engine/offline.py`), run in the browser with Pyodide. Every finished race is verified with `verify.py` and added to the
   in-app Season records.
-- Races live in the browser's storage on each device. Use **Races → Export** to move results to another device or to Claude.
+- Races live in the browser's storage on each device. Since app 1.12 a connected device (Races → Sync between devices, with a
+  GitHub token of its own) also saves every finished race, and the players and seasons, to this repo's `saves` branch and picks
+  up what the other devices saved (`src/page/app/js/42-sync.js`; `sync_*` in `src/engine/offline.py`; test:
+  `src/page/app/test/sync.py`). **Races → Export and import** still moves results by file.
 - `src/`: engine, game data, the page (`src/page/app/`: markup, styles, scripts, icons, fonts, tests), build and Season-records
   scripts. Rebuild from a clone, with nothing else needed: `python3 src/build/offline_app.py <outdir>`, then copy the output
   over the repo root.
