@@ -601,6 +601,10 @@ def _ensure_engine(race):
             # rules 26 (29 Dec 2026, Jeff's request): likewise
             sets += ['--set', 'hide_att=true']
             note += ' From now on neither team is told what the other is attempting, only where it is and what it completes.'
+        if not st['game'].get('mult_stack'):
+            # rules 27 (2 Jan 2027, Jeff's report): likewise, and a share lost that way earlier in the race is made good (mult_again)
+            sets += ['--set', 'mult_stack=true']
+            note += ' From now on 2x Reward and 3x Reward cards played together add up: two 2x Rewards make 3x.'
         try:
             return _ref('rules', '--race', race, '--note', note, *sets)
         except RefError as e:

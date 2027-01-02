@@ -429,6 +429,8 @@ def pick(cx):
     pk = cx.v['pick']
     drawn = pk['drawn']
     n = min(pk['n'], len(drawn))
+    if n > 3:                                # several reward cards together (rules 27): weigh the likeliest ones only
+        drawn = sorted(drawn, key=lambda c: (-cx.card_value(c), c))[:n + 3]
     if cx.b2:
         best = None
         import itertools
@@ -618,19 +620,27 @@ def unlock_steps(cx):
         steps += legs_to_steps(L)
     # 3x reward
     tri = [c for c in cx.hand if D.ctype(c)['id'] == 'triple']
-    if tri and D.prefs[cx.here]['ends'] == 'e' and not cx.me['triple'] and D.chals[cid]['reward'] >= 2:
-        steps.append({'op': 'play', 'card': tri[0]})
+    add_up = cx.g.s.get('mult_stack')        # rules 27: every reward card that works here counts
+    if tri and D.prefs[cx.here]['ends'] == 'e' and (add_up or not cx.me['triple']) and D.chals[cid]['reward'] >= 2:
+        steps += [{'op': 'play', 'card': c} for c in (tri if add_up else tri[:1])]
     # rules 23: 2x Reward where it works, and a Lucky Charm before a long-odds attempt
     dbl = [c for c in cx.hand if D.ctype(c).get('mult') and pref_fits(D, D.ctype(c).get('in'), cx.here)]
-    if dbl and not any(x.get('op') == 'play' and x['card'] in tri for x in steps) and not cx.me['triple'] \
+    if dbl and not any(x.get('op') == 'play' and x['card'] in tri for x in steps) and (add_up or not cx.me['triple']) \
             and D.chals[cid]['reward'] >= 2:
-        steps.append({'op': 'play', 'card': dbl[0]})
+        steps += [{'op': 'play', 'card': c} for c in (dbl if add_up else dbl[:1])]
     luck = [c for c in cx.hand if D.ctype(c)['id'] == 'lucky']
     if luck and not cx.me.get('lucky') and o[3] <= 0.5 and D.chals[cid]['retry'] not in ('garden', 'once_here', 'sunset', 'game'):
         steps.append({'op': 'play', 'card': luck[0]})
     st = {'op': 'chal', 'c': cid, 'site': o[0], 'until': int(r[3])}
     if D.chals[cid].get('needs_card'):
         st['eat'] = min(cx.hand, key=cx.card_value)
+        if add_up:                           # not one it plays first
+            gone = [x['card'] for x in steps if x['op'] == 'play']
+            left = [c for c in cx.hand if c not in gone]
+            if not left and gone:
+                left = [steps.pop()['card']]
+            if left:
+                st['eat'] = min(left, key=cx.card_value)
     steps.append(st)
     return steps
 

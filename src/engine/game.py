@@ -20,7 +20,7 @@ import re
 
 from router import Timetable, seg_ok, ride_ok, DAY, DAY0, is_we
 
-RULES_VERSION = 'jn-rules-26'      # what `ref.py new` starts; each race replays under its own committed version
+RULES_VERSION = 'jn-rules-27'      # what `ref.py new` starts; each race replays under its own committed version
 PLAYERS = ('claude', 'jeff')
 NAMES = {'claude': 'Claude bot', 'jeff': 'Jeff'}
 LEVELS = ('easy', 'medium', 'hard', 'hard_sk60')   # hard_sk60 (rules 22, 16 Dec 2026): Hard with a Shinkansen 60 card at the start
@@ -669,6 +669,8 @@ class Game:
                 s['wait_opp'] = True         # rules 10 (18 Nov 2026): a wait may end early when the opponent unlocks a prefecture
             if D.patch:
                 s['chal_patch'] = D.patch
+            if ver >= 27:
+                s['mult_stack'] = s['mult_in'] = True    # rules 27 (2 Jan 2027, Jeff's report): reward cards played together add up
             if ver >= 26:
                 s['hide_att'] = True         # rules 26 (29 Dec 2026, Jeff's request): neither team is told what the other is attempting
             if ver >= 25 and D.live_def:
@@ -966,6 +968,8 @@ class Game:
             new = [c for c in (s.get('chal_extra') or {}) if c not in seen]
             s['cdeck'] = sorted(s['cdeck'] + new, key=lambda c: self.R.u('deck2|' + c))
             s['deck2_in'] = True
+        if self.s.get('mult_stack') and not self.s.get('mult_in'):
+            self.mult_again()
         if self.s.get('rev_back'):
             self.golden_again()
         if self.s.get('hide_att'):
@@ -2509,7 +2513,18 @@ class Game:
             self.announce(t, 'curse', 'Curse of the Apprentice: %s may now attempt "%s" in any prefecture.' % (self.tag(by), c['name']))
         n = c['reward']
         tt = D.ctype(P['triple']) if P['triple'] else None
-        if P['triple'] and tt.get('mult'):
+        why = 'reward for "%s"' % c['name']
+        if s.get('mult_stack'):
+            # rules 27: every reward card played that works in this prefecture counts, one share each on top of the usual one
+            # (two 2x Rewards: 3x); one meant for other prefectures stays on
+            fit = [x for x in P.get('mults') or [] if self.mult_fits(x, pref)]
+            x = 1 + sum(self.mult_of(k) - 1 for k in fit)
+            if fit:
+                P['mults'] = [k for k in P['mults'] if k not in fit]
+                P['triple'] = P['mults'][-1] if P['mults'] else None
+                why += ' (%dx)' % x
+            draws = (n * x, x)
+        elif P['triple'] and tt.get('mult'):
             # rules 23: 2x Reward (a reward card with its own multiplier and prefectures)
             if pref_fits(D, tt.get('in'), pref):
                 P['triple'] = None
@@ -2523,7 +2538,7 @@ class Game:
             draws = (n, 1)
         if c.get('gives') == 'dam':
             self.give(pl, t, 'dam#%d' % (1 + sum(1 for q in PLAYERS for x in self.P(q)['hand'] if x.startswith('dam'))))
-        self.unlock(pl, t, pref, draws, 'reward for "%s"' % c['name'])
+        self.unlock(pl, t, pref, draws, why)
         if on_board:
             self.refill(t)
 
@@ -2607,6 +2622,8 @@ class Game:
             self.announce(t, 'pick', '%s drew %d and kept %s.' % (self.tag(pl), len(pk['drawn']), names), pl=pl)
         if self.check_finish(pl, t):
             return
+        if pk.get('back'):                   # a reward handed out late (mult_again): the decision it came before is asked again
+            return self.decide(pl, t, pk['back']['reason'], keep_plan=True, opts=pk['back']['opts'])
         if pk.get('night') or self.night_now(t):
             P['mode'] = 'night'
             if self.s.get('pick_wake') and not self.night_now(t):
@@ -2938,11 +2955,11 @@ class Game:
                 return 'started'
             return self.cont(pl, t) or 'started'
         if ty.get('mult'):
-            P['triple'] = card           # rules 23: 2x Reward shares 3x Reward's slot
+            more = self.play_mult(pl, card, here)    # rules 23: 2x Reward shares 3x Reward's slot (one card at a time until rules 27)
             if self.hidden():
-                self.note(pl, t, 'Played %s in %s.' % (ty['name'], D.pname(here)), 'card')
+                self.note(pl, t, 'Played %s in %s%s.' % (ty['name'], D.pname(here), more), 'card')
             else:
-                self.announce(t, 'card', '%s played %s in %s.' % (self.tag(pl), ty['name'], D.pname(here)), pl=pl)
+                self.announce(t, 'card', '%s played %s in %s%s.' % (self.tag(pl), ty['name'], D.pname(here), more), pl=pl)
             return 'next'
         if ty['id'] == 'lucky':
             P['lucky'] = card            # rules 23: the team's next challenge attempt gets better odds per try
@@ -2953,11 +2970,11 @@ class Game:
                 self.announce(t, 'card', '%s played %s.' % (self.tag(pl), ty['name']), pl=pl)
             return 'next'
         if ty['id'] == 'triple':
-            P['triple'] = card
+            more = self.play_mult(pl, card, here)
             if self.hidden():
-                self.note(pl, t, 'Played 3x Reward in %s.' % D.pname(here), 'card')
+                self.note(pl, t, 'Played 3x Reward in %s%s.' % (D.pname(here), more), 'card')
             else:
-                self.announce(t, 'card', '%s played 3x Reward in %s.' % (self.tag(pl), D.pname(here)), pl=pl)
+                self.announce(t, 'card', '%s played 3x Reward in %s%s.' % (self.tag(pl), D.pname(here), more), pl=pl)
             return 'next'
         if ty['id'] == 'reshuffle':
             old = list(self.s['board'])
@@ -3000,6 +3017,84 @@ class Game:
                 return 'started'
             return self.cont(pl, t) or 'started'
         return self.brk(pl, t, 'That card cannot be played now.')
+
+    # ---- reward cards (2x Reward in prefectures ending in O, 3x Reward in those ending in E)
+    def mult_of(self, card):
+        return self.D.ctype(card).get('mult') or 3
+
+    def mult_fits(self, card, pref):
+        ty = self.D.ctype(card)
+        return pref_fits(self.D, ty.get('in'), pref) if ty.get('mult') else self.D.prefs[pref]['ends'] == 'e'
+
+    def play_mult(self, pl, card, here):
+        P = self.P(pl)
+        P['triple'] = card
+        if not self.s.get('mult_stack'):
+            return ''
+        P['mults'] = (P.get('mults') or []) + [card]
+        fit = [k for k in P['mults'] if self.mult_fits(k, here)]
+        return ': your next challenge here pays %dx' % (1 + sum(self.mult_of(k) - 1 for k in fit)) if len(fit) > 1 else ''
+
+    def mult_again(self):
+        """Rule mult_stack switched on mid-race (2 Jan 2027, Jeff's report): before, a reward card played while another one was
+        still on took its place, and the first was lost. What was lost that way in this race is made good: a card still waiting
+        for its challenge counts again, and for a challenge already completed the missing share is drawn now."""
+        s, D = self.s, self.D
+        s['mult_in'] = True
+        kinds = {ty['name']: k for k, ty in D.ctypes.items() if ty.get('mult') or k == 'triple'}
+        for pl in PLAYERS:
+            P = self.P(pl)
+            if P['finished'] is not None:
+                continue
+            ev = [(e['t'], 0, e) for e in s['public'] if e['kind'] == 'chal_ok' and e.get('pl') == pl]
+            for e in P['log']:
+                m = re.match(r'Played (.+) in .+\.$', e['msg']) if e['k'] == 'card' else None
+                if m and m.group(1) in kinds:
+                    ev.append((e['t'], 1, kinds[m.group(1)] + '#1'))
+            held, slot, owed = [], None, []
+            for _t, played, e in sorted(ev, key=lambda x: x[:2]):
+                if played:
+                    held.append(e)
+                    slot = e
+                    continue
+                got = 1
+                if slot and self.mult_fits(slot, e['pref']):
+                    got, slot = self.mult_of(slot), None
+                due = 1 + sum(self.mult_of(k) - 1 for k in held if self.mult_fits(k, e['pref']))
+                held = [k for k in held if not self.mult_fits(k, e['pref'])]
+                if due > got and D.chals[e['cid']]['reward'] and not any(
+                        n['kind'] == 'curse' and n['t'] == e['t'] and n['text'].startswith('Curse of the Hidden Funnel: ') for n in s['public']):
+                    owed.append((e, got, due))
+            if held:
+                if P['triple']:
+                    held[-1] = P['triple']
+                P['mults'], P['triple'] = held, held[-1]
+            for e, got, due in owed:
+                self.mult_pay(pl, e, got, due)
+
+    def mult_pay(self, pl, e, got, due):
+        s, D = self.s, self.D
+        P = self.P(pl)
+        c = D.chals[e['cid']]
+        why = 'reward for "%s"' % c['name']
+        asked = pl in s['awaiting'] and P['orders'] is None
+        open_ = P['pick'] if asked and P['need'] == 'pick' else None
+        pk = open_ if open_ and open_['why'] == why else next((p for p in s['pending'] if p['kind'] == 'pick' and p['pl'] == pl and p['why'] == why), None)
+        t = P['decision_t'] if asked else s['now']
+        text = lambda k: 'Pick %d of: %s (%s)' % (k['n'], ', '.join(D.cname(x) for x in k['drawn']), k['why'])
+        if pk:                               # the reward is still to be picked from: it simply gets bigger
+            pk['drawn'] += [x for x in (self.draw_card(t) for _ in range(c['reward'] * (due - got))) if x]
+            pk['n'] += due - got
+            pk['why'] = why + ' (%dx)' % due
+            if pk is open_:
+                P['reason'] = text(pk)
+            return
+        self.offer(pl, t, (c['reward'] * (due - got), due - got), 'the rest of your %dx %s' % (due, why))
+        self.note(pl, t, 'Your reward cards for "%s" now add up to %dx: the missing share is drawn.' % (c['name'], due), 'card')
+        if asked and P['need'] == 'plan' and not P['pick'] and s['pending'] and s['pending'][-1]['kind'] == 'pick' and s['pending'][-1]['pl'] == pl:
+            pd = s['pending'].pop()
+            P['pick'] = {'drawn': pd['drawn'], 'n': pd['n'], 'why': pd['why'], 'back': {'reason': P['reason'], 'opts': P['opts']}}
+            self.decide(pl, t, text(pd), 'pick', keep_plan=True)
 
     def play_check(self, pl, st, t, at=None, U=None, OU=None):
         D = self.D
@@ -3375,6 +3470,8 @@ class Game:
             d['hide_att'] = True             # neither team is told what the other is attempting (likewise only when on)
         if s.get('live'):
             d['live'] = True                 # attempts unfold and stop for a choice (likewise only when on)
+        if s.get('mult_stack'):
+            d['mult_stack'] = True           # reward cards played together add up (likewise only when on)
         if s.get('rev_back'):
             d['rev_back'] = True             # a reversed curse may be reversed again (likewise only when on)
         if s.get('deck3'):
@@ -3400,6 +3497,8 @@ class Game:
             v['shut'], v['srch'] = P.get('shut') or {}, P.get('srch') or {}
         if self.hidden():
             v['teams'][pl].update({'hand': list(P['hand']), 'pass': P['pass'], 'triple': P['triple']})
+            if P.get('mults'):
+                v['teams'][pl]['mults'] = list(P['mults'])
             if P.get('lucky'):
                 v['teams'][pl]['lucky'] = P['lucky']
             for k in ('need', 'awaiting'):

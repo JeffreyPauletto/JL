@@ -1027,7 +1027,13 @@ function newPass(old,card){const ty=ctype(card);
 // the time by which an attempt has to be over. When attempts unfold (rules 25), a time without “run until it’s done” is only
 // the time you want to be asked, not an end
 function chalLimit(st,cid,o,t){const hi=bounds(t)[1];return lvPar(cid,o[0])&&!st.auto?hi:Math.min(st.until||hi,hi)}
-function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
+// reward cards played and still on (2x Reward in prefectures ending in O, 3x in those ending in E): they add up since rules 27,
+// before that a second one took the place of the first
+const multStack=()=>!!(S.pub&&S.pub.mult_stack),isMult=ty=>!!ty&&(ty.id==='triple'||!!ty.mult);
+const multFits=(c,p)=>{const ty=ctype(c);return ty.mult?prefFits(ty.in,p):PF[p][4]==='e'};
+const multsOn=me=>me.mults?me.mults.slice():me.triple?[me.triple]:[];
+const multX=(L,p)=>L.filter(c=>multFits(c,p)).reduce((x,c)=>x+(ctype(c).mult||3)-1,1);
+function simulate(V,steps){const me=ME();let mu=multsOn(me);const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
   let hand=me.hand.slice();if(V.need==='pick'&&S.keep)hand=hand.filter(c=>!(S.disc||[]).includes(c)).concat(S.keep.filter(c=>!(S.disc||[]).includes(c)));
   if(V.need==='respond'&&S.respond)hand=hand.filter(c=>c!==S.respond);
   let pass=me.pass?Object.assign({},me.pass):null;let unc=!!(F&&F.unc);const recs=[],errs=[];let stop=false;
@@ -1051,12 +1057,14 @@ function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.a
       const o=opts.find(x=>x[0]===(st.site??-1));if(!o){E('"'+CH[cid].name+'" cannot be done from '+sn(at)+'.');return}
       if(CH[cid].needs_card&&!hand.length){E('you need a card to eat.');return}
       if(!unc){const e=chalTimeCheck(cid,o,at,t,chalLimit(st,cid,o,t));if(e){E(e);return}}
+      r.x=multX(mu,here);mu=mu.filter(c=>!multFits(c,here));
       r.o=o;r.exp=expectMins(cid,o,at,t);U.add(here);unc=true;pass=(pass&&pass.t0!=null)?null:pass;
       const em=Math.round(r.exp!=null?r.exp:60);t=Math.min(chalLimit(st,cid,o,t),t+em);ready=t}
     else if(st.op==='play'){const card=st.card;if(!hand.includes(card)){E('you do not hold '+cname(card)+'.');return}
       const e=playCheck(st,t,at,U,OU);if(e){E(e);return}hand.splice(hand.indexOf(card),1);const ty=ctype(card);
       if(ty.kind==='sk'){const old=pass;pass=newPass(pass,card);if(pass.mins!=null)r.passMins=pass.mins;
         else if(old&&old.t0==null)r.note='This replaces the unused '+(old.cards?old.cards.length+' Shinkansen cards':cname(old.card))+' you played before.'}
+      if(isMult(ty)){mu=multStack()?mu.concat(card):[card];r.x=multX(mu,spref(at))}
       if(ty.kind==='unlock')U.add(spref(at))}
     else if(st.op==='wait'&&st.opp!=null){const q=+st.opp;if(!waitOppOn()){E('waiting for the bot is not available in this race.');return}
       // rule wait_opp (mirror of Game.start_wait): skipped if the bot has already unlocked q; otherwise ends when it does, or at `until`
@@ -1069,7 +1077,7 @@ function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.a
     else E('unknown step');
     r.tb=t;r.at1=at});
   if(nightNow(t)){const d=dayOf(t)+((t%DAY)>=C.T_END?1:0);t=d*DAY+C.T_START+(firstNight?((me.debt||0)+lateExtra()):0);ready=Math.max(ready,t)}
-  return {recs,errs,end:{at,t,ready,U,hand,pass,unc,OU}}}
+  return {recs,errs,end:{at,t,ready,U,hand,pass,unc,OU,mu}}}
 function project(){if(!S.V||!ME()){S.proj=null;return}S.proj=simulate(S.V,S.plan)}
 
 // ---------------------------------------------------------------- map
@@ -1274,7 +1282,7 @@ function mapClick(e){if(S.replay)return;const p=toMap(e);let best=-1,bd=Infinity
 // The referee runs in worker.js (Pyodide + engine/offline.py). LDB has the interface of the claude.ai database the
 // page was written for; a sealed doc the page writes goes straight to the referee, and its result comes back as docs.
 const APP={worker:null,seq:0,pending:{},ready:false,race:null,docs:null,orders:{},photos:{},results:[],races:[],subs:{},
-  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,finOf:{},finAsk:{},det:{},version:'1.15 (401b50f1a903)'};
+  busy:'',progress:'',err:null,tag:null,season:null,update:null,confirm:null,note:null,finOf:{},finAsk:{},det:{},version:'1.16 (c7056fd0795f)'};
 function wcall(cmd,args){return new Promise((res,rej)=>{const id=++APP.seq;APP.pending[id]={res,rej};APP.worker.postMessage({id,cmd,args:args||{}})})}
 const LDB={doc(path){return {onSnapshot(cb){(APP.subs[path]=APP.subs[path]||[]).push(cb);ldbFire(path);return ()=>{}},set(d){return ldbSet(path,d)}}},
   collection(path){return {onSnapshot(cb){const k='c:'+path;(APP.subs[k]=APP.subs[k]||[]).push(cb);ldbFire(k);return ()=>{}}}}};
@@ -2420,11 +2428,13 @@ function renderPlan0(fresh){if(!fresh)project();const el=$('planPanel'),V=S.V,P=
   renderTray();renderRoutes();drawDynamic()}
 function stepIcon(r){const st=r.st;if(st.op==='chal')return ico(ICONS.chal[st.c]);if(st.op==='play')return ico(ICONS.card[ctype(st.card)&&ctype(st.card).id]);if(st.op==='wait')return uico(st.until%DAY===C.T_START?'bed':'wait');return ''}
 function kindTag(l){return '<span class="tag '+(l.kind==='sk'?'sk':l.kind==='ltd'?'ltd':l.kind==='ferry'?'ferry':'')+'">'+esc(l.name)+'</span>'}
+// what a challenge pays with reward cards on: three times the cards, keep three
+const rewTxt=(n,x)=>n&&x>1?cardsTxt(n*x)+', keep '+x:cardsTxt(n);
 function stepHtml(r){const st=r.st;if(st.op==='ride'&&r.leg){const L=r.leg;return '<b class="mono">'+esc(fmtS(L.dep,S.V.t))+'</b> '+esc(sn(L.from))+' → <b>'+esc(sn(L.to))+'</b> <b class="mono">'+esc(fmtS(L.arr,S.V.t))+'</b><div class="small muted">'+kindTag(L)+(spref(L.from)!==spref(L.to)?' into '+esc(pn(spref(L.to))):'')+'</div>'+
     (r.unls||[]).map(u=>'<div class="small">Plays <b>'+esc(cname(u.card))+'</b> on this train: unlocks <b>'+esc(pn(u.K))+'</b> at <span class="mono">'+esc(hm(u.tk))+'</span></div>').join('')}
-  if(st.op==='chal'){const c=CH[st.c];return 'Attempt <b>'+esc(c.name)+'</b> for '+cardsTxt(c.reward)+(r.o?'<div class="small muted">'+esc(r.o[4]==='here'||r.o[4]==='nearby'?'From '+sn(r.at0):r.o[4]==='apprentice'?'Apprentice':r.o[4])+(r.exp!=null?', about '+dur(Math.round(r.exp))+' expected':'')+(chalUntilTxt(st)?', '+chalUntilTxt(st):'')+'</div>':'')}
+  if(st.op==='chal'){const c=CH[st.c];return 'Attempt <b>'+esc(c.name)+'</b> for '+rewTxt(c.reward,r.x)+(r.o?'<div class="small muted">'+esc(r.o[4]==='here'||r.o[4]==='nearby'?'From '+sn(r.at0):r.o[4]==='apprentice'?'Apprentice':r.o[4])+(r.exp!=null?', about '+dur(Math.round(r.exp))+' expected':'')+(chalUntilTxt(st)?', '+chalUntilTxt(st):'')+'</div>':'')}
   if(st.op==='play')return 'Play <b>'+esc(cname(st.card))+'</b>'+(st.pref?' on '+esc(pn(st.pref)):'')+(st.steal?', steal '+esc(cname(st.steal)):'')+(st.trip?' on the '+esc(RT[st.trip[0]][0]):'')+
-    (r.passMins!=null?'<div class="small muted">Your Shinkansen pass now allows '+r.passMins+' minutes.</div>':'')+(r.note?'<div class="small warn">'+esc(r.note)+'</div>':'');
+    (r.passMins!=null?'<div class="small muted">Your Shinkansen pass now allows '+r.passMins+' minutes.</div>':'')+(r.x>1?'<div class="small muted">Your next challenge in '+esc(pn(spref(r.at0)))+' pays '+r.x+'x.</div>':'')+(r.note?'<div class="small warn">'+esc(r.note)+'</div>':'');
   if(st.op==='wait'&&st.opp!=null)return 'Wait until the bot unlocks <b>'+esc(pn(+st.opp))+'</b>, at most until <span class="mono">'+esc(fmtS(st.until,S.V.t))+'</span>'+
     (r.oppWait?'<div class="small muted">Ends the moment the bot unlocks it; later steps are checked then.</div>':'<div class="small muted">The bot has already unlocked it: no wait.</div>');
   if(st.op==='wait')return 'Wait until <b class="mono">'+esc(fmtS(st.until,S.V.t))+'</b>'+(st.until%DAY===C.T_START?'<div class="small muted">Stop for the night</div>':'');return esc(st.op)}
@@ -2675,6 +2685,9 @@ function chalDo(cid,E,st){const c=CH[cid],me=ME(),here=spref(E.at),P=esc(pn(here
   if(me.forbidden.includes(cid)&&!appr)return p('Blocked for you.','err');
   if(me.once.includes(cid))return p('Your one attempt is used.','err');
   if(E.U.has(here))return '';
+  const x=multX(E.mu||[],here),pay=x>1&&c.reward?p('Your reward cards make it <b>'+x+'x</b> here: draw '+c.reward*x+', keep '+x+'.'):'';
+  return pay+chalDo1(cid,E,st)}
+function chalDo1(cid,E,st){const c=CH[cid],me=ME(),here=spref(E.at),P=esc(pn(here));const appr=me.apprentice.includes(cid),onB=S.pub.board.includes(cid);const p=(t,k)=>'<p class="'+(k||'')+'">'+t+'</p>';
   if(c.needs_card&&!E.hand.length)return p('You need a card in your hand to eat.','muted');
   let opts=optionsAt(cid,E.at);if(appr&&!onB)opts=[[-1,30,10,0.5,'apprentice']];
   const used=c.retry==='new_station'&&(me.tried[cid]||[]).includes(E.at);
@@ -2750,7 +2763,7 @@ function bindChal(){const el=$('addBody'),all=(q,f)=>el.querySelectorAll(q).forE
     if(untilErr(cid,S.chalUntil[key],E.t)){if(inp)untilShow(inp);return}
     const u=Math.min(toAbs(S.chalUntil[key]||hm(bounds(E.t)[1]),E.t),bounds(E.t)[1]);addChal(E,{op:'chal',c:cid,site:+site,until:u})})}
 function addChal(E,st){if(CH[st.c].needs_card){const h=E.hand;if(h.length)st.eat=h.includes(S.eat)?S.eat:h[0]}
-  const tri=E.hand.find(c=>ctype(c).id==='triple');if(tri&&PF[spref(E.at)][4]==='e'&&!ME().triple)S.plan.push({op:'play',card:tri});
+  const tri=E.hand.find(c=>ctype(c).id==='triple');if(tri&&PF[spref(E.at)][4]==='e'&&multX(E.mu||[],spref(E.at))===1)S.plan.push({op:'play',card:tri});
   if(nightFirst(E))S.plan.push({op:'wait',until:dayOf(E.t)*DAY+C.T_START});
   S.plan.push(st);renderPlan()}
 // You arrived just before 20:00 and the transfer here ends after it: the planner’s clock is at the next morning already, but the referee
@@ -2761,9 +2774,12 @@ function nearView(el){if(!el||isWide())return;const r=el.getBoundingClientRect()
   if(r.bottom>lim)window.scrollBy({top:Math.min(r.bottom-lim,r.top-top-70),behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 // ---------------------------------------------------------------- your hand: the power-up cards, and the picked one with its choices
 function planCards(){const out=[];for(const st of S.plan){if(st.op==='play'&&st.card)out.push(st.card);else if(st.op==='ride')out.push(...unlockList(st));if(st.op==='chal'&&st.eat)out.push(st.eat)}return out}
+function multTxt(L){return [['o',c=>!!ctype(c).mult],['e',c=>!ctype(c).mult]].map(([v,f])=>{const g=L.filter(f);if(!g.length)return '';const x=g.reduce((a,c)=>a+(ctype(c).mult||3)-1,1);
+  return '<p class="small" style="margin-top:4px"><span class="tag">'+esc(cname(g[0]))+(g.length>1?', '+g.length+' cards':'')+'</span> Your next challenge in a prefecture ending in '+v.toUpperCase()+' pays '+x+'x.</p>'}).join('')}
 function cardsHtml(){const E=S.proj.end,bot=BOT();const used=planCards().filter(c=>!E.hand.includes(c));const ids=E.hand.concat(used);const sel=ids.includes(S.selH)?S.selH:ids[0];
   const pass=E.pass?'<p class="small" style="margin-top:4px"><span class="tag sk">Shinkansen pass</span> '+(passMins(E.pass)?passMins(E.pass)+' minutes':esc(CT[E.pass.type].name.replace('Shinkansen: ','')))+(E.pass.t0!=null?', in use since '+esc(hm(E.pass.t0)):', ready. It starts when you board')+'.</p>':'';
-  return toolHead('Hand','At '+atTxt(E),'<span class="ctx">'+E.hand.length+' of '+C.HAND_MAX+'</span>')+pass+
+  const mult=multTxt(E.mu||[]);
+  return toolHead('Hand','At '+atTxt(E),'<span class="ctx">'+E.hand.length+' of '+C.HAND_MAX+'</span>')+pass+mult+
     (ids.length?strip('hand',ids.map(c=>{const u=!E.hand.includes(c);return puFace(c,{attrs:'data-selh="'+c+'" aria-pressed="'+(c===sel)+'"',on:c===sel,cls:u?'used':'',st:u?{k:'mute',t:'In your plan'}:cardState(c,E),mark:u?'<span class="mark plan">In plan</span>':''})}))+handDetail(sel,E,!E.hand.includes(sel)):
       '<p class="cards-none">No cards yet. Complete challenges to draw some.</p>')+
     (SECRET()||!bot?'':'<details style="margin-top:12px"><summary>The bot’s hand ('+(bot.hand||[]).length+')</summary><p class="small" style="margin-top:4px">'+((bot.hand||[]).map(c=>esc(cname(c))).join(', ')||'Empty')+'</p></details>')}
@@ -3100,7 +3116,7 @@ function rulesHtml(){return '<div class="stack rules">'+
     '<p><b>Power-up deck.</b> 120 cards, 39 kinds: the 23 from the show plus 16 made up for this game. New Shinkansen cards: 15 and 90 minutes, and unlimited from a Chubu prefecture, a Kyushu prefecture or a prefecture ending in O. New Unlock cards: a Tohoku, Kyushu, Kansai, Chubu, or Chugoku or Shikoku prefecture, or one ending in A. 2x Reward: draw twice the cards and keep two, in a prefecture ending in O. Lucky Charm: your next attempt has one and a half times the chance per try (at most 95%). Curses: Butterfingers (half the chance per try on the other team’s next attempt), the Late Start (their next day starts an hour late) and the Lost Ticket (they lose their Shinkansen pass, or else a Shinkansen card).</p>':'<p><b>Challenge deck.</b> 90 challenges: the 45 from the show plus 45 more (30 made up for this game, 15 adapted from kinds of challenge in earlier Jet Lag seasons). None averages more than 3 hours at a typical station.</p>'):'')+
   (liveOn()?'<p><b>Attempts.</b> An attempt plays out try by try. <b>Practising</b>, you get better with every miss, and lose that if you leave. <b>Searching</b>, every miss makes it likelier that there is nothing here, until the next spot looks better. <b>Waiting</b>, trains pass at the times in the timetable, and other things build up in stages and can slip back. <b>Visiting</b> takes you to a real place at its real distance, which may be shut when you get there.</p>'+
     '<p>It stops when there is something to decide: staying and moving on are close, another good way out has come up'+(hideAtt()?'':', the bot has started the same challenge')+', or it is getting long. You can carry on, move on, switch to another challenge, play an Unlock card or stop. “Run until it’s done” turns the questions off. A challenge counts the moment it is done; if you give up, you first go back to the station. The bot’s attempts work the same way.'+(hideAtt()?' You do not see what it is attempting, and it does not see what you are: both teams only learn where the other is and what it completes.':'')+'</p>':'')+
-  '<p><b>Rewards.</b> A challenge shows how many power-up cards you draw; you keep one. Hand limit '+C.HAND_MAX+'.</p>'+
+  '<p><b>Rewards.</b> A challenge shows how many power-up cards you draw; you keep one. Hand limit '+C.HAND_MAX+'.'+(multStack()?' 2x Reward and 3x Reward add shares: with one 2x you draw twice the cards and keep two, with two of them three times the cards and keep three. One that does not work in the prefecture you complete a challenge in stays on.':'')+'</p>'+
   '<p><b>Shinkansen.</b> Bullet trains (including Tsubasa and Komachi) need a Shinkansen card. A card covers one Shinkansen journey; changes between Shinkansen trains are fine.'+(stackOn()?' Minute cards played together before you board add up: two 30-minute cards make one 60-minute journey (a card played between Shinkansen trains starts a new journey).':'')+' Limited expresses, ferries and buses are free.</p>'+
   '<p><b>Days.</b> Play runs 08:00 to 20:00. A ride you are already on may finish by 22:00; the overrun comes off your next morning.</p>'+
   (HAS_WE?'<p><b>Weekends.</b> Each game day has a real date (Day 1 is Wednesday 20 May 2026). On Saturdays, Sundays and holidays JR runs its weekend timetable: some trains run only on weekdays, others only at weekends (more Nozomi, for one). JR has one timetable for Saturdays, Sundays and holidays alike. The named limited expresses, rapids and Shinkansen run to JR’s published times; other local trains are still modelled and run the same every day. Weekend days are marked <span class="wk">Saturday: weekend timetable</span>.</p>':'')+

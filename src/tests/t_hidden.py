@@ -86,7 +86,7 @@ def race(a):
     if D is None:
         D = G.Data(ROOT)
     R = G.Rand(hashlib.sha256(b'hidden|%d' % seed).digest())
-    g = G.Game.initial(D, R, 'hid%d' % seed, la, os.environ.get('RULES', 'jn-rules-26'))
+    g = G.Game.initial(D, R, 'hid%d' % seed, la, os.environ.get('RULES', 'jn-rules-27'))
     keys = {pl: hashlib.sha256(('h|%d|%s' % (seed, pl)).encode()).digest() for pl in G.PLAYERS}
     lv = {'claude': la, 'jeff': lb}
     C, bad = collections.Counter(), []

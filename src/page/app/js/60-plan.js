@@ -41,11 +41,13 @@ function renderPlan0(fresh){if(!fresh)project();const el=$('planPanel'),V=S.V,P=
   renderTray();renderRoutes();drawDynamic()}
 function stepIcon(r){const st=r.st;if(st.op==='chal')return ico(ICONS.chal[st.c]);if(st.op==='play')return ico(ICONS.card[ctype(st.card)&&ctype(st.card).id]);if(st.op==='wait')return uico(st.until%DAY===C.T_START?'bed':'wait');return ''}
 function kindTag(l){return '<span class="tag '+(l.kind==='sk'?'sk':l.kind==='ltd'?'ltd':l.kind==='ferry'?'ferry':'')+'">'+esc(l.name)+'</span>'}
+// what a challenge pays with reward cards on: three times the cards, keep three
+const rewTxt=(n,x)=>n&&x>1?cardsTxt(n*x)+', keep '+x:cardsTxt(n);
 function stepHtml(r){const st=r.st;if(st.op==='ride'&&r.leg){const L=r.leg;return '<b class="mono">'+esc(fmtS(L.dep,S.V.t))+'</b> '+esc(sn(L.from))+' → <b>'+esc(sn(L.to))+'</b> <b class="mono">'+esc(fmtS(L.arr,S.V.t))+'</b><div class="small muted">'+kindTag(L)+(spref(L.from)!==spref(L.to)?' into '+esc(pn(spref(L.to))):'')+'</div>'+
     (r.unls||[]).map(u=>'<div class="small">Plays <b>'+esc(cname(u.card))+'</b> on this train: unlocks <b>'+esc(pn(u.K))+'</b> at <span class="mono">'+esc(hm(u.tk))+'</span></div>').join('')}
-  if(st.op==='chal'){const c=CH[st.c];return 'Attempt <b>'+esc(c.name)+'</b> for '+cardsTxt(c.reward)+(r.o?'<div class="small muted">'+esc(r.o[4]==='here'||r.o[4]==='nearby'?'From '+sn(r.at0):r.o[4]==='apprentice'?'Apprentice':r.o[4])+(r.exp!=null?', about '+dur(Math.round(r.exp))+' expected':'')+(chalUntilTxt(st)?', '+chalUntilTxt(st):'')+'</div>':'')}
+  if(st.op==='chal'){const c=CH[st.c];return 'Attempt <b>'+esc(c.name)+'</b> for '+rewTxt(c.reward,r.x)+(r.o?'<div class="small muted">'+esc(r.o[4]==='here'||r.o[4]==='nearby'?'From '+sn(r.at0):r.o[4]==='apprentice'?'Apprentice':r.o[4])+(r.exp!=null?', about '+dur(Math.round(r.exp))+' expected':'')+(chalUntilTxt(st)?', '+chalUntilTxt(st):'')+'</div>':'')}
   if(st.op==='play')return 'Play <b>'+esc(cname(st.card))+'</b>'+(st.pref?' on '+esc(pn(st.pref)):'')+(st.steal?', steal '+esc(cname(st.steal)):'')+(st.trip?' on the '+esc(RT[st.trip[0]][0]):'')+
-    (r.passMins!=null?'<div class="small muted">Your Shinkansen pass now allows '+r.passMins+' minutes.</div>':'')+(r.note?'<div class="small warn">'+esc(r.note)+'</div>':'');
+    (r.passMins!=null?'<div class="small muted">Your Shinkansen pass now allows '+r.passMins+' minutes.</div>':'')+(r.x>1?'<div class="small muted">Your next challenge in '+esc(pn(spref(r.at0)))+' pays '+r.x+'x.</div>':'')+(r.note?'<div class="small warn">'+esc(r.note)+'</div>':'');
   if(st.op==='wait'&&st.opp!=null)return 'Wait until the bot unlocks <b>'+esc(pn(+st.opp))+'</b>, at most until <span class="mono">'+esc(fmtS(st.until,S.V.t))+'</span>'+
     (r.oppWait?'<div class="small muted">Ends the moment the bot unlocks it; later steps are checked then.</div>':'<div class="small muted">The bot has already unlocked it: no wait.</div>');
   if(st.op==='wait')return 'Wait until <b class="mono">'+esc(fmtS(st.until,S.V.t))+'</b>'+(st.until%DAY===C.T_START?'<div class="small muted">Stop for the night</div>':'');return esc(st.op)}
@@ -296,6 +298,9 @@ function chalDo(cid,E,st){const c=CH[cid],me=ME(),here=spref(E.at),P=esc(pn(here
   if(me.forbidden.includes(cid)&&!appr)return p('Blocked for you.','err');
   if(me.once.includes(cid))return p('Your one attempt is used.','err');
   if(E.U.has(here))return '';
+  const x=multX(E.mu||[],here),pay=x>1&&c.reward?p('Your reward cards make it <b>'+x+'x</b> here: draw '+c.reward*x+', keep '+x+'.'):'';
+  return pay+chalDo1(cid,E,st)}
+function chalDo1(cid,E,st){const c=CH[cid],me=ME(),here=spref(E.at),P=esc(pn(here));const appr=me.apprentice.includes(cid),onB=S.pub.board.includes(cid);const p=(t,k)=>'<p class="'+(k||'')+'">'+t+'</p>';
   if(c.needs_card&&!E.hand.length)return p('You need a card in your hand to eat.','muted');
   let opts=optionsAt(cid,E.at);if(appr&&!onB)opts=[[-1,30,10,0.5,'apprentice']];
   const used=c.retry==='new_station'&&(me.tried[cid]||[]).includes(E.at);
@@ -371,7 +376,7 @@ function bindChal(){const el=$('addBody'),all=(q,f)=>el.querySelectorAll(q).forE
     if(untilErr(cid,S.chalUntil[key],E.t)){if(inp)untilShow(inp);return}
     const u=Math.min(toAbs(S.chalUntil[key]||hm(bounds(E.t)[1]),E.t),bounds(E.t)[1]);addChal(E,{op:'chal',c:cid,site:+site,until:u})})}
 function addChal(E,st){if(CH[st.c].needs_card){const h=E.hand;if(h.length)st.eat=h.includes(S.eat)?S.eat:h[0]}
-  const tri=E.hand.find(c=>ctype(c).id==='triple');if(tri&&PF[spref(E.at)][4]==='e'&&!ME().triple)S.plan.push({op:'play',card:tri});
+  const tri=E.hand.find(c=>ctype(c).id==='triple');if(tri&&PF[spref(E.at)][4]==='e'&&multX(E.mu||[],spref(E.at))===1)S.plan.push({op:'play',card:tri});
   if(nightFirst(E))S.plan.push({op:'wait',until:dayOf(E.t)*DAY+C.T_START});
   S.plan.push(st);renderPlan()}
 // You arrived just before 20:00 and the transfer here ends after it: the planner’s clock is at the next morning already, but the referee
@@ -382,9 +387,12 @@ function nearView(el){if(!el||isWide())return;const r=el.getBoundingClientRect()
   if(r.bottom>lim)window.scrollBy({top:Math.min(r.bottom-lim,r.top-top-70),behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 // ---------------------------------------------------------------- your hand: the power-up cards, and the picked one with its choices
 function planCards(){const out=[];for(const st of S.plan){if(st.op==='play'&&st.card)out.push(st.card);else if(st.op==='ride')out.push(...unlockList(st));if(st.op==='chal'&&st.eat)out.push(st.eat)}return out}
+function multTxt(L){return [['o',c=>!!ctype(c).mult],['e',c=>!ctype(c).mult]].map(([v,f])=>{const g=L.filter(f);if(!g.length)return '';const x=g.reduce((a,c)=>a+(ctype(c).mult||3)-1,1);
+  return '<p class="small" style="margin-top:4px"><span class="tag">'+esc(cname(g[0]))+(g.length>1?', '+g.length+' cards':'')+'</span> Your next challenge in a prefecture ending in '+v.toUpperCase()+' pays '+x+'x.</p>'}).join('')}
 function cardsHtml(){const E=S.proj.end,bot=BOT();const used=planCards().filter(c=>!E.hand.includes(c));const ids=E.hand.concat(used);const sel=ids.includes(S.selH)?S.selH:ids[0];
   const pass=E.pass?'<p class="small" style="margin-top:4px"><span class="tag sk">Shinkansen pass</span> '+(passMins(E.pass)?passMins(E.pass)+' minutes':esc(CT[E.pass.type].name.replace('Shinkansen: ','')))+(E.pass.t0!=null?', in use since '+esc(hm(E.pass.t0)):', ready. It starts when you board')+'.</p>':'';
-  return toolHead('Hand','At '+atTxt(E),'<span class="ctx">'+E.hand.length+' of '+C.HAND_MAX+'</span>')+pass+
+  const mult=multTxt(E.mu||[]);
+  return toolHead('Hand','At '+atTxt(E),'<span class="ctx">'+E.hand.length+' of '+C.HAND_MAX+'</span>')+pass+mult+
     (ids.length?strip('hand',ids.map(c=>{const u=!E.hand.includes(c);return puFace(c,{attrs:'data-selh="'+c+'" aria-pressed="'+(c===sel)+'"',on:c===sel,cls:u?'used':'',st:u?{k:'mute',t:'In your plan'}:cardState(c,E),mark:u?'<span class="mark plan">In plan</span>':''})}))+handDetail(sel,E,!E.hand.includes(sel)):
       '<p class="cards-none">No cards yet. Complete challenges to draw some.</p>')+
     (SECRET()||!bot?'':'<details style="margin-top:12px"><summary>The bot’s hand ('+(bot.hand||[]).length+')</summary><p class="small" style="margin-top:4px">'+((bot.hand||[]).map(c=>esc(cname(c))).join(', ')||'Empty')+'</p></details>')}

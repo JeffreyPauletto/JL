@@ -145,7 +145,13 @@ function newPass(old,card){const ty=ctype(card);
 // the time by which an attempt has to be over. When attempts unfold (rules 25), a time without “run until it’s done” is only
 // the time you want to be asked, not an end
 function chalLimit(st,cid,o,t){const hi=bounds(t)[1];return lvPar(cid,o[0])&&!st.auto?hi:Math.min(st.until||hi,hi)}
-function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
+// reward cards played and still on (2x Reward in prefectures ending in O, 3x in those ending in E): they add up since rules 27,
+// before that a second one took the place of the first
+const multStack=()=>!!(S.pub&&S.pub.mult_stack),isMult=ty=>!!ty&&(ty.id==='triple'||!!ty.mult);
+const multFits=(c,p)=>{const ty=ctype(c);return ty.mult?prefFits(ty.in,p):PF[p][4]==='e'};
+const multsOn=me=>me.mults?me.mults.slice():me.triple?[me.triple]:[];
+const multX=(L,p)=>L.filter(c=>multFits(c,p)).reduce((x,c)=>x+(ctype(c).mult||3)-1,1);
+function simulate(V,steps){const me=ME();let mu=multsOn(me);const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
   let hand=me.hand.slice();if(V.need==='pick'&&S.keep)hand=hand.filter(c=>!(S.disc||[]).includes(c)).concat(S.keep.filter(c=>!(S.disc||[]).includes(c)));
   if(V.need==='respond'&&S.respond)hand=hand.filter(c=>c!==S.respond);
   let pass=me.pass?Object.assign({},me.pass):null;let unc=!!(F&&F.unc);const recs=[],errs=[];let stop=false;
@@ -169,12 +175,14 @@ function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.a
       const o=opts.find(x=>x[0]===(st.site??-1));if(!o){E('"'+CH[cid].name+'" cannot be done from '+sn(at)+'.');return}
       if(CH[cid].needs_card&&!hand.length){E('you need a card to eat.');return}
       if(!unc){const e=chalTimeCheck(cid,o,at,t,chalLimit(st,cid,o,t));if(e){E(e);return}}
+      r.x=multX(mu,here);mu=mu.filter(c=>!multFits(c,here));
       r.o=o;r.exp=expectMins(cid,o,at,t);U.add(here);unc=true;pass=(pass&&pass.t0!=null)?null:pass;
       const em=Math.round(r.exp!=null?r.exp:60);t=Math.min(chalLimit(st,cid,o,t),t+em);ready=t}
     else if(st.op==='play'){const card=st.card;if(!hand.includes(card)){E('you do not hold '+cname(card)+'.');return}
       const e=playCheck(st,t,at,U,OU);if(e){E(e);return}hand.splice(hand.indexOf(card),1);const ty=ctype(card);
       if(ty.kind==='sk'){const old=pass;pass=newPass(pass,card);if(pass.mins!=null)r.passMins=pass.mins;
         else if(old&&old.t0==null)r.note='This replaces the unused '+(old.cards?old.cards.length+' Shinkansen cards':cname(old.card))+' you played before.'}
+      if(isMult(ty)){mu=multStack()?mu.concat(card):[card];r.x=multX(mu,spref(at))}
       if(ty.kind==='unlock')U.add(spref(at))}
     else if(st.op==='wait'&&st.opp!=null){const q=+st.opp;if(!waitOppOn()){E('waiting for the bot is not available in this race.');return}
       // rule wait_opp (mirror of Game.start_wait): skipped if the bot has already unlocked q; otherwise ends when it does, or at `until`
@@ -187,5 +195,5 @@ function simulate(V,steps){const me=ME();const F=draftFrom(V);let at=F?F.at:me.a
     else E('unknown step');
     r.tb=t;r.at1=at});
   if(nightNow(t)){const d=dayOf(t)+((t%DAY)>=C.T_END?1:0);t=d*DAY+C.T_START+(firstNight?((me.debt||0)+lateExtra()):0);ready=Math.max(ready,t)}
-  return {recs,errs,end:{at,t,ready,U,hand,pass,unc,OU}}}
+  return {recs,errs,end:{at,t,ready,U,hand,pass,unc,OU,mu}}}
 function project(){if(!S.V||!ME()){S.proj=null;return}S.proj=simulate(S.V,S.plan)}
