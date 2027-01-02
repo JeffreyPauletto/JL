@@ -605,6 +605,11 @@ def _ensure_engine(race):
             # rules 27 (2 Jan 2027, Jeff's report): likewise, and a share lost that way earlier in the race is made good (mult_again)
             sets += ['--set', 'mult_stack=true']
             note += ' From now on 2x Reward and 3x Reward cards played together add up: two 2x Rewards make 3x.'
+        if not st['game'].get('luck_stack'):
+            # rules 28 (2 Jan 2027, Jeff's request): likewise (luck_again)
+            sets += ['--set', 'luck_stack=true']
+            note += (' Lucky Charms played together add up as well: two make each try twice as likely. So do Curses of '
+                     'Butterfingers: two leave a third of the chance.')
         try:
             return _ref('rules', '--race', race, '--note', note, *sets)
         except RefError as e:

@@ -631,6 +631,8 @@ def unlock_steps(cx):
     luck = [c for c in cx.hand if D.ctype(c)['id'] == 'lucky']
     if luck and not cx.me.get('lucky') and o[3] <= 0.5 and D.chals[cid]['retry'] not in ('garden', 'once_here', 'sunset', 'game'):
         steps.append({'op': 'play', 'card': luck[0]})
+        if cx.g.s.get('luck_stack'):         # rules 28: more of them while the odds stay long
+            steps += [{'op': 'play', 'card': c} for k, c in enumerate(luck[1:], 1) if o[3] * (1 + 0.5 * k) <= 0.5]
     st = {'op': 'chal', 'c': cid, 'site': o[0], 'until': int(r[3])}
     if D.chals[cid].get('needs_card'):
         st['eat'] = min(cx.hand, key=cx.card_value)

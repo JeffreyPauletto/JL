@@ -20,7 +20,7 @@ import re
 
 from router import Timetable, seg_ok, ride_ok, DAY, DAY0, is_we
 
-RULES_VERSION = 'jn-rules-27'      # what `ref.py new` starts; each race replays under its own committed version
+RULES_VERSION = 'jn-rules-28'      # what `ref.py new` starts; each race replays under its own committed version
 PLAYERS = ('claude', 'jeff')
 NAMES = {'claude': 'Claude bot', 'jeff': 'Jeff'}
 LEVELS = ('easy', 'medium', 'hard', 'hard_sk60')   # hard_sk60 (rules 22, 16 Dec 2026): Hard with a Shinkansen 60 card at the start
@@ -669,6 +669,8 @@ class Game:
                 s['wait_opp'] = True         # rules 10 (18 Nov 2026): a wait may end early when the opponent unlocks a prefecture
             if D.patch:
                 s['chal_patch'] = D.patch
+            if ver >= 28:
+                s['luck_stack'] = s['luck_in'] = True    # rules 28 (2 Jan 2027, Jeff's request): so do Lucky Charms and Butterfingers
             if ver >= 27:
                 s['mult_stack'] = s['mult_in'] = True    # rules 27 (2 Jan 2027, Jeff's report): reward cards played together add up
             if ver >= 26:
@@ -970,6 +972,8 @@ class Game:
             s['deck2_in'] = True
         if self.s.get('mult_stack') and not self.s.get('mult_in'):
             self.mult_again()
+        if self.s.get('luck_stack') and not self.s.get('luck_in'):
+            self.luck_again()
         if self.s.get('rev_back'):
             self.golden_again()
         if self.s.get('hide_att'):
@@ -1642,7 +1646,7 @@ class Game:
         if res is None:
             return self.brk(pl, t, 'Not enough time left today for %s from here.' % c['name'])
         ok, t_end, n, detail = res
-        if mult != 1:
+        if mult != 1 or self.s.get('luck_stack') and (self.P(pl).get('lucky') or self.effects('butter', pl)):
             self.use_chance(pl, t, c['name'], mult)
         P['mode'] = 'chal'
         P['act'] = {'op': 'chal', 'c': cid, 'site': site, 'start': t, 'end': t_end, 'ok': ok, 'n': n, 'label': o[4],
@@ -1672,6 +1676,11 @@ class Game:
     def chance_mult(self, pl):
         """Rules 23: Lucky Charm (x1.5) and Curse of Butterfingers (x0.5) on the team's next attempt."""
         m = 1
+        if self.s.get('luck_stack'):
+            # rules 28: every one in force counts. Each Lucky Charm adds half the usual chance (1.5x, 2x, 2.5x); each
+            # Butterfingers makes it once more as hard (a half, a third, a quarter), so an attempt is never hopeless
+            lucky, butter = len(self.P(pl).get('luckies') or []), len(self.effects('butter', pl))
+            return round((1 + 0.5 * lucky) / (1 + butter), 4) if lucky or butter else 1
         if self.P(pl).get('lucky'):
             m *= 1.5
         if self.effects('butter', pl):
@@ -1681,18 +1690,24 @@ class Game:
     def use_chance(self, pl, t, name, mult):
         P = self.P(pl)
         bits = []
+        lucky, butter = (len(P.get('luckies') or []), len(self.effects('butter', pl))) if self.s.get('luck_stack') else (1, 1)
         if P.get('lucky'):
             P['lucky'] = None
-            bits.append('Lucky Charm')
+            if self.s.get('luck_stack'):
+                P['luckies'] = []
+            bits.append('Lucky Charm' if lucky < 2 else '%d Lucky Charms' % lucky)
         if self.effects('butter', pl):
             if self.s.get('hide_att'):
                 for e in self.effects('butter', pl):      # the other team is not told that it is used up (effects_seen)
                     e['used'] = True
             else:
                 self.s['effects'] = [e for e in self.s['effects'] if not (e['kind'] == 'butter' and e['on'] == pl)]
-            bits.append('Curse of Butterfingers')
-        self.note(pl, t, '%s: each try at "%s" has %s the usual chance.' % (
-            ' and '.join(bits), name, {1.5: 'one and a half times', 0.5: 'half', 0.75: 'three quarters of'}.get(mult, '%g x' % mult)), 'card')
+            bits.append('Curse of Butterfingers' if butter < 2 else '%d Curses of Butterfingers' % butter)
+        self.note(pl, t, '%s: each try at "%s" has %s the usual chance.' % (' and '.join(bits), name, self.times_txt(mult)), 'card')
+
+    def times_txt(self, mult):
+        return {1: 'just', 1.5: 'one and a half times', 2: 'twice', 2.5: 'two and a half times', 0.5: 'half', 0.75: 'three quarters of',
+                0.3333: 'a third of', 0.6667: 'two thirds of', 0.25: 'a quarter of'}.get(mult, '%g x' % mult)
 
     def late_extra(self, pl):
         """Rules 23: minutes a Curse of the Late Start adds to the team's next morning."""
@@ -2963,9 +2978,13 @@ class Game:
             return 'next'
         if ty['id'] == 'lucky':
             P['lucky'] = card            # rules 23: the team's next challenge attempt gets better odds per try
+            txt = ty.get('mult_txt', 'one and a half times')
+            if self.s.get('luck_stack'):     # rules 28: on top of those already played
+                P['luckies'] = (P.get('luckies') or []) + [card]
+                if len(P['luckies']) > 1:
+                    txt = self.times_txt(1 + 0.5 * len(P['luckies']))
             if self.hidden():
-                self.note(pl, t, 'Played %s: your next challenge attempt has %s the usual chance per try.' % (
-                    ty['name'], ty.get('mult_txt', 'one and a half times')), 'card')
+                self.note(pl, t, 'Played %s: your next challenge attempt has %s the usual chance per try.' % (ty['name'], txt), 'card')
             else:
                 self.announce(t, 'card', '%s played %s.' % (self.tag(pl), ty['name']), pl=pl)
             return 'next'
@@ -3071,6 +3090,21 @@ class Game:
                 P['mults'], P['triple'] = held, held[-1]
             for e, got, due in owed:
                 self.mult_pay(pl, e, got, due)
+
+    def luck_again(self):
+        """Rule luck_stack switched on mid-race (2 Jan 2027, Jeff's request): every Lucky Charm a team has played since its last
+        attempt counts, also those a later one took the place of. (Curses of Butterfingers were kept one by one all along.)"""
+        self.s['luck_in'] = True
+        for pl in PLAYERS:
+            P = self.P(pl)
+            n = 0
+            for e in P['log']:
+                if e['k'] == 'card' and e['msg'].startswith('Played Lucky Charm: '):
+                    n += 1
+                elif e['k'] == 'card' and e['msg'].startswith('Lucky Charm') and ': each try at "' in e['msg']:
+                    n = 0
+            if P.get('lucky'):
+                P['luckies'] = [P['lucky']] * max(1, n)
 
     def mult_pay(self, pl, e, got, due):
         s, D = self.s, self.D
@@ -3470,6 +3504,8 @@ class Game:
             d['hide_att'] = True             # neither team is told what the other is attempting (likewise only when on)
         if s.get('live'):
             d['live'] = True                 # attempts unfold and stop for a choice (likewise only when on)
+        if s.get('luck_stack'):
+            d['luck_stack'] = True           # so do Lucky Charms and Curses of Butterfingers
         if s.get('mult_stack'):
             d['mult_stack'] = True           # reward cards played together add up (likewise only when on)
         if s.get('rev_back'):
@@ -3501,6 +3537,8 @@ class Game:
                 v['teams'][pl]['mults'] = list(P['mults'])
             if P.get('lucky'):
                 v['teams'][pl]['lucky'] = P['lucky']
+            if P.get('luckies'):
+                v['teams'][pl]['luckies'] = list(P['luckies'])
             for k in ('need', 'awaiting'):
                 v['teams'][other(pl)].pop(k, None)
         if self.att_hidden():                # its own attempts it does see

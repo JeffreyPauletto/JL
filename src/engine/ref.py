@@ -529,7 +529,7 @@ def cmd_export(a):
     jv['oseq'] = g.P('jeff')['oseq']
     PJ = g.P('jeff')
     jv['mine'] = {'hand': list(PJ['hand']), 'pass': PJ['pass'], 'triple': PJ['triple'],   # Jeff's own cards (private)
-                  **({'mults': list(PJ['mults'])} if PJ.get('mults') else {})}
+                  **{k: list(PJ[k]) for k in ('mults', 'luckies') if PJ.get(k)}}
     if own:
         jv['mine'].update({k: me[k] for k in ('where', 'stats', 'once', 'tried', 'debt', 'apprentice', 'need', 'awaiting')})
     jv['errors'] = r.meta.get('jeff_errors') or []

@@ -31,6 +31,21 @@ async def main(r):
         await show(state(['sk30#1'], ['triple#1'])); D = await g.evaluate("c=>{const E=S.proj.end;return [chalDo(c,E,chalState(c,E,true)),cardsHtml()].map(x=>x.replace(/<[^>]+>/g,' '))}", cid); check('a 3x Reward on, in Hyogo: nothing extra here, still on', 'make it' not in D[0] and 'ending in E pays 3x' in D[1], D)
         await show(state(['sk30#1', 'lucky#1'], [], 'pick', {'drawn': ['un_a#1', 'sk60#1', 'toxic#1'][:3], 'n': 1, 'why': 'the rest of your 3x reward for "%s"' % (await g.evaluate("c=>CH[c].name", cid)), 'back': {'reason': 'x', 'opts': None}}))
         T = await g.evaluate("$('decide').innerText"); check('the late share', 'The rest of your 3x reward for “' in T and 'Keep one card' in T, T[:300]); await g.screenshot(path=OUT + '/m_late.png')
+        # Lucky Charms and Butterfingers (app 1.17)
+        def luck(hand, on, curses, stack=True):
+            s = state(hand, []); s['pub']['luck_stack'] = stack
+            if on: s['V']['mine']['luckies'] = on
+            s['V']['effects'] = s['pub']['effects'] = [{'kind': 'butter', 'by': 'claude', 'on': 'jeff', 't': 1}] * curses; return s
+        strip = "x=>x.replace(/<[^>]+>/g,'').replace(/\\s+/g,' ')"
+        await show(luck(['lucky#1', 'lucky#2'], [], 0)); await g.evaluate("S.plan=[{op:'play',card:'lucky#1'},{op:'play',card:'lucky#2'}];renderPlan()"); T = await g.evaluate("$('planPanel').innerText")
+        check('planned: one charm, then two', 'has one and a half times the usual chance' in T and 'has twice the usual chance' in T, T); await g.evaluate("S.selC='%s';S.tool='chal';renderTool()" % cid)
+        D = await g.evaluate("c=>[chalDo(c,S.proj.end,null),cardsHtml()].map(%s)" % strip, cid); check('the challenge and the hand say so', all('2 Lucky Charms: each try of your next attempt has twice the usual chance (at most 95%)' in x for x in D), D); await g.screenshot(path=OUT + '/m_luck.png', full_page=True)
+        for on, c, want in ((['lucky#1'] * 3, 0, '3 Lucky Charms: each try of your next attempt has two and a half times'), (['lucky#1'], 1, 'Lucky Charm and Curse of Butterfingers: each try of your next attempt has three quarters of'),
+                            ([], 2, '2 Curses of Butterfingers: each try of your next attempt has a third of'), (['lucky#1'] * 2, 1, '2 Lucky Charms and Curse of Butterfingers: each try of your next attempt has just')):
+            await show(luck(['sk30#1'], on, c)); D = await g.evaluate("(%s)(cardsHtml())" % strip); check('%d on, %d against' % (len(on), c), want in D, D[:300])
+        # page and engine make the same of every mix
+        P = await g.evaluate("[0,1,2,3].map(n=>[0,1,2,3].map(b=>{S.V.effects=Array(b).fill({kind:'butter',on:'jeff'});return luckX(n)}))")
+        check('the same sums as the referee', P == [[round((1 + .5 * n) / (1 + b), 4) for b in range(4)] for n in range(4)], P)
         H = await g.evaluate("(()=>{const h=[...document.querySelectorAll('script')].length;return typeof multStack==='function'&&multStack()})()"); check('rules 27 recognised', H)
         check('no script errors', not L.errs, L.errs[:2]); print('PASS' if ok else 'FAIL')
 asyncio.run(main(sys.argv[1]))

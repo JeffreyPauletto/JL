@@ -74,7 +74,7 @@ def step(T, rid, act, arg=''):
                 if len(two) > 1 and D.chals[c]['reward'] and not P['triple']:
                     mult = [D.ctype(x).get('mult') or 3 for x in two]
                     send({'plan': [{'op': 'play', 'card': x} for x in two]})
-                    print(json.dumps({'pref': here, 'cards': two, 'due': 1 + sum(m - 1 for m in mult), 'old': mult[-1]}))
+                    print(json.dumps({'pref': here, 'cards': two, 'due': 1 + sum(m - 1 for m in mult), 'old': mult[-1], 'n0': sum(1 for e in st()['public'] if e['kind'] == 'chal_ok' and e.get('pl') == 'jeff')}))
                     return
                 o = dict(o, plan=[x for x in plan if not (x['op'] == 'play' and fits(x['card'], here))])
             send(o)
@@ -99,7 +99,7 @@ def step(T, rid, act, arg=''):
     if act in ('until', 'open', 'show'):
         s = st(); P = s['players']['jeff']
         print(json.dumps({k: P.get(k) for k in ('need', 'pick', 'reason', 'decision_t', 'mults', 'triple', 'hand', 'finished', 'plan')} |
-                         {'stack': s.get('mult_stack'), 'phase': s['phase'], 'log': P['log'][-3:], 'last': [e for e in s['public'] if e['kind'] == 'chal_ok' and e.get('pl') == 'jeff'][-1:],
+                         {'stack': s.get('mult_stack'), 'phase': s['phase'], 'log': P['log'][-3:], 'oks': [e['cid'] for e in s['public'] if e['kind'] == 'chal_ok' and e.get('pl') == 'jeff'],
                           'note': [e['text'] for e in s['public'] if e['kind'] == 'rules'][-1:], 'cards': sorted(P['hand'] + s['players']['claude']['hand'] + s['pdeck'] + s['pdisc'] + ((P['pick'] or {}).get('drawn') or []) + ((s['players']['claude']['pick'] or {}).get('drawn') or []) + [x for p in s['pending'] if p['kind'] == 'pick' for x in p['drawn']])}))
     if act == 'end':
         while st()['phase'] == 'running':
@@ -207,7 +207,7 @@ if OLD:
             shutil.rmtree(os.path.join(T2, 'engine'))
             shutil.copytree(os.path.join(ROOT, 'engine'), os.path.join(T2, 'engine'), ignore=shutil.ignore_patterns('__pycache__'))
             b = run(rid, 'open', '', T2)
-            n = D.chals[(a['last'] or [{}])[0].get('cid', c3)]['reward']
+            n = D.chals[(a['oks'][dbl['n0']:] or [c3])[0]]['reward']      # the challenge the cards were played for, whatever came after it
             x, had = dbl['due'], dbl['old']
             w = '%s, %s (%dx, was %dx)' % (rid, name, x, had)
             check(w + ': switched, and says so', b['stack'] and 'add up' in b['note'][0], b['note'])

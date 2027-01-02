@@ -150,8 +150,12 @@ function chalLimit(st,cid,o,t){const hi=bounds(t)[1];return lvPar(cid,o[0])&&!st
 const multStack=()=>!!(S.pub&&S.pub.mult_stack),isMult=ty=>!!ty&&(ty.id==='triple'||!!ty.mult);
 const multFits=(c,p)=>{const ty=ctype(c);return ty.mult?prefFits(ty.in,p):PF[p][4]==='e'};
 const multsOn=me=>me.mults?me.mults.slice():me.triple?[me.triple]:[];
+// Lucky Charm and Curse of Butterfingers on your next attempt: since rules 28 they add up too (mirror of Game.chance_mult)
+const luckStack=()=>!!(S.pub&&S.pub.luck_stack);
+function luckX(n){const b=effectsOn('jeff','butter').length;return luckStack()?Math.round((1+.5*n)/(1+b)*1e4)/1e4:(n?1.5:1)*(b?.5:1)}
+const timesTxt=x=>({1.5:'one and a half times',2:'twice',2.5:'two and a half times',.5:'half',.75:'three quarters of',.3333:'a third of',.6667:'two thirds of',.25:'a quarter of'})[x]||x+'x';
 const multX=(L,p)=>L.filter(c=>multFits(c,p)).reduce((x,c)=>x+(ctype(c).mult||3)-1,1);
-function simulate(V,steps){const me=ME();let mu=multsOn(me);const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
+function simulate(V,steps){const me=ME();let mu=multsOn(me),lu=(me.luckies||[]).length,bu=true;const F=draftFrom(V);let at=F?F.at:me.at,t=F?F.t:Math.max(V.t,V.ready,wakeT(V)),ready=F?F.ready:Math.max(V.ready,V.t,wakeT(V));const U=new Set(me.unlocked);
   let hand=me.hand.slice();if(V.need==='pick'&&S.keep)hand=hand.filter(c=>!(S.disc||[]).includes(c)).concat(S.keep.filter(c=>!(S.disc||[]).includes(c)));
   if(V.need==='respond'&&S.respond)hand=hand.filter(c=>c!==S.respond);
   let pass=me.pass?Object.assign({},me.pass):null;let unc=!!(F&&F.unc);const recs=[],errs=[];let stop=false;
@@ -175,13 +179,14 @@ function simulate(V,steps){const me=ME();let mu=multsOn(me);const F=draftFrom(V)
       const o=opts.find(x=>x[0]===(st.site??-1));if(!o){E('"'+CH[cid].name+'" cannot be done from '+sn(at)+'.');return}
       if(CH[cid].needs_card&&!hand.length){E('you need a card to eat.');return}
       if(!unc){const e=chalTimeCheck(cid,o,at,t,chalLimit(st,cid,o,t));if(e){E(e);return}}
-      r.x=multX(mu,here);mu=mu.filter(c=>!multFits(c,here));
+      r.x=multX(mu,here);mu=mu.filter(c=>!multFits(c,here));lu=0;bu=false;
       r.o=o;r.exp=expectMins(cid,o,at,t);U.add(here);unc=true;pass=(pass&&pass.t0!=null)?null:pass;
       const em=Math.round(r.exp!=null?r.exp:60);t=Math.min(chalLimit(st,cid,o,t),t+em);ready=t}
     else if(st.op==='play'){const card=st.card;if(!hand.includes(card)){E('you do not hold '+cname(card)+'.');return}
       const e=playCheck(st,t,at,U,OU);if(e){E(e);return}hand.splice(hand.indexOf(card),1);const ty=ctype(card);
       if(ty.kind==='sk'){const old=pass;pass=newPass(pass,card);if(pass.mins!=null)r.passMins=pass.mins;
         else if(old&&old.t0==null)r.note='This replaces the unused '+(old.cards?old.cards.length+' Shinkansen cards':cname(old.card))+' you played before.'}
+      if(ty.id==='lucky'){lu=luckStack()?lu+1:1;r.lx=bu?luckX(lu):luckStack()?1+.5*lu:1.5}
       if(isMult(ty)){mu=multStack()?mu.concat(card):[card];r.x=multX(mu,spref(at))}
       if(ty.kind==='unlock')U.add(spref(at))}
     else if(st.op==='wait'&&st.opp!=null){const q=+st.opp;if(!waitOppOn()){E('waiting for the bot is not available in this race.');return}
@@ -195,5 +200,5 @@ function simulate(V,steps){const me=ME();let mu=multsOn(me);const F=draftFrom(V)
     else E('unknown step');
     r.tb=t;r.at1=at});
   if(nightNow(t)){const d=dayOf(t)+((t%DAY)>=C.T_END?1:0);t=d*DAY+C.T_START+(firstNight?((me.debt||0)+lateExtra()):0);ready=Math.max(ready,t)}
-  return {recs,errs,end:{at,t,ready,U,hand,pass,unc,OU,mu}}}
+  return {recs,errs,end:{at,t,ready,U,hand,pass,unc,OU,mu,lu,bu}}}
 function project(){if(!S.V||!ME()){S.proj=null;return}S.proj=simulate(S.V,S.plan)}
